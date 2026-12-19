@@ -4,6 +4,8 @@ Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) 
 caches, build leftovers, large and duplicate files, old downloads and what removed apps left
 behind, shows you all of it first, and moves only what you tick to the Trash.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/junk-dark.webp"><img src="docs/screenshots/junk-light.webp" alt="Junk Files: 41.56 GB to reclaim, the app caches opened app by app"></picture>
+
 ## What it does
 
 - **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
@@ -20,9 +22,9 @@ behind, shows you all of it first, and moves only what you tick to the Trash.
   `.build`, `bin` and `obj`, `target`, `Pods`) in the projects you have not touched for a
   while: only next to the project's own file and, in a git repository, only what git ignores
   and tracks nothing in; never in a project a program is working in.
-- **Large Files.** A scan with a filter by kind and by when each file was last opened; files
-  with the same contents, found by hash, with one copy kept; virtual machines and the models
-  kept by Ollama, LM Studio and Hugging Face, each with its size.
+- **Large Files.** A scan by size and kind, each file shown with when it was changed and last
+  opened; files with the same contents, found by hash, with one copy kept; virtual machines and
+  the models kept by Ollama, LM Studio and Hugging Face, each with its size.
 - **Old Downloads.** What was added to Downloads longer ago than you choose.
 - **Uninstall.** Every app with its size and when it was last opened, removed several at once
   with everything they left: what is named after the app, its helpers or its app groups, its
@@ -37,11 +39,33 @@ behind, shows you all of it first, and moves only what you tick to the Trash.
   a notification when a run finishes. Xcode's archives, projects, the Trash and everything
   marked to check first are cleaned only by hand.
 
-Everything is previewed first and goes to the Trash. What CleanAway moved there is deleted for
-good after a week, or when you choose in Settings; the rest of the Trash is left alone.
+Everything is previewed first and goes to the Trash, except emptying the Trash itself and what
+the developer tools' own commands remove; CleanAway asks before each of those. What CleanAway
+moved to the Trash is deleted for good after a week, or when you choose in Settings; the rest of
+the Trash is left alone.
 
 The menu bar panel shows how much junk there is, location by location, and cleans the ones you
 tick. It runs in English and Vietnamese, light and dark.
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/projects-dark.webp"><img src="docs/screenshots/projects-light.webp" alt="Projects: the build folders of five idle projects, two ticked"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/large-files-dark.webp"><img src="docs/screenshots/large-files-light.webp" alt="Large Files: the biggest videos in the home folder"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/duplicates-dark.webp"><img src="docs/screenshots/duplicates-light.webp" alt="Duplicates: three sets of copies with all but the oldest ticked"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/models-dark.webp"><img src="docs/screenshots/models-light.webp" alt="VMs and Models: two virtual machines and four local AI models"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history-light.webp" alt="History: what each clean took and what it left"></picture></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.webp"><img src="docs/screenshots/menubar-light.webp" width="360" alt="The menu bar panel with the junk found, location by location"></picture></td>
+  </tr>
+</table>
+
+The pictures were taken with made-up apps, projects and files.
 
 ### Coming from EasyDock
 
