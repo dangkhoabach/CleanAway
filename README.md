@@ -1,0 +1,168 @@
+# CleanAway
+
+Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) that finds
+caches, build leftovers, large and duplicate files, old downloads and what removed apps left
+behind, shows you all of it first, and moves only what you tick to the Trash.
+
+## What it does
+
+- **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
+  leftovers. Each location opens to show what is in it, app by app, and one entry can be picked
+  without the rest. An open app's caches are left until it quits, and a build cache while a
+  build is running. The caches that sign-in, iCloud and password apps depend on are never
+  touched; AI models and test browsers kept in cache folders are listed apart, marked to check
+  first, and go only when ticked themselves. Sizes count a file with several names, or copies
+  that share their storage, once. Unavailable simulators, the simulator runtimes Xcode
+  downloaded, Homebrew's old versions and Docker's build cache are cleaned by their own tools,
+  when those are installed. Emptying the Trash comes last and takes all of it, as Finder shows
+  it: locked items, every disk's Trash, and iCloud Drive's through Finder.
+- **Projects.** The folders your tools build and can build again (`node_modules`, `.next`,
+  `.build`, `bin` and `obj`, `target`, `Pods`) in the projects you have not touched for a
+  while: only next to the project's own file and, in a git repository, only what git ignores
+  and tracks nothing in; never in a project a program is working in.
+- **Large Files.** A scan with a filter by kind and by when each file was last opened; files
+  with the same contents, found by hash, with one copy kept; virtual machines and the models
+  kept by Ollama, LM Studio and Hugging Face, each with its size.
+- **Old Downloads.** What was added to Downloads longer ago than you choose.
+- **Uninstall.** Every app with its size and when it was last opened, removed several at once
+  with everything they left: what is named after the app, its helpers or its app groups, its
+  background jobs, stopped first, and for apps installed for every user their helper tools and
+  installer records, with your password once. CleanAway notices an app you drag to the Trash,
+  even one removed while CleanAway wasn't running, and finds what apps removed long ago left
+  behind.
+- **Background Items.** The launch agents and daemons apps installed, with their app, whether
+  they run and their memory; your own can be switched off.
+- **History.** What each of the last hundred cleans took, and what it left and why.
+- **Scheduled cleanup.** The cache locations you choose, cleaned daily, weekly or monthly, with
+  a notification when a run finishes. Xcode's archives, projects, the Trash and everything
+  marked to check first are cleaned only by hand.
+
+Everything is previewed first and goes to the Trash. What CleanAway moved there is deleted for
+good after a week, or when you choose in Settings; the rest of the Trash is left alone.
+
+The menu bar panel shows how much junk there is, location by location, and cleans the ones you
+tick. It runs in English and Vietnamese, light and dark.
+
+### Coming from EasyDock
+
+CleanAway is the Cleanup of [EasyDock](https://github.com/dangkhoabach/EasyDock) as an app of
+its own; EasyDock 1.12.0 and later no longer has it. On its first launch CleanAway reads
+EasyDock's database, without changing it, and brings over the scheduled cleanup, the period
+after which what was moved to the Trash is deleted, the list of what was moved there, the apps
+it knew, and the history. Nothing already set in CleanAway is overwritten, and it happens once.
+
+## Requirements
+
+macOS 14 Sonoma or later, Apple silicon or Intel.
+
+Every page works without a permission. These are used when you allow them:
+
+| Permission | Used for | Without it |
+| :--- | :--- | :--- |
+| Full Disk Access | Seeing what is in the Trash and measuring it | Emptying the Trash is asked of Finder instead |
+| Automation (Finder) | Emptying the Trash when CleanAway can't read it | Asked the first time; the Trash stays as it is |
+| Notifications | The scheduled cleanup's report, an app removed with files left | Asked when you turn the schedule on, or the first time an app is removed |
+| Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
+
+CleanAway is not sandboxed: reading other apps' caches, logs and leftovers and moving them to the
+Trash is not possible from the sandbox.
+
+## Install
+
+Download the latest version from
+[apps.dangkhoabach.vn/cleanaway](https://apps.dangkhoabach.vn/cleanaway) or from
+[Releases](https://github.com/dangkhoabach/CleanAway/releases), and drag CleanAway to
+Applications.
+
+- The app is signed with an Apple Development certificate, not a Developer ID, and is not
+  notarized, so macOS blocks the first launch. Open it once from
+  **System Settings → Privacy & Security → Open Anyway**.
+- Updates arrive through **Check for Updates…** (in the menu bar panel, or right-click the menu
+  bar icon), signed with the release key.
+
+## Privacy
+
+- No account, no telemetry, no analytics. The only network request is the update check
+  (Sparkle) to `updates.dangkhoabach.vn`, which can be turned off in Settings.
+- The history keeps, for the last hundred cleans, the names of what was taken and of what was
+  left, in CleanAway's database on your Mac. Looking for copies reads the files it compares;
+  nothing of them is kept.
+- Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
+  sizes, not the names of your files.
+
+## Limitations
+
+- Background Items switches off only your own launch agents: one an app registered turns itself
+  back on when the app opens, and one for every user needs an administrator, so those are
+  switched in System Settings › Login Items.
+- Removed apps are noticed in `/Applications` and `~/Applications` only; what an app kept
+  elsewhere left is found when Uninstall looks for leftovers.
+- A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
+  what it moved there itself, checked by the file's disk and identity, never something else that
+  took the same name.
+
+## How it works
+
+- **`CleanAwayCore`** (Swift package: Foundation and GRDB): settings, the scheduler, the cleanup
+  rules (what each location is, what is protected, what a project may lose, which files are
+  copies of each other), the list of what CleanAway moved to the Trash, the history, and the
+  import from EasyDock. It is tested headless.
+- **`CleanAwayApp`** (SwiftUI and AppKit): the menu bar panel, the main window, and the code that
+  measures, moves to the Trash, uninstalls and reads launch items.
+- GRDB and Sparkle are pinned in `Package.resolved`. The names of the cache folders CleanAway
+  leaves alone come from [Purge](https://github.com/jithin-sabu/purge-app). Their licenses are
+  in Settings › Third-Party Software and in
+  [`ThirdPartyNotices.txt`](CleanAwayApp/Resources/ThirdPartyNotices.txt).
+
+## Build from source
+
+Requirements: Xcode 26 or later.
+
+```zsh
+cp Local.xcconfig.example Local.xcconfig   # then pick a signing identity in it
+open CleanAway.xcodeproj
+```
+
+`Local.xcconfig` (gitignored) is the project's base configuration, so the build fails until it
+exists rather than silently picking an identity. The example explains the choices: ad-hoc
+signing builds but makes macOS ask for the permissions again after every build, and
+`./scripts/create-signing-cert.sh` makes a self-signed identity that keeps them.
+
+Tests:
+
+```zsh
+cd CleanAwayCore && swift test
+xcodebuild test -project CleanAway.xcodeproj -scheme CleanAwayApp -destination 'platform=macOS'
+```
+
+Every test that moves or deletes files does so in a temporary folder of its own. As the tests'
+host the app opens a database of its own and starts nothing that cleans.
+
+`./scripts/render-pages.sh <folder>` draws every page and the menu bar panel to PNG files, in
+English and light and in Vietnamese and dark, from a home folder of sample files it makes for
+the purpose, so the pictures never show your own files.
+
+The app icon is drawn by code: `swift scripts/generate-app-icon.swift`. Releases are built,
+verified and packaged locally: see [docs/release.md](docs/release.md).
+
+## Forking
+
+Change these before you ship your own build, so it doesn't share data or updates with the
+official app:
+
+- `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project.
+- `SUFeedURL` and `SUPublicEDKey` in `CleanAwayApp/Info.plist`, with your own Sparkle key.
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Issues are welcome. This is a personal project, so pull requests are read but may not be
+merged.
+
+## License
+
+[MIT](LICENSE) for the source code. The CleanAway name and app icon are not covered by the
+license; use your own for a fork.

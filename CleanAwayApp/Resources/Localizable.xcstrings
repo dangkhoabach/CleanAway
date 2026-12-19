@@ -1,0 +1,3040 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {},
+    "%@ Allow CleanAway in System Settings › Privacy & Security › Files and Folders.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Hãy cho phép CleanAway trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Tệp và Thư mục."
+          }
+        }
+      }
+    },
+    "%@ from the same maker is still installed and may use these": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cùng hãng vẫn còn cài và có thể đang dùng các tệp này"
+          }
+        }
+      }
+    },
+    "%@ is a link or sits inside another app, so it isn't removed here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ là một liên kết hoặc nằm bên trong một ứng dụng khác, nên không gỡ ở đây."
+          }
+        }
+      }
+    },
+    "%@ is open. Quit it first, so it doesn't write its files back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đang mở. Hãy thoát nó trước để nó không ghi lại các tệp của mình."
+          }
+        }
+      }
+    },
+    "%@ is open: left alone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đang mở: được chừa lại"
+          }
+        }
+      }
+    },
+    "%@ is part of macOS or is CleanAway itself, so it isn't removed here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ là một phần của macOS hoặc chính là CleanAway, nên không gỡ ở đây."
+          }
+        }
+      }
+    },
+    "%@ macOS asks for permission the first time an app reads Desktop, Documents or Downloads — grant it in System Settings › Privacy & Security › Files and Folders.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ macOS sẽ hỏi quyền lần đầu một ứng dụng đọc Desktop, Documents hoặc Downloads — hãy cho phép trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Tệp và Thư mục."
+          }
+        }
+      }
+    },
+    "%@ matches it too: check it isn't still used": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cũng khớp với mục này: hãy kiểm tra nó không còn được dùng"
+          }
+        }
+      }
+    },
+    "%@ no build is using. Images, containers and volumes stay.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ không build nào đang dùng. Image, container và volume được giữ nguyên."
+          }
+        }
+      }
+    },
+    "%@ simulator runtime": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runtime Simulator %@"
+          }
+        }
+      }
+    },
+    "%@ was removed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gỡ %@"
+          }
+        }
+      }
+    },
+    "%@. %lld simulators need it, and can't start without it. Xcode downloads it again when asked.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@. %2$lld simulators need it, and can't start without it. Xcode downloads it again when asked."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. %2$lld simulator cần nó, thiếu thì không khởi động được. Xcode sẽ tải lại khi cần."
+          }
+        }
+      }
+    },
+    "%@. No simulator uses it. Xcode downloads it again when asked.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Không simulator nào dùng. Xcode sẽ tải lại khi cần."
+          }
+        }
+      }
+    },
+    "%@. One of its simulators is running: shut it down first.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Một simulator của nó đang chạy: hãy tắt trước."
+          }
+        }
+      }
+    },
+    "%lld copies · %@ each": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld copies · %2$@ each"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld bản · mỗi bản %2$@"
+          }
+        }
+      }
+    },
+    "%lld days ago": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ngày trước"
+          }
+        }
+      }
+    },
+    "%lld files · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld files · %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tệp · %@"
+          }
+        }
+      }
+    },
+    "%lld items scanned": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã quét %lld mục"
+          }
+        }
+      }
+    },
+    "%lld items · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld items · %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục · %@"
+          }
+        }
+      }
+    },
+    "%lld projects · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld projects · %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dự án · %@"
+          }
+        }
+      }
+    },
+    "%lld sets of copies · %@ to get back": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld sets of copies · %2$@ to get back"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld bộ bản sao · lấy lại được %2$@"
+          }
+        }
+      }
+    },
+    "%lld simulators whose iOS version is no longer installed. They can't start again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld simulator có phiên bản iOS không còn được cài. Chúng không thể chạy lại."
+          }
+        }
+      }
+    },
+    "%lld smaller items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục nhỏ hơn"
+          }
+        }
+      }
+    },
+    "0 KB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 KB"
+          }
+        }
+      }
+    },
+    "1 GB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 GB"
+          }
+        }
+      }
+    },
+    "1 month": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tháng"
+          }
+        }
+      }
+    },
+    "1 week": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tuần"
+          }
+        }
+      }
+    },
+    "100 MB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 MB"
+          }
+        }
+      }
+    },
+    "20 MB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 MB"
+          }
+        }
+      }
+    },
+    "3 months": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 tháng"
+          }
+        }
+      }
+    },
+    "50 MB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 MB"
+          }
+        }
+      }
+    },
+    "500 MB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "500 MB"
+          }
+        }
+      }
+    },
+    "6 months": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 tháng"
+          }
+        }
+      }
+    },
+    "A Python environment: it has to be made again by hand.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Môi trường Python: phải tự tạo lại bằng tay."
+          }
+        }
+      }
+    },
+    "A build is running: left alone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang build: được chừa lại"
+          }
+        }
+      }
+    },
+    "A program is working in this project. Close it, then scan again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có chương trình đang làm việc trong dự án này. Đóng nó rồi quét lại."
+          }
+        }
+      }
+    },
+    "A virtual machine holds a whole system and the files in it: nothing makes it again. A model has to be downloaded again. They stay recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo chứa cả một hệ điều hành và các file bên trong: không gì tạo lại được. Model thì phải tải lại. Chúng vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
+    "About CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu CleanAway"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động"
+          }
+        }
+      }
+    },
+    "Added %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm ngày %@"
+          }
+        }
+      }
+    },
+    "Added more than": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm từ hơn"
+          }
+        }
+      }
+    },
+    "After 1 Day": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau 1 ngày"
+          }
+        }
+      }
+    },
+    "After 30 Days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau 30 ngày"
+          }
+        }
+      }
+    },
+    "After 7 Days": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau 7 ngày"
+          }
+        }
+      }
+    },
+    "All but the Oldest": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trừ bản cũ nhất"
+          }
+        }
+      }
+    },
+    "All kinds": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi loại"
+          }
+        }
+      }
+    },
+    "All projects": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi dự án"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã cho phép"
+          }
+        }
+      }
+    },
+    "Allow…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép…"
+          }
+        }
+      }
+    },
+    "An app's data; which app is unknown": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của một ứng dụng, chưa rõ ứng dụng nào"
+          }
+        }
+      }
+    },
+    "App %@, in your Library %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "App %1$@, in your Library %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng %1$@, trong Thư viện %2$@"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao diện"
+          }
+        }
+      }
+    },
+    "Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng"
+          }
+        }
+      }
+    },
+    "Apps in Applications that aren't part of macOS show here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ứng dụng trong thư mục Ứng dụng, trừ ứng dụng của macOS, sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "Apps that are open are skipped. Files another app may also use stay: open the app's details to review them. macOS asks for your password once if an app installed something for all users. Everything stays recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng đang mở sẽ được bỏ qua. Các tệp mà ứng dụng khác có thể cũng dùng được giữ lại: mở chi tiết của ứng dụng để xem chúng. macOS hỏi mật khẩu một lần nếu ứng dụng có cài gì đó cho mọi người dùng. Mọi thứ vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "Background Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục chạy nền"
+          }
+        }
+      }
+    },
+    "Background job for all users, stopped first": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác vụ nền cho mọi người dùng, được dừng trước"
+          }
+        }
+      }
+    },
+    "Background job whose program is gone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác vụ nền không còn chương trình"
+          }
+        }
+      }
+    },
+    "Background job, stopped first": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác vụ nền, được dừng trước"
+          }
+        }
+      }
+    },
+    "Both are optional. After you allow Full Disk Access, macOS may ask to quit and reopen CleanAway.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cả hai đều không bắt buộc. Sau khi bạn cho phép Truy cập toàn bộ ổ đĩa, macOS có thể yêu cầu thoát và mở lại CleanAway."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hủy"
+          }
+        }
+      }
+    },
+    "Changed %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sửa %@"
+          }
+        }
+      }
+    },
+    "Check Now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra ngay"
+          }
+        }
+      }
+    },
+    "Check first": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra trước"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "Checks updates.dangkhoabach.vn once a day. Turning this off means updates only happen when you ask for them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra updates.dangkhoabach.vn mỗi ngày một lần. Tắt đi thì chỉ cập nhật khi bạn yêu cầu."
+          }
+        }
+      }
+    },
+    "Choose App…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn ứng dụng…"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn…"
+          }
+        }
+      }
+    },
+    "Clean": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn"
+          }
+        }
+      }
+    },
+    "Clean %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn %@"
+          }
+        }
+      }
+    },
+    "Clean %@?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn %@?"
+          }
+        }
+      }
+    },
+    "Clean Selected": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn mục đã chọn"
+          }
+        }
+      }
+    },
+    "Clean selected locations on a schedule": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn các vị trí đã chọn theo lịch"
+          }
+        }
+      }
+    },
+    "CleanAway can't open its database": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway không mở được cơ sở dữ liệu"
+          }
+        }
+      }
+    },
+    "CleanAway needs an administrator to move these apps and files to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway cần quyền quản trị viên để chuyển các ứng dụng và tệp này vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Clean…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn…"
+          }
+        }
+      }
+    },
+    "Comparing files of the same size…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang so các file cùng kích thước…"
+          }
+        }
+      }
+    },
+    "Continue Anyway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vẫn tiếp tục"
+          }
+        }
+      }
+    },
+    "Copy Label": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy nhãn"
+          }
+        }
+      }
+    },
+    "Could not move: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển được: %@"
+          }
+        }
+      }
+    },
+    "Could not open that folder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mở được thư mục đó."
+          }
+        }
+      }
+    },
+    "Could not read Downloads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được Downloads"
+          }
+        }
+      }
+    },
+    "Could not scan": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không quét được"
+          }
+        }
+      }
+    },
+    "Couldn't move %@ to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển được %@ vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Daily": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hàng ngày"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tối"
+          }
+        }
+      }
+    },
+    "Day of Month: %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày trong tháng: %lld"
+          }
+        }
+      }
+    },
+    "Day of Week": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày trong tuần"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá"
+          }
+        }
+      }
+    },
+    "Delete %@ for good?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá vĩnh viễn %@?"
+          }
+        }
+      }
+    },
+    "Delete Docker's build cache?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa bộ nhớ đệm build của Docker?"
+          }
+        }
+      }
+    },
+    "Delete for Good": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá vĩnh viễn"
+          }
+        }
+      }
+    },
+    "Delete for Good…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá vĩnh viễn…"
+          }
+        }
+      }
+    },
+    "Delete the %@ simulator runtime?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa runtime Simulator %@?"
+          }
+        }
+      }
+    },
+    "Delete the unavailable simulators?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá các simulator không dùng được?"
+          }
+        }
+      }
+    },
+    "Delete what CleanAway moved to the Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá vĩnh viễn những gì CleanAway chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "Deleted %@ for good.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xoá vĩnh viễn %@."
+          }
+        }
+      }
+    },
+    "Deleted for Good": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xoá vĩnh viễn"
+          }
+        }
+      }
+    },
+    "Developer Tools": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ lập trình"
+          }
+        }
+      }
+    },
+    "Docker build cache": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm build của Docker"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
+    "Done.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong."
+          }
+        }
+      }
+    },
+    "Drop an app from anywhere here to review it. Apps that are part of macOS aren't listed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả một ứng dụng từ bất kỳ đâu vào đây để xem. Ứng dụng của macOS không có trong danh sách."
+          }
+        }
+      }
+    },
+    "Each clean shows here with what it took and what it left.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi lần dọn hiện ở đây, kèm những gì đã dọn và những gì được chừa lại."
+          }
+        }
+      }
+    },
+    "EasyDock %@ still cleans on its own schedule, so both apps clean. Update EasyDock to %@ or later, or turn off its scheduled cleanup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "EasyDock %1$@ still cleans on its own schedule, so both apps clean. Update EasyDock to %2$@ or later, or turn off its scheduled cleanup."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock %1$@ vẫn tự dọn theo lịch riêng, nên cả hai app cùng dọn. Hãy cập nhật EasyDock lên %2$@ trở lên, hoặc tắt lịch dọn của nó."
+          }
+        }
+      }
+    },
+    "Every copy is ticked in %lld set(s): none of those files will be left outside the Trash. They stay recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có %lld bộ bị tick mọi bản: các file đó sẽ không còn bản nào ngoài Thùng rác. Chúng vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
+    "Every project found was touched more recently than that. Choose a shorter time.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi dự án tìm được đều mới được đụng tới gần hơn mức đó. Hãy chọn khoảng thời gian ngắn hơn."
+          }
+        }
+      }
+    },
+    "Everything in Downloads was added more recently.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ trong Downloads đều mới được thêm gần đây."
+          }
+        }
+      }
+    },
+    "Everything is moved to the Trash — except the Trash itself, which is emptied permanently.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ được chuyển vào Thùng rác — trừ chính Thùng rác, sẽ bị đổ vĩnh viễn."
+          }
+        }
+      }
+    },
+    "Everything is moved to the Trash, never deleted outright, and you get a notification when a run finishes. The Trash itself can't be emptied on a schedule.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ được chuyển vào Thùng rác chứ không xóa thẳng, và bạn sẽ nhận thông báo khi dọn xong. Không thể tự động đổ Thùng rác theo lịch."
+          }
+        }
+      }
+    },
+    "Everything selected goes to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mục đã chọn sẽ được chuyển vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp"
+          }
+        }
+      }
+    },
+    "Files Left by Removed Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp sót của ứng dụng đã gỡ"
+          }
+        }
+      }
+    },
+    "Find": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm"
+          }
+        }
+      }
+    },
+    "Find Files Left by Removed Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm tệp sót của ứng dụng đã gỡ"
+          }
+        }
+      }
+    },
+    "Find Large Files…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm file lớn…"
+          }
+        }
+      }
+    },
+    "Finder didn't empty the Trash. Allow CleanAway to control Finder in System Settings › Privacy & Security › Automation.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder chưa đổ Thùng rác. Hãy cho phép CleanAway điều khiển Finder trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Tự động hoá."
+          }
+        }
+      }
+    },
+    "Finder emptied the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder đã đổ Thùng rác."
+          }
+        }
+      }
+    },
+    "Finds files of 1 MB or more with exactly the same contents, whatever their names. Pick a folder, then press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm các file từ 1 MB trở lên có nội dung giống hệt nhau, bất kể tên. Chọn thư mục rồi bấm Quét."
+          }
+        }
+      }
+    },
+    "Finds the folders your tools build and can build again — node_modules, .build, bin and obj, target — in the projects you have left alone. Press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm các thư mục do công cụ build tạo ra và tạo lại được — node_modules, .build, bin và obj, target — trong những dự án bạn đã lâu không đụng tới. Bấm Quét."
+          }
+        }
+      }
+    },
+    "Finds what has sat in Downloads for a while. It only runs when you press Find.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm những gì đã nằm trong Downloads khá lâu. Chỉ chạy khi bạn bấm Tìm."
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục"
+          }
+        }
+      }
+    },
+    "Free up space on your Mac, safely.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng dung lượng cho máy Mac, an toàn."
+          }
+        }
+      }
+    },
+    "Freed %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giải phóng %@."
+          }
+        }
+      }
+    },
+    "Frequency": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tần suất"
+          }
+        }
+      }
+    },
+    "Full Disk Access": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truy cập toàn bộ ổ đĩa"
+          }
+        }
+      }
+    },
+    "GRDB.swift": {
+      "shouldTranslate": false
+    },
+    "General": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chung"
+          }
+        }
+      }
+    },
+    "Hidden files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp ẩn"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục nhà"
+          }
+        }
+      }
+    },
+    "Homebrew cleanup": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn Homebrew"
+          }
+        }
+      }
+    },
+    "In use": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang dùng"
+          }
+        }
+      }
+    },
+    "Installed for all users": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài cho mọi người dùng"
+          }
+        }
+      }
+    },
+    "Installer record, forgotten with the app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản ghi của bộ cài, được xoá cùng ứng dụng"
+          }
+        }
+      }
+    },
+    "It left %@ in your Library. Click to review the files and move them to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng còn để lại %@ trong Thư viện. Bấm để xem các tệp và chuyển chúng vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Its program is gone, so it does nothing but run into an error at each login. It stays recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương trình của nó không còn, nên nó chỉ gặp lỗi mỗi lần đăng nhập. Vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "Its program is gone: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương trình không còn: %@"
+          }
+        }
+      }
+    },
+    "Junk Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp rác"
+          }
+        }
+      }
+    },
+    "Junk found": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm thấy file rác"
+          }
+        }
+      }
+    },
+    "Kind": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loại"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngôn ngữ"
+          }
+        }
+      }
+    },
+    "Large Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp lớn"
+          }
+        }
+      }
+    },
+    "Larger than": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lớn hơn"
+          }
+        }
+      }
+    },
+    "Last change unknown": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không rõ lần thay đổi cuối"
+          }
+        }
+      }
+    },
+    "Last opened %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lần cuối %@"
+          }
+        }
+      }
+    },
+    "Last opened: not recorded": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lần cuối: chưa ghi nhận"
+          }
+        }
+      }
+    },
+    "Last run %@: moved %@ to the Trash from %lld location(s).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Last run %1$@: moved %2$@ to the Trash from %3$lld location(s)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần chạy gần nhất %@: đã chuyển %@ vào Thùng rác từ %lld vị trí."
+          }
+        }
+      }
+    },
+    "Last run %@: moved %@ to the Trash. Not fully cleared: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Last run %1$@: moved %2$@ to the Trash. Not fully cleared: %3$@."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần chạy gần nhất %@: đã chuyển %@ vào Thùng rác. Chưa dọn hết: %@."
+          }
+        }
+      }
+    },
+    "Last touched %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đụng tới lần cuối %@"
+          }
+        }
+      }
+    },
+    "Launch at Login": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khởi động cùng hệ thống"
+          }
+        }
+      }
+    },
+    "Left alone: the caches that sign-in, iCloud and password apps depend on, AI models and test browsers kept in cache folders, the caches of open apps, and build caches while a build is running.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luôn được chừa lại: bộ nhớ đệm mà việc đăng nhập, iCloud và ứng dụng mật khẩu cần đến, mô hình AI và trình duyệt kiểm thử nằm trong thư mục bộ nhớ đệm, bộ nhớ đệm của ứng dụng đang mở, và bộ nhớ đệm build khi đang build."
+          }
+        }
+      }
+    },
+    "Left because a build tool is running: %@. Clean again when it is done.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chừa lại vì công cụ build đang chạy: %@. Hãy dọn lại khi build xong."
+          }
+        }
+      }
+    },
+    "Left because a program is working in them: %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được chừa lại vì có chương trình đang làm việc bên trong: %@."
+          }
+        }
+      }
+    },
+    "Left by Removed Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do ứng dụng đã gỡ để lại"
+          }
+        }
+      }
+    },
+    "Left by apps that are no longer on this Mac. What surely belongs to a removed app, or to a background job whose program is gone, is ticked. The rest can belong to a command-line tool or a helper that isn't an app: tick only what you recognize.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do các ứng dụng không còn trên máy Mac này để lại. Những gì chắc chắn thuộc một ứng dụng đã gỡ, hoặc một tác vụ nền không còn chương trình, được chọn sẵn. Phần còn lại có thể thuộc một công cụ dòng lệnh hoặc một trình trợ giúp không phải ứng dụng: chỉ chọn những gì bạn nhận ra."
+          }
+        }
+      }
+    },
+    "Left in your Library": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn sót trong Thư viện"
+          }
+        }
+      }
+    },
+    "Left the caches of open apps: %@. Quit them and clean again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chừa bộ nhớ đệm của ứng dụng đang mở: %@. Hãy thoát chúng rồi dọn lại."
+          }
+        }
+      }
+    },
+    "Left: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chừa lại: %@"
+          }
+        }
+      }
+    },
+    "Lets CleanAway look inside the Trash and measure it. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho CleanAway xem bên trong Thùng rác và đo dung lượng. Không có quyền này, việc đổ Thùng rác sẽ do Finder làm, và macOS sẽ hỏi bạn cho phép ở lần đầu."
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sáng"
+          }
+        }
+      }
+    },
+    "Listed only when the project's own file sits next to the folder and, in a git repository, git ignores the folder and tracks nothing in it. Projects a program is working in can't be picked.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ liệt kê khi file của chính dự án nằm cạnh thư mục và, trong kho git, git đang bỏ qua thư mục đó và không theo dõi gì bên trong. Dự án đang có chương trình làm việc bên trong thì không chọn được."
+          }
+        }
+      }
+    },
+    "Lists each virtual machine and each model with its size. Press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liệt kê từng máy ảo và từng model kèm dung lượng. Bấm Quét."
+          }
+        }
+      }
+    },
+    "Locations": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vị trí"
+          }
+        }
+      }
+    },
+    "Look before cleaning: touched within the last week, too large to tell, or not checked by git.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem kỹ trước khi dọn: mới đụng tới trong tuần qua, quá lớn để biết chắc, hoặc chưa được git kiểm tra."
+          }
+        }
+      }
+    },
+    "Looking for projects…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tìm dự án…"
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hàng tháng"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm"
+          }
+        }
+      }
+    },
+    "Move %@ to the Trash?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %@ vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "Move %lld app(s) and what they left, %@, to the Trash?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Move %1$lld app(s) and what they left, %2$@, to the Trash?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %1$lld ứng dụng cùng những gì chúng để lại (%2$@) vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "Move %lld file(s) to the Trash?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %lld tệp vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "Move %lld item(s), %@, to the Trash?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Move %1$lld item(s), %2$@, to the Trash?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %1$lld mục (%2$@) vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "Move to Trash…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển vào Thùng rác…"
+          }
+        }
+      }
+    },
+    "Moved %@ to the Trash from %lld locations.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Moved %1$@ to the Trash from %2$lld locations."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chuyển %@ vào Thùng rác từ %lld vị trí."
+          }
+        }
+      }
+    },
+    "Moved %@ to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chuyển %@ vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Moved %@ to the Trash. Could not move: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Moved %1$@ to the Trash. Could not move: %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chuyển %1$@ vào Thùng rác. Không chuyển được: %2$@"
+          }
+        }
+      }
+    },
+    "Moved to the Trash by CleanAway: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway đã chuyển vào Thùng rác: %@"
+          }
+        }
+      }
+    },
+    "Named after the app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mang tên ứng dụng"
+          }
+        }
+      }
+    },
+    "Needs permission to measure": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền để đo"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bao giờ"
+          }
+        }
+      }
+    },
+    "No Apps to Remove": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có ứng dụng để gỡ"
+          }
+        }
+      }
+    },
+    "No Background Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mục chạy nền"
+          }
+        }
+      }
+    },
+    "No Cleans Yet": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có lần dọn nào"
+          }
+        }
+      }
+    },
+    "No app has installed a launch agent or daemon.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa ứng dụng nào cài launch agent hay daemon."
+          }
+        }
+      }
+    },
+    "No build folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có thư mục build"
+          }
+        }
+      }
+    },
+    "No copies found": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thấy bản sao nào"
+          }
+        }
+      }
+    },
+    "No files of that kind": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có file loại đó"
+          }
+        }
+      }
+    },
+    "No files that large": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có tệp nào lớn như vậy"
+          }
+        }
+      }
+    },
+    "No location selected: nothing will be cleaned.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa chọn vị trí nào: sẽ không có gì được dọn."
+          }
+        }
+      }
+    },
+    "No project with build folders was found under that folder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy dự án nào có thư mục build trong thư mục đó."
+          }
+        }
+      }
+    },
+    "No scan yet": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa quét"
+          }
+        }
+      }
+    },
+    "No two files of 1 MB or more in that folder have the same contents.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong thư mục đó không có hai file nào từ 1 MB trở lên có cùng nội dung."
+          }
+        }
+      }
+    },
+    "No virtual machine or model was found where their apps keep them. A machine whose app is open is not listed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy máy ảo hay model nào ở nơi ứng dụng của chúng lưu. Máy ảo có ứng dụng đang mở thì không được liệt kê."
+          }
+        }
+      }
+    },
+    "None found": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy"
+          }
+        }
+      }
+    },
+    "None: every simulator still has its runtime.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có: simulator nào cũng còn runtime."
+          }
+        }
+      }
+    },
+    "Not a cache: a download that has to be fetched again. It goes only when ticked here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không phải bộ nhớ đệm: thứ đã tải về, xóa thì phải tải lại. Chỉ bị dọn khi được tick ở đây."
+          }
+        }
+      }
+    },
+    "Not fully cleared: %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa dọn hết: %@."
+          }
+        }
+      }
+    },
+    "Not moved, they changed since the scan: %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển vì đã thay đổi từ lúc quét: %@."
+          }
+        }
+      }
+    },
+    "Not running": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chạy"
+          }
+        }
+      }
+    },
+    "Not touched for": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đụng tới trong"
+          }
+        }
+      }
+    },
+    "Nothing Left Behind": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn gì sót lại"
+          }
+        }
+      }
+    },
+    "Nothing in that folder is above the size threshold. Try a lower one.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì trong thư mục đó vượt ngưỡng dung lượng. Hãy thử ngưỡng thấp hơn."
+          }
+        }
+      }
+    },
+    "Nothing on this Mac was left by an app that is gone.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì trên máy Mac này do một ứng dụng đã gỡ để lại."
+          }
+        }
+      }
+    },
+    "Nothing that old": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì cũ đến vậy"
+          }
+        }
+      }
+    },
+    "Nothing to remove.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì để xoá."
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo"
+          }
+        }
+      }
+    },
+    "Notify me when a removed app leaves files behind": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo cho tôi khi ứng dụng đã gỡ còn để lại tệp"
+          }
+        }
+      }
+    },
+    "Old Downloads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải về cũ"
+          }
+        }
+      }
+    },
+    "Old downloads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp tải về cũ"
+          }
+        }
+      }
+    },
+    "Old versions and downloads: about %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản cũ và tệp tải về: khoảng %@."
+          }
+        }
+      }
+    },
+    "Oldest": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cũ nhất"
+          }
+        }
+      }
+    },
+    "One copy of each file stays where it is. The others stay recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi file còn một bản ở nguyên chỗ. Các bản khác vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
+    "Only what CleanAway moved to the Trash while cleaning and uninstalling is deleted; the rest of the Trash stays. This can't be undone.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ xoá những gì CleanAway đã chuyển vào Thùng rác khi dọn dẹp và gỡ ứng dụng; phần còn lại của Thùng rác được giữ nguyên. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "Only what cleaning and uninstalling moved there, by hand or on the schedule. The rest of the Trash stays until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ những gì việc dọn dẹp và gỡ ứng dụng đã chuyển vào, bằng tay hoặc theo lịch. Phần còn lại của Thùng rác được giữ tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "Open EasyDock": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở EasyDock"
+          }
+        }
+      }
+    },
+    "Open Login Items…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Mục đăng nhập…"
+          }
+        }
+      }
+    },
+    "Opened %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở %@"
+          }
+        }
+      }
+    },
+    "Permanent": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vĩnh viễn"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quyền"
+          }
+        }
+      }
+    },
+    "Pick a folder and a size threshold, then press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn một thư mục và ngưỡng dung lượng, rồi bấm Quét."
+          }
+        }
+      }
+    },
+    "Project Build Folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục build của dự án"
+          }
+        }
+      }
+    },
+    "Projects": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dự án"
+          }
+        }
+      }
+    },
+    "Purge": {
+      "shouldTranslate": false
+    },
+    "Quit %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát %@"
+          }
+        }
+      }
+    },
+    "Quit CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát CleanAway"
+          }
+        }
+      }
+    },
+    "Re-measure": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đo lại"
+          }
+        }
+      }
+    },
+    "Reclaimable space": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng có thể giải phóng"
+          }
+        }
+      }
+    },
+    "Released %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát hành %@"
+          }
+        }
+      }
+    },
+    "Reload": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải lại"
+          }
+        }
+      }
+    },
+    "Removed app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng đã gỡ"
+          }
+        }
+      }
+    },
+    "Removed · %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gỡ · %@"
+          }
+        }
+      }
+    },
+    "Review what %@ left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem những gì %@ để lại"
+          }
+        }
+      }
+    },
+    "Review what it left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem những gì nó để lại"
+          }
+        }
+      }
+    },
+    "Run Homebrew cleanup?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy dọn Homebrew?"
+          }
+        }
+      }
+    },
+    "Running": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy"
+          }
+        }
+      }
+    },
+    "Running · %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy · %@"
+          }
+        }
+      }
+    },
+    "Scan": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét"
+          }
+        }
+      }
+    },
+    "Scheduled Cleanup": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch"
+          }
+        }
+      }
+    },
+    "Scheduled cleanup finished": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch đã xong"
+          }
+        }
+      }
+    },
+    "Search Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm ứng dụng"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tất cả"
+          }
+        }
+      }
+    },
+    "Select All but the Oldest": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tất cả trừ bản cũ nhất"
+          }
+        }
+      }
+    },
+    "Selected caches move to the Trash. If the Trash is selected, it is emptied last and permanently, with what was just moved there, and cannot be undone.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các bộ đệm đã chọn sẽ được chuyển vào Thùng rác. Nếu chọn cả Thùng rác thì nó được đổ sau cùng và vĩnh viễn, cùng những gì vừa chuyển vào, và không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt"
+          }
+        }
+      }
+    },
+    "Settings and history imported from EasyDock on %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nhập cài đặt và lịch sử từ EasyDock ngày %@."
+          }
+        }
+      }
+    },
+    "Settings can't be saved until this is fixed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được cài đặt cho tới khi lỗi này được khắc phục."
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt…"
+          }
+        }
+      }
+    },
+    "Show CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện CleanAway"
+          }
+        }
+      }
+    },
+    "Show Licenses…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem giấy phép…"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "Show what is inside": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện những gì bên trong"
+          }
+        }
+      }
+    },
+    "Skipped because open: %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bỏ qua vì đang mở: %@."
+          }
+        }
+      }
+    },
+    "Sort by": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xếp theo"
+          }
+        }
+      }
+    },
+    "Sparkle": {
+      "shouldTranslate": false
+    },
+    "Started at login, CleanAway waits in the menu bar to run the scheduled cleanup and to notice apps removed with files left behind. Right-click its icon for a short menu.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi mở cùng máy, CleanAway chờ trên thanh menu để chạy lịch dọn dẹp và nhận ra các app đã bị xoá nhưng còn sót file. Bấm chuột phải vào biểu tượng để mở menu nhanh."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dừng"
+          }
+        }
+      }
+    },
+    "Stored once: deleting copies frees almost nothing": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ lưu một lần: xóa bản sao gần như không giải phóng gì"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hệ thống"
+          }
+        }
+      }
+    },
+    "The Trash is emptied for good; everything else goes to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thùng rác sẽ bị xoá hẳn; các mục khác được chuyển vào Thùng rác."
+          }
+        }
+      }
+    },
+    "The app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng"
+          }
+        }
+      }
+    },
+    "The app's folder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục của ứng dụng"
+          }
+        }
+      }
+    },
+    "The app's folder, installed by an administrator: asks for the password": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục của ứng dụng, do quản trị viên cài: sẽ hỏi mật khẩu"
+          }
+        }
+      }
+    },
+    "The app, installed by an administrator: asks for the password": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng do quản trị viên cài: sẽ hỏi mật khẩu"
+          }
+        }
+      }
+    },
+    "The database is at:": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cơ sở dữ liệu nằm ở:"
+          }
+        }
+      }
+    },
+    "The largest files found are of other kinds. Choose another kind, or all of them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các file lớn nhất tìm được thuộc loại khác. Hãy chọn loại khác, hoặc mọi loại."
+          }
+        }
+      }
+    },
+    "The last %lld cleans are kept.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ %lld lần dọn gần nhất."
+          }
+        }
+      }
+    },
+    "The next build or install makes these folders again, which takes time and may need the network. A Python environment has to be made again by hand.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần build hoặc cài đặt tiếp theo sẽ tạo lại các thư mục này, mất thời gian và có thể cần mạng. Môi trường Python thì phải tự tạo lại bằng tay."
+          }
+        }
+      }
+    },
+    "The tool deletes these files itself, so they don't go to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ tự xoá các tệp này, nên chúng không vào Thùng rác."
+          }
+        }
+      }
+    },
+    "The tool reported an error; nothing may have changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ báo lỗi; có thể chưa có gì thay đổi."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao diện"
+          }
+        }
+      }
+    },
+    "These copies are clones: macOS keeps their contents once on this disk.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các bản này là clone: macOS chỉ lưu nội dung của chúng một lần trên ổ đĩa."
+          }
+        }
+      }
+    },
+    "They stay recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "They stay recoverable from the Trash until you empty it. macOS may ask for your password if the app was installed for all users.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn vẫn lấy lại được từ Thùng rác cho tới khi dọn sạch nó. macOS có thể hỏi mật khẩu nếu ứng dụng được cài cho mọi người dùng."
+          }
+        }
+      }
+    },
+    "Third-Party Software": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần mềm bên thứ ba"
+          }
+        }
+      }
+    },
+    "Turned off": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tắt"
+          }
+        }
+      }
+    },
+    "Unavailable simulators": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simulator không dùng được"
+          }
+        }
+      }
+    },
+    "Uninstall": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ ứng dụng"
+          }
+        }
+      }
+    },
+    "Uninstall %lld Apps…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ %lld ứng dụng…"
+          }
+        }
+      }
+    },
+    "Uninstall…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ…"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản %@"
+          }
+        }
+      }
+    },
+    "View Details": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem chi tiết"
+          }
+        }
+      }
+    },
+    "Virtual machines, and the models kept by Ollama, LM Studio and Hugging Face.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo, và các model do Ollama, LM Studio và Hugging Face lưu."
+          }
+        }
+      }
+    },
+    "Waiting for your approval in System Settings › General › Login Items. Until then CleanAway won't start at login.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ bạn duyệt trong System Settings › General › Login Items. Trước khi duyệt, CleanAway sẽ không tự khởi động khi đăng nhập."
+          }
+        }
+      }
+    },
+    "Website": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web"
+          }
+        }
+      }
+    },
+    "Weekly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hàng tuần"
+          }
+        }
+      }
+    },
+    "What apps run in the background, even when they're closed. Your own agents can be turned off here and stay off; the others are switched in System Settings, which apps can't turn back on behind your back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì ứng dụng chạy ngầm, kể cả khi đã đóng. Agent của riêng bạn tắt được ngay tại đây và giữ nguyên trạng thái tắt; các mục khác bật tắt trong Cài đặt hệ thống, nơi ứng dụng không tự bật lại sau lưng bạn được."
+          }
+        }
+      }
+    },
+    "When a scheduled cleanup finishes, and when an app dragged to the Trash left files behind.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một lần dọn theo lịch xong, và khi một app kéo vào Thùng rác còn để lại file."
+          }
+        }
+      }
+    },
+    "Without Full Disk Access, CleanAway can't see what's in the Trash; emptying it asks Finder instead.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có quyền Truy cập toàn bộ ổ đĩa, CleanAway không thấy được những gì trong Thùng rác; khi dọn, CleanAway sẽ nhờ Finder đổ Thùng rác."
+          }
+        }
+      }
+    },
+    "agent for every user": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agent cho mọi người dùng"
+          }
+        }
+      }
+    },
+    "macOS didn't accept the change.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "registered by the app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "do ứng dụng đăng ký"
+          }
+        }
+      }
+    },
+    "system daemon": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daemon hệ thống"
+          }
+        }
+      }
+    },
+    "system daemon registered by the app": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "daemon hệ thống do ứng dụng đăng ký"
+          }
+        }
+      }
+    },
+    "your agent": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agent của bạn"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.1"
+}

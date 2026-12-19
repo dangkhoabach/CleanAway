@@ -1,0 +1,10 @@
+// Copy to Local.xcconfig (gitignored). One of:
+//   CODE_SIGN_IDENTITY = -                          // ad-hoc: builds, but every build is a new
+//                                                   // identity to macOS, so Full Disk Access and
+//                                                   // the permission to control Finder are asked
+//                                                   // for again each time
+//   CODE_SIGN_IDENTITY = CleanAway Local Signing    // self-signed, from scripts/create-signing-cert.sh:
+//                                                   // the permissions survive rebuilds
+//   CODE_SIGN_IDENTITY = Apple Development: Your Name (CERTID)
+//   DEVELOPMENT_TEAM = TEAMID                       // a free Personal Team is enough
+CODE_SIGN_IDENTITY = -
