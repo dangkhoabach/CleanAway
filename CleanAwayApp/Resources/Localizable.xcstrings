@@ -554,12 +554,34 @@
         }
       }
     },
+    "App caches": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm ứng dụng"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Giao diện"
+          }
+        }
+      }
+    },
+    "Applications": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applications"
           }
         }
       }
@@ -590,6 +612,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng đang mở sẽ được bỏ qua. Các tệp mà ứng dụng khác có thể cũng dùng được giữ lại: mở chi tiết của ứng dụng để xem chúng. macOS hỏi mật khẩu một lần nếu ứng dụng có cài gì đó cho mọi người dùng. Mọi thứ vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "Archives": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File nén"
+          }
+        }
+      }
+    },
+    "Audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh"
           }
         }
       }
@@ -644,12 +688,56 @@
         }
       }
     },
+    "Browser and Electron app caches": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm của trình duyệt và ứng dụng Electron"
+          }
+        }
+      }
+    },
+    "Build cache, regenerated on the next build": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm build, tạo lại ở lần build sau"
+          }
+        }
+      }
+    },
+    "Cache folders in ~/Library/Application Support, rebuilt on demand": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các thư mục đệm trong ~/Library/Application Support, tạo lại khi cần"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hủy"
+          }
+        }
+      }
+    },
+    "Cargo registry": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kho gói Cargo"
           }
         }
       }
@@ -734,6 +822,17 @@
         }
       }
     },
+    "Clang's prebuilt modules, rebuilt by the next build": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các module Clang dựng sẵn, dựng lại ở lần build sau"
+          }
+        }
+      }
+    },
     "Clean": {
       "localizations": {
         "vi": {
@@ -814,12 +913,56 @@
         }
       }
     },
+    "Cloned package checkouts, re-fetched on demand": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao các gói, tải lại khi cần"
+          }
+        }
+      }
+    },
+    "CocoaPods cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm CocoaPods"
+          }
+        }
+      }
+    },
+    "Command-line tool caches": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm công cụ dòng lệnh"
+          }
+        }
+      }
+    },
     "Comparing files of the same size…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang so các file cùng kích thước…"
+          }
+        }
+      }
+    },
+    "Compiler module cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm module của trình biên dịch"
           }
         }
       }
@@ -1034,6 +1177,17 @@
         }
       }
     },
+    "Desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop"
+          }
+        }
+      }
+    },
     "Developer Tools": {
       "localizations": {
         "vi": {
@@ -1044,12 +1198,45 @@
         }
       }
     },
+    "Disk Images and Installers": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh đĩa và bộ cài"
+          }
+        }
+      }
+    },
     "Docker build cache": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ đệm build của Docker"
+          }
+        }
+      }
+    },
+    "Documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
+          }
+        }
+      }
+    },
+    "Documents and Text": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu và văn bản"
           }
         }
       }
@@ -1074,12 +1261,45 @@
         }
       }
     },
+    "Downloaded bottles, re-fetched on demand": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các bottle đã tải, tải lại khi cần"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads"
+          }
+        }
+      }
+    },
     "Drop an app from anywhere here to review it. Apps that are part of macOS aren't listed.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thả một ứng dụng từ bất kỳ đâu vào đây để xem. Ứng dụng của macOS không có trong danh sách."
+          }
+        }
+      }
+    },
+    "Duplicates": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File trùng"
           }
         }
       }
@@ -1333,6 +1553,17 @@
         }
       }
     },
+    "Gradle cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm Gradle"
+          }
+        }
+      }
+    },
     "Hidden files": {
       "localizations": {
         "vi": {
@@ -1363,12 +1594,34 @@
         }
       }
     },
+    "Homebrew cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm Homebrew"
+          }
+        }
+      }
+    },
     "Homebrew cleanup": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Dọn Homebrew"
+          }
+        }
+      }
+    },
+    "Images": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh"
           }
         }
       }
@@ -1489,6 +1742,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lớn hơn"
+          }
+        }
+      }
+    },
+    "Largest": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lớn nhất"
+          }
+        }
+      }
+    },
+    "Last Opened": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần mở gần nhất"
           }
         }
       }
@@ -1665,6 +1940,17 @@
         }
       }
     },
+    "Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        }
+      }
+    },
     "Light": {
       "localizations": {
         "vi": {
@@ -1705,6 +1991,17 @@
         }
       }
     },
+    "Logs": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhật ký"
+          }
+        }
+      }
+    },
     "Look before cleaning: touched within the last week, too large to tell, or not checked by git.": {
       "localizations": {
         "vi": {
@@ -1721,6 +2018,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tìm dự án…"
+          }
+        }
+      }
+    },
+    "Model": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
           }
         }
       }
@@ -1865,6 +2173,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "CleanAway đã chuyển vào Thùng rác: %@"
+          }
+        }
+      }
+    },
+    "Movies": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movies"
+          }
+        }
+      }
+    },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên"
           }
         }
       }
@@ -2169,6 +2499,17 @@
         }
       }
     },
+    "NuGet packages": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói NuGet"
+          }
+        }
+      }
+    },
     "Old Downloads": {
       "localizations": {
         "vi": {
@@ -2269,12 +2610,45 @@
         }
       }
     },
+    "Other": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khác"
+          }
+        }
+      }
+    },
+    "Past archives — check before deleting": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các bản archive cũ — kiểm tra trước khi xoá"
+          }
+        }
+      }
+    },
     "Permanent": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Vĩnh viễn"
+          }
+        }
+      }
+    },
+    "Permanently empties ~/.Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn sạch vĩnh viễn ~/.Trash"
           }
         }
       }
@@ -2602,6 +2976,28 @@
         }
       }
     },
+    "Simulator caches": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm Simulator"
+          }
+        }
+      }
+    },
+    "Size": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kích thước"
+          }
+        }
+      }
+    },
     "Skipped because open: %@.": {
       "localizations": {
         "vi": {
@@ -2651,6 +3047,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ lưu một lần: xóa bản sao gần như không giải phóng gì"
+          }
+        }
+      }
+    },
+    "SwiftPM cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm SwiftPM"
+          }
+        }
+      }
+    },
+    "Symbols for every iOS version this Mac has connected to": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol của mọi phiên bản iOS máy Mac này từng kết nối"
           }
         }
       }
@@ -2825,6 +3243,17 @@
         }
       }
     },
+    "Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thùng rác"
+          }
+        }
+      }
+    },
     "Turned off": {
       "localizations": {
         "vi": {
@@ -2885,6 +3314,17 @@
         }
       }
     },
+    "VMs and Models": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo và model"
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "vi": {
@@ -2895,12 +3335,34 @@
         }
       }
     },
+    "Video": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
     "View Details": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xem chi tiết"
+          }
+        }
+      }
+    },
+    "Virtual machine": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo"
           }
         }
       }
@@ -2975,6 +3437,50 @@
         }
       }
     },
+    "Xcode Archives": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode Archives"
+          }
+        }
+      }
+    },
+    "Xcode DerivedData": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode DerivedData"
+          }
+        }
+      }
+    },
+    "Xcode iOS DeviceSupport": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xcode iOS DeviceSupport"
+          }
+        }
+      }
+    },
+    "Yarn cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm Yarn"
+          }
+        }
+      }
+    },
     "agent for every user": {
       "localizations": {
         "vi": {
@@ -2985,12 +3491,89 @@
         }
       }
     },
+    "iOS installers Finder downloaded, fetched again when needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ cài iOS mà Finder đã tải, tải lại khi cần"
+          }
+        }
+      }
+    },
+    "iPad updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản cập nhật iPad"
+          }
+        }
+      }
+    },
+    "iPadOS installers Finder downloaded, fetched again when needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ cài iPadOS mà Finder đã tải, tải lại khi cần"
+          }
+        }
+      }
+    },
+    "iPhone updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản cập nhật iPhone"
+          }
+        }
+      }
+    },
     "macOS didn't accept the change.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "npm cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm npm"
+          }
+        }
+      }
+    },
+    "pip cache": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm pip"
+          }
+        }
+      }
+    },
+    "pnpm store": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kho pnpm"
           }
         }
       }
@@ -3031,6 +3614,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "agent của bạn"
+          }
+        }
+      }
+    },
+    "~/.cache — tools download these again when needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.cache — các công cụ tự tải lại khi cần"
+          }
+        }
+      }
+    },
+    "~/.cargo/registry — crates downloaded again by the next build": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.cargo/registry — các crate được tải lại ở lần build sau"
+          }
+        }
+      }
+    },
+    "~/.nuget/packages — restored by the next build": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.nuget/packages — khôi phục ở lần build sau"
+          }
+        }
+      }
+    },
+    "~/Library/Caches — apps rebuild these on demand": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/Library/Caches — ứng dụng tự tạo lại khi cần"
           }
         }
       }
