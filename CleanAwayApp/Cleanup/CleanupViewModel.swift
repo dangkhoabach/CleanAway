@@ -150,9 +150,13 @@ final class CleanupViewModel {
     /// is named after doesn't change while the window is open.
     private var installedFootprints: [AppFootprint]?
 
-    private func nameJunkItems() async {
+    func appFootprints() async -> [AppFootprint] {
         if installedFootprints == nil { installedFootprints = await uninstaller.installedFootprints() }
-        let apps = installedFootprints ?? []
+        return installedFootprints ?? []
+    }
+
+    private func nameJunkItems() async {
+        let apps = await appFootprints()
         let entries = junkTargets.filter { $0.mode != .item }.flatMap { junkItems[$0.path] ?? [] }.map(\.id)
         junkItemApps = await Task.detached(priority: .utility) {
             Dictionary(entries.compactMap { id in

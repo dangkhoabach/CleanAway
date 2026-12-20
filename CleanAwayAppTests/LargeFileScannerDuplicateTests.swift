@@ -18,6 +18,22 @@ import Testing
         Data((0..<(megabytes * 1_048_576)).map { UInt8(truncatingIfNeeded: $0 &* 7 &+ Int(seed)) })
     }
 
+    /// A copy on another disk inside the root is not looked at.
+    @Test func staysOnTheDiskOfTheRoot() throws {
+        let root = try scratch()
+        defer { try? fileManager.removeItem(at: root) }
+        let film = contents(1)
+        try film.write(to: root.appendingPathComponent("film.mov"))
+        try fileManager.createDirectory(at: root.appendingPathComponent("sub/phone"), withIntermediateDirectories: true)
+        try film.write(to: root.appendingPathComponent("sub/phone/film.mov"))
+        func sets(_ device: (String) -> dev_t?) -> Int {
+            LargeFileScanner.duplicates(root: root.path, includeHidden: false, isCancelled: { false }, onProgress: { _ in }, device: device).groups.count
+        }
+
+        #expect(sets { $0.hasSuffix("/phone") ? 999 : ScanRoot.device(of: $0) } == 0)
+        #expect(sets(ScanRoot.device(of:)) == 1)
+    }
+
     /// Copies are found whatever they are called and wherever they are; a
     /// second name of one file, a link, a small file, a file inside an app
     /// and a file that only has the size are not copies.

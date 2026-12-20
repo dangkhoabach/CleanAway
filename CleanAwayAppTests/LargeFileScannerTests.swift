@@ -50,6 +50,22 @@ private struct TempTree {
         #expect(!outcome.entries.contains { $0.path.contains("Demo.app") })
     }
 
+    /// A folder on another disk inside the root, such as the files of a
+    /// connected iPhone macOS mounts in the home folder, is not walked into.
+    @Test func staysOnTheDiskOfTheRoot() throws {
+        let tree = try TempTree()
+        defer { tree.cleanUp() }
+        _ = try tree.makeFile("here.bin", bytes: 4096)
+        _ = try tree.makeFile("phone/photo.heic", bytes: 4096)
+        func walk(_ device: (String) -> dev_t?) -> [String] {
+            LargeFileScanner.walk(root: tree.root.path, minimumBytes: 1024, includeHidden: false,
+                                  isCancelled: { false }, onProgress: { _ in }, device: device).entries.map(\.name).sorted()
+        }
+
+        #expect(walk { $0.hasSuffix("/phone") ? 999 : ScanRoot.device(of: $0) } == ["here.bin"])
+        #expect(walk(ScanRoot.device(of:)) == ["here.bin", "photo.heic"])
+    }
+
     /// Hidden files are still opt-in after the package-skip option was added
     /// alongside `.skipsHiddenFiles` — the two are independent.
     @Test func honoursTheHiddenFilesToggleIndependentlyOfPackageSkipping() async throws {

@@ -158,6 +158,16 @@
         }
       }
     },
+    "%@. It stays recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
     "%@. No simulator uses it. Xcode downloads it again when asked.": {
       "localizations": {
         "vi": {
@@ -1157,6 +1167,26 @@
         }
       }
     },
+    "Copy Path": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép đường dẫn"
+          }
+        }
+      }
+    },
+    "Could not move %@ to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển được %@ vào Thùng rác."
+          }
+        }
+      }
+    },
     "Could not move: %@": {
       "localizations": {
         "vi": {
@@ -1183,6 +1213,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không đọc được Downloads"
+          }
+        }
+      }
+    },
+    "Could not remove the download of %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xoá được bản tải về của %@."
           }
         }
       }
@@ -1390,6 +1430,16 @@
         }
       }
     },
+    "Disk Usage": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng ổ đĩa"
+          }
+        }
+      }
+    },
     "Docker build cache": {
       "localizations": {
         "vi": {
@@ -1517,6 +1567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xoá hẳn, ở trang Tệp rác"
+          }
+        }
+      }
+    },
+    "Empty": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trống"
           }
         }
       }
@@ -1857,6 +1917,16 @@
         }
       }
     },
+    "In iCloud Drive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong iCloud Drive"
+          }
+        }
+      }
+    },
     "In use": {
       "localizations": {
         "vi": {
@@ -2191,12 +2261,12 @@
         }
       }
     },
-    "Lets CleanAway look inside the Trash and measure it, and list the iPhone and iPad backups. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.": {
+    "Lets CleanAway look inside the Trash and measure it, list the iPhone and iPad backups, and measure the folders macOS protects in Disk Usage. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cho CleanAway xem bên trong Thùng rác và đo dung lượng, và liệt kê bản sao lưu iPhone, iPad. Không có quyền này, việc đổ Thùng rác sẽ do Finder làm, và macOS sẽ hỏi bạn cho phép ở lần đầu."
+            "value": "Cho CleanAway xem bên trong Thùng rác và đo dung lượng, liệt kê bản sao lưu iPhone, iPad, và đo các thư mục được macOS bảo vệ trong Dung lượng ổ đĩa. Không có quyền này, việc đổ Thùng rác sẽ do Finder làm, và macOS sẽ hỏi bạn cho phép ở lần đầu."
           }
         }
       }
@@ -2299,6 +2369,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tìm dự án…"
+          }
+        }
+      }
+    },
+    "Measuring… %@ so far": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đo… đến giờ %@"
           }
         }
       }
@@ -2720,6 +2800,16 @@
         }
       }
     },
+    "Not removed: part of %@ isn't in iCloud yet, so this Mac has the only copy.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xoá: một phần của %@ chưa lên iCloud, nên bản trên Mac này là bản duy nhất."
+          }
+        }
+      }
+    },
     "Not running": {
       "localizations": {
         "vi": {
@@ -2756,6 +2846,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có gì trong thư mục đó vượt ngưỡng dung lượng. Hãy thử ngưỡng thấp hơn."
+          }
+        }
+      }
+    },
+    "Nothing in this folder takes space.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì trong thư mục này chiếm chỗ."
           }
         }
       }
@@ -2927,6 +3027,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở Cài đặt hệ thống…"
+          }
+        }
+      }
+    },
+    "Open in Device Backups": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Bản sao lưu thiết bị"
+          }
+        }
+      }
+    },
+    "Open in Junk Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Tệp rác"
+          }
+        }
+      }
+    },
+    "Open in Projects": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Dự án"
           }
         }
       }
@@ -3108,12 +3238,32 @@
         }
       }
     },
+    "Remove Download": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá bản tải về"
+          }
+        }
+      }
+    },
     "Removed app": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng đã gỡ"
+          }
+        }
+      }
+    },
+    "Removed the download of %@, %@. It stays in iCloud Drive.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xoá bản tải về của %1$@ (%2$@). Bản trên iCloud Drive vẫn còn."
           }
         }
       }
@@ -3268,6 +3418,16 @@
         }
       }
     },
+    "See what's using space": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem cái gì đang chiếm chỗ"
+          }
+        }
+      }
+    },
     "Select All": {
       "localizations": {
         "vi": {
@@ -3374,6 +3534,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện những gì bên trong"
+          }
+        }
+      }
+    },
+    "Shows what fills the folder, largest first, and opens each folder inside it. Press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho thấy những gì chiếm chỗ trong thư mục, lớn nhất trước, và mở được từng thư mục bên trong. Bấm Quét."
           }
         }
       }
@@ -3651,6 +3821,37 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phần mềm bên thứ ba"
+          }
+        }
+      }
+    },
+    "This Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này"
+          }
+        }
+      }
+    },
+    "Time Machine local snapshots: %lld, the oldest from %@. macOS removes them by itself when it needs the space.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp nhanh cục bộ của Time Machine: %1$lld, cũ nhất từ %2$@. macOS tự xoá chúng khi cần chỗ trống."
+          }
+        }
+      }
+    },
+    "Time Machine local snapshots: none": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp nhanh cục bộ của Time Machine: không có"
           }
         }
       }
@@ -3993,6 +4194,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "macOS doesn't let CleanAway read this folder. With Full Disk Access it can.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho CleanAway đọc thư mục này. Khi có quyền Truy cập toàn bộ ổ đĩa thì đọc được."
           }
         }
       }

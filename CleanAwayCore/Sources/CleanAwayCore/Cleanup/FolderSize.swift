@@ -34,12 +34,30 @@ public enum FolderSize {
         var id: UInt64
     }
 
-    private struct Walker {
+    /// One entry of a folder, as `getattrlistbulk` gives it. Its name
+    /// lives in the walker's buffer: read it before the next entry.
+    struct Entry {
+        fileprivate let namePointer: UnsafeMutableRawPointer?
+        let isFolder: Bool
+        let isFile: Bool
+        /// What a regular file counts for; 0 for anything else, and for a
+        /// file already counted under another name.
+        let bytes: Int64
+
+        var name: String { namePointer.map { String(cString: $0.assumingMemoryBound(to: CChar.self)) } ?? "" }
+
+        func isNamed(_ other: String) -> Bool {
+            guard let namePointer else { return false }
+            return strcmp(namePointer.assumingMemoryBound(to: CChar.self), other) == 0
+        }
+    }
+
+    struct Walker {
         static let bufferSize = 256 * 1024
         let buffer = UnsafeMutableRawPointer.allocate(byteCount: bufferSize, alignment: 16)
         var total: Int64 = 0
         /// Hard-linked files already counted.
-        var seen: Set<FileKey> = []
+        private var seen: Set<FileKey> = []
         /// False once a file system has refused the clone attributes: its
         /// files then count in full.
         var asksForClones = true
@@ -50,6 +68,7 @@ public enum FolderSize {
         mutating func walk(_ root: String) -> Bool {
             var pending = [root]
             var isRoot = true
+            var sum: Int64 = 0
             while let path = pending.popLast() {
                 defer { isRoot = false }
                 let fd = open(path, O_RDONLY | O_DIRECTORY | (isRoot ? 0 : O_NOFOLLOW))
@@ -57,14 +76,23 @@ public enum FolderSize {
                     if isRoot { return false }
                     continue
                 }
-                let listed = read(fd, at: path, into: &pending)
+                let listed = list(fd) { entry in
+                    if entry.isFolder {
+                        pending.append(path + "/" + entry.name)
+                    } else {
+                        sum += entry.bytes
+                    }
+                }
                 close(fd)
                 if isRoot && !listed { return false }
             }
+            total = sum
             return true
         }
 
-        private mutating func read(_ fd: Int32, at path: String, into pending: inout [String]) -> Bool {
+        /// Hands each entry of the open folder `fd` to `visit`. False when
+        /// the folder can't be listed.
+        mutating func list(_ fd: Int32, _ visit: (Entry) -> Void) -> Bool {
             var attributes = attrlist()
             attributes.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
             // With `ATTR_CMN_ERROR` an entry that can't be read says so
@@ -86,7 +114,7 @@ public enum FolderSize {
                 readAny = true
                 var entry = buffer
                 for _ in 0..<count {
-                    add(entry, in: path, to: &pending)
+                    if let parsed = parse(entry) { visit(parsed) }
                     entry += Int(entry.load(as: UInt32.self))
                 }
             }
@@ -95,7 +123,7 @@ public enum FolderSize {
         /// One entry. Its fields come in the order of their bits: the
         /// common ones, the file ones, then the extended common ones, and
         /// only those the returned set names.
-        private mutating func add(_ entry: UnsafeMutableRawPointer, in folder: String, to pending: inout [String]) {
+        private mutating func parse(_ entry: UnsafeMutableRawPointer) -> Entry? {
             var field = entry + MemoryLayout<UInt32>.size
             let returned = field.loadUnaligned(as: attribute_set_t.self)
             field += MemoryLayout<attribute_set_t>.size
@@ -105,7 +133,7 @@ public enum FolderSize {
                 return field.loadUnaligned(as: type)
             }
 
-            if has(returned.commonattr, ATTR_CMN_ERROR), next(UInt32.self) != 0 { return }
+            if has(returned.commonattr, ATTR_CMN_ERROR), next(UInt32.self) != 0 { return nil }
             var name: UnsafeMutableRawPointer?
             if has(returned.commonattr, ATTR_CMN_NAME) {
                 name = field + Int(field.loadUnaligned(as: attrreference_t.self).attr_dataoffset)
@@ -116,19 +144,21 @@ public enum FolderSize {
             let id = has(returned.commonattr, ATTR_CMN_FILEID) ? next(UInt64.self) : 0
 
             if type == VDIR.rawValue {
-                if let name { pending.append(folder + "/" + String(cString: name.assumingMemoryBound(to: CChar.self))) }
-                return
+                return name == nil ? nil : Entry(namePointer: name, isFolder: true, isFile: false, bytes: 0)
             }
-            guard type == VREG.rawValue else { return }
+            guard type == VREG.rawValue else { return Entry(namePointer: name, isFolder: false, isFile: false, bytes: 0) }
             let links = has(returned.fileattr, ATTR_FILE_LINKCOUNT) ? next(UInt32.self) : 1
             let allocated = has(returned.fileattr, ATTR_FILE_ALLOCSIZE) ? next(Int64.self) : 0
             let flags = has(returned.forkattr, ATTR_CMNEXT_EXT_FLAGS) ? next(UInt64.self) : 0
             let copies = has(returned.forkattr, ATTR_CMNEXT_CLONE_REFCNT) ? next(UInt32.self) : 1
 
-            if links > 1, !seen.insert(FileKey(device: device, id: id)).inserted { return }
-            total += FolderSize.counted(
+            if links > 1, !seen.insert(FileKey(device: device, id: id)).inserted {
+                return Entry(namePointer: name, isFolder: false, isFile: true, bytes: 0)
+            }
+            let bytes = FolderSize.counted(
                 allocated: max(0, allocated), sharesAllBlocks: flags & UInt64(EF_SHARES_ALL_BLOCKS) != 0, copies: copies
             )
+            return Entry(namePointer: name, isFolder: false, isFile: true, bytes: bytes)
         }
     }
 }

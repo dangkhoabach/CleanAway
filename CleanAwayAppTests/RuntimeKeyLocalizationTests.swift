@@ -34,6 +34,10 @@ import Testing
         #expect(Self.untranslated(keys) == [])
     }
 
+    @MainActor @Test func diskUsageFoldersHaveVietnamese() {
+        #expect(Self.untranslated(DiskUsageModel(homeDirectory: "/Users/sample").roots.map(\.title)) == [])
+    }
+
     @Test func uninstallSortHasVietnamese() {
         #expect(Self.untranslated(CleanupViewModel.AppSort.allCases.map(\.rawValue)) == [])
     }

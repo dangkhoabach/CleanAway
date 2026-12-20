@@ -2,8 +2,8 @@ import CleanAwayCore
 import SwiftUI
 
 /// The cleaning pages: the Overview, known junk locations, project build folders, a
-/// size-ranked large-file scan, old downloads, the uninstaller and the
-/// background items. The sidebar picks which one is shown.
+/// size-ranked large-file scan, what fills each folder, old downloads, the
+/// uninstaller and the background items. The sidebar picks which one is shown.
 ///
 /// Every page deletes only through the Trash (the Trash target itself aside)
 /// and puts a confirmation dialog in front of every deletion — these pages
@@ -14,6 +14,7 @@ struct CleanupView: View {
         case junk = "Junk Files"
         case projects = "Projects"
         case largeFiles = "Large Files"
+        case diskUsage = "Disk Usage"
         case oldDownloads = "Old Downloads"
         case uninstall = "Uninstall"
         case backgroundItems = "Background Items"
@@ -38,6 +39,7 @@ struct CleanupView: View {
                 case .junk: junkTab
                 case .projects: ProjectsTab()
                 case .largeFiles: largeFilesTab
+                case .diskUsage: DiskUsageTab()
                 case .oldDownloads: OldDownloadsTab()
                 case .uninstall: UninstallTab()
                 case .backgroundItems: BackgroundItemsTab()

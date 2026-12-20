@@ -3,7 +3,7 @@ import SwiftUI
 /// The sidebar: the Overview on top, the cleaning pages in two groups, the history, and Settings
 /// pinned at the bottom, which the app menu (⌘,) and the menu bar also open.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case overview, junk, projects, largeFiles, oldDownloads, uninstall, backgroundItems, history, settings
+    case overview, junk, projects, largeFiles, diskUsage, oldDownloads, uninstall, backgroundItems, history, settings
 
     var id: Self { self }
 
@@ -11,7 +11,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     /// Settings is pinned under them.
     static var groups: [(title: LocalizedStringKey?, sections: [SidebarSection])] { [
         (nil, [.overview]),
-        ("Clean", [.junk, .projects, .largeFiles, .oldDownloads]),
+        ("Clean", [.junk, .projects, .largeFiles, .diskUsage, .oldDownloads]),
         ("Apps", [.uninstall, .backgroundItems]),
         ("Activity", [.history]),
     ] }
@@ -23,6 +23,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .junk: .junk
         case .projects: .projects
         case .largeFiles: .largeFiles
+        case .diskUsage: .diskUsage
         case .oldDownloads: .oldDownloads
         case .uninstall: .uninstall
         case .backgroundItems: .backgroundItems
@@ -38,6 +39,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .junk: "Junk Files"
         case .projects: "Projects"
         case .largeFiles: "Large Files"
+        case .diskUsage: "Disk Usage"
         case .oldDownloads: "Old Downloads"
         case .uninstall: "Uninstall"
         case .backgroundItems: "Background Items"
@@ -52,6 +54,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .junk: "sparkles"
         case .projects: "hammer"
         case .largeFiles: "doc.badge.ellipsis"
+        case .diskUsage: "chart.pie"
         case .oldDownloads: "arrow.down.circle"
         case .uninstall: "xmark.app"
         case .backgroundItems: "gearshape.2"

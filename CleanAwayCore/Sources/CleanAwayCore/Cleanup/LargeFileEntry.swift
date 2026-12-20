@@ -67,4 +67,13 @@ public struct ScanRoot: Sendable, Equatable, Identifiable {
     public static func isExcluded(_ path: String) -> Bool {
         excludedPrefixes.contains { path.hasPrefix($0) }
     }
+
+    /// The disk `path` is on. A scan stays on the disk of its root: inside
+    /// the home folder macOS mounts the files of a connected iPhone
+    /// (`~/Library/Developer/CoreDevice/DeviceFS`), and walking those is
+    /// slow and lists files that aren't on this Mac.
+    public static func device(of path: String) -> dev_t? {
+        var info = stat()
+        return lstat(path, &info) == 0 ? info.st_dev : nil
+    }
 }

@@ -47,9 +47,15 @@ struct OverviewTab: View {
                     // Orange under a tenth free: what macOS itself starts to warn about.
                     ProgressView(value: Double(disk.used), total: Double(max(disk.total, 1)))
                         .tint(disk.available < disk.total / 10 ? .orange : .accentColor)
-                    Text("\(format(disk.available)) available")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack {
+                        Text("\(format(disk.available)) available")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("See what's using space") { open(.diskUsage) }
+                            .buttonStyle(.link)
+                            .font(.caption)
+                    }
                 }
             }
             if model.isScanning {

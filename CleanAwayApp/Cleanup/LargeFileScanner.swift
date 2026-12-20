@@ -71,17 +71,20 @@ actor LargeFileScanner {
         }
     }
 
-    private nonisolated static func walk(
+    /// `device` stands in for `ScanRoot.device(of:)` in tests.
+    nonisolated static func walk(
         root: String,
         minimumBytes: Int64,
         includeHidden: Bool,
         isCancelled: @escaping @Sendable () -> Bool,
-        onProgress: @escaping @Sendable (Progress) -> Void
+        onProgress: @escaping @Sendable (Progress) -> Void,
+        device: (String) -> dev_t? = ScanRoot.device(of:)
     ) -> Outcome {
         let keys: [URLResourceKey] = [
             .isRegularFileKey, .totalFileAllocatedSizeKey, .fileSizeKey,
-            .contentModificationDateKey, .isSymbolicLinkKey,
+            .contentModificationDateKey, .isSymbolicLinkKey, .isDirectoryKey,
         ]
+        let rootDevice = device(root)
         // `.skipsPackageDescendants` keeps the walk out of `.app`, `.framework`
         // and `.photoslibrary` bundles. `/Applications` is a preset root, and
         // the biggest files under it are all bundle internals — sorted by size
@@ -113,6 +116,10 @@ actor LargeFileScanner {
             guard let values = try? url.resourceValues(forKeys: Set(keys)),
                   values.isSymbolicLink != true
             else { continue }
+            if values.isDirectory == true, device(url.path) != rootDevice {
+                enumerator.skipDescendants()
+                continue
+            }
 
             scanned += 1
             if values.isRegularFile == true {
@@ -171,13 +178,17 @@ actor LargeFileScanner {
         }
     }
 
-    private nonisolated static func duplicates(
+    /// `device` stands in for `ScanRoot.device(of:)` in tests.
+    nonisolated static func duplicates(
         root: String, includeHidden: Bool,
-        isCancelled: @escaping @Sendable () -> Bool, onProgress: @escaping @Sendable (Progress) -> Void
+        isCancelled: @escaping @Sendable () -> Bool, onProgress: @escaping @Sendable (Progress) -> Void,
+        device: (String) -> dev_t? = ScanRoot.device(of:)
     ) -> DuplicateOutcome {
         let keys: [URLResourceKey] = [
             .isRegularFileKey, .totalFileAllocatedSizeKey, .fileSizeKey, .contentModificationDateKey, .isSymbolicLinkKey, .fileContentIdentifierKey,
+            .isDirectoryKey,
         ]
+        let rootDevice = device(root)
         var options: FileManager.DirectoryEnumerationOptions = [.skipsPackageDescendants]
         if !includeHidden { options.insert(.skipsHiddenFiles) }
         guard let enumerator = FileManager.default.enumerator(
@@ -194,6 +205,10 @@ actor LargeFileScanner {
                 continue
             }
             guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isSymbolicLink != true else { continue }
+            if values.isDirectory == true, device(url.path) != rootDevice {
+                enumerator.skipDescendants()
+                continue
+            }
             scanned += 1
             if scanned % 4000 == 0 {
                 onProgress(Progress(scannedFiles: scanned, currentFolder: url.deletingLastPathComponent().path))

@@ -2,8 +2,8 @@
 
 Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) that finds
 caches, build leftovers, large and duplicate files, iPhone and iPad backups, old downloads and
-what removed apps left behind, shows you all of it first, and moves only what you tick to the
-Trash.
+what removed apps left behind, measures what fills the disk folder by folder, shows you all of
+it first, and moves only what you tick to the Trash.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: how full the disk is, 37.92 GB ready to clean, and what is worth a look"></picture>
 
@@ -14,7 +14,7 @@ Trash.
   after you confirm), and what is worth a look: idle projects, iPhone and iPad backups, virtual
   machines and models, old downloads, apps not opened for three months, what removed apps left
   and the Trash. Nothing in that list is picked for you; each row opens its own page with what
-  was found.
+  was found, and a link under the disk opens Disk Usage.
 - **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
   leftovers. Each location opens to show what is in it, app by app, and one entry can be picked
   without the rest. An open app's caches are left until it quits, and a build cache while a
@@ -35,6 +35,15 @@ Trash.
   iPad backups Finder keeps on the Mac, with the device, its system version, the date and
   whether the backup is encrypted, a device's older backups marked. Backups are always to check
   first, and one still being written is left alone.
+- **Disk Usage.** What fills a folder, or the whole Mac, largest first, measured in one pass and
+  opened folder by folder; what takes less than a hundredth of its folder is counted on one line.
+  It stays on the disk it starts from, so a drive, a share or a connected iPhone's files are not
+  counted. Only your own files and folders outside `~/Library` can go to the Trash from here,
+  after you confirm; an app's data opens Uninstall at that app, caches open Junk Files, git
+  repositories open Projects and device backups open Device Backups, and the rest of
+  `~/Library` and the system is only shown. A file or folder in iCloud Drive can have its
+  download removed once all of it is in iCloud. With the whole Mac, Time Machine's local
+  snapshots are listed, which macOS removes by itself when it needs the space.
 - **Old Downloads.** What was added to Downloads longer ago than you choose.
 - **Uninstall.** Every app with its size and when it was last opened, removed several at once
   with everything they left: what is named after the app, its helpers or its app groups, its
@@ -50,7 +59,9 @@ Trash.
   marked to check first are cleaned only by hand.
 
 Everything is previewed first and goes to the Trash, except emptying the Trash itself and what
-the developer tools' own commands remove; CleanAway asks before each of those. What CleanAway
+the developer tools' own commands remove; CleanAway asks before each of those. Removing a
+download from iCloud Drive deletes nothing: the file stays in iCloud and downloads again when
+opened. What CleanAway
 moved to the Trash is deleted for good after a week, or when you choose in Settings; the rest of
 the Trash is left alone.
 
@@ -69,6 +80,10 @@ tick. It runs in English and Vietnamese, light and dark.
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/models-dark.webp"><img src="docs/screenshots/models-light.webp" alt="VMs and Models: two virtual machines and four local AI models"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/backups-dark.webp"><img src="docs/screenshots/backups-light.webp" alt="Device Backups: two backups of an iPhone, the older one marked, and one of an iPad"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-dark.webp"><img src="docs/screenshots/disk-usage-light.webp" alt="Disk Usage: what fills the home folder, largest first"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-apps-dark.webp"><img src="docs/screenshots/disk-usage-apps-light.webp" alt="Disk Usage inside Application Support: each app's data with a button to uninstall it"></picture></td>
   </tr>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
@@ -97,7 +112,7 @@ Every page works without a permission. These are used when you allow them:
 
 | Permission | Used for | Without it |
 | :--- | :--- | :--- |
-| Full Disk Access | Seeing what is in the Trash and measuring it; listing the iPhone and iPad backups | Emptying the Trash is asked of Finder instead; backups aren't listed |
+| Full Disk Access | Seeing what is in the Trash and measuring it; listing the iPhone and iPad backups; measuring the folders macOS protects in Disk Usage | Emptying the Trash is asked of Finder instead; backups aren't listed; those folders show as needing it |
 | Automation (Finder) | Emptying the Trash when CleanAway can't read it | Asked the first time; the Trash stays as it is |
 | Notifications | The scheduled cleanup's report, an app removed with files left | Asked when you turn the schedule on, or the first time an app is removed |
 | Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
@@ -129,6 +144,7 @@ Applications.
   version, the date, whether the backup is encrypted and whether it is finished; the device's
   identifier only groups its backups and is not kept. What is inside a backup is never opened.
   A backup moved to the Trash goes into the history by its device's name and date.
+- What Disk Usage measured stays in memory until CleanAway quits; it is never saved.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
   sizes, not the names of your files.
 
@@ -139,6 +155,9 @@ Applications.
   switched in System Settings › Login Items.
 - Removed apps are noticed in `/Applications` and `~/Applications` only; what an app kept
   elsewhere left is found when Uninstall looks for leftovers.
+- Disk Usage's figures can differ from System Settings › Storage: it counts a file with several
+  names, or copies that share their storage, once, and with the whole Mac it measures the data
+  volume, not the read-only system volume.
 - A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
   what it moved there itself, checked by the file's disk and identity, never something else that
   took the same name.
@@ -147,8 +166,9 @@ Applications.
 
 - **`CleanAwayCore`** (Swift package: Foundation and GRDB): settings, the scheduler, the cleanup
   rules (what each location is, what is protected, what a project may lose, which files are
-  copies of each other), the list of what CleanAway moved to the Trash, the history, and the
-  import from EasyDock. It is tested headless.
+  copies of each other, what fills a folder and what each of its items may do), the list of what
+  CleanAway moved to the Trash, the history, and the import from EasyDock. It is tested
+  headless.
 - **`CleanAwayApp`** (SwiftUI and AppKit): the menu bar panel, the main window, and the code that
   measures, moves to the Trash, uninstalls and reads launch items.
 - GRDB and Sparkle are pinned in `Package.resolved`. The names of the cache folders CleanAway

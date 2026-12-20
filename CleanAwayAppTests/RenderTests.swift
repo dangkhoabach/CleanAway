@@ -86,6 +86,9 @@ struct RenderTests {
         await cleanup.scanDownloads()
         cleanup.loadHistory()
         await OverviewModel.shared.scan()
+        let diskUsage = DiskUsageModel.shared
+        diskUsage.startScan()
+        try await waitUntil { !diskUsage.isScanning }
 
         let navigation = AppNavigationState.shared
         let before = navigation.sidebarSelection
@@ -109,6 +112,12 @@ struct RenderTests {
             defer { cleanup.largeFilesMode = .largest }
             try render(ContentView().environment(\.locale, locale), size: NSSize(width: 760, height: 900), appearance: appearance,
                        to: folder.appendingPathComponent("page-backups-\(language).png"))
+            // Disk Usage with a folder opened: rows that point to another page.
+            navigation.sidebarSelection = .diskUsage
+            if let library = diskUsage.folder?.children.first(where: { $0.name == "Library" }) { diskUsage.open(library) }
+            defer { diskUsage.goUp(to: 0) }
+            try render(ContentView().environment(\.locale, locale), size: NSSize(width: 760, height: 900), appearance: appearance,
+                       to: folder.appendingPathComponent("page-diskUsage-library-\(language).png"))
             try render(MenuBarPanelView().environment(\.locale, locale).background(.background),
                        size: NSSize(width: MenuBarPanelView.width, height: 460), appearance: appearance,
                        to: folder.appendingPathComponent("panel-\(language).png"))
