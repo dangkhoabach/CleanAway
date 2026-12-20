@@ -61,6 +61,10 @@ public enum FolderSize {
         /// False once a file system has refused the clone attributes: its
         /// files then count in full.
         var asksForClones = true
+        /// True while listing a folder in iCloud Drive. iCloud keeps a clone
+        /// of every file it uploads where no folder shows it, and lets it go
+        /// with the download, so a file there takes its whole size.
+        var countsClonesInFull = false
 
         /// Adds up `root` and everything below it. False when `root` itself
         /// can't be opened or listed. It may be reached through a link; the
@@ -155,7 +159,7 @@ public enum FolderSize {
             if links > 1, !seen.insert(FileKey(device: device, id: id)).inserted {
                 return Entry(namePointer: name, isFolder: false, isFile: true, bytes: 0)
             }
-            let bytes = FolderSize.counted(
+            let bytes = countsClonesInFull ? max(0, allocated) : FolderSize.counted(
                 allocated: max(0, allocated), sharesAllBlocks: flags & UInt64(EF_SHARES_ALL_BLOCKS) != 0, copies: copies
             )
             return Entry(namePointer: name, isFolder: false, isFile: true, bytes: bytes)

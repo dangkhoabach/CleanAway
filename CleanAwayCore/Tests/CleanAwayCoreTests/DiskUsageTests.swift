@@ -23,9 +23,10 @@ import Testing
     }
 
     /// Every item kept: the tree as the tests look at it.
-    private func scan(_ root: URL, minimumBytes: Int64 = 1, isOtherDisk: ((String) -> Bool)? = nil,
+    private func scan(_ root: URL, minimumBytes: Int64 = 1, cloudFolders: Set<String> = [], isOtherDisk: ((String) -> Bool)? = nil,
                       onChild: (DiskUsage.Node) -> Void = { _ in }) -> DiskUsage.Node? {
-        DiskUsage.scan(root.path, minimumBytes: minimumBytes, isCancelled: { false }, onChild: onChild, isOtherDisk: isOtherDisk)
+        DiskUsage.scan(root.path, minimumBytes: minimumBytes, cloudFolders: cloudFolders, isCancelled: { false }, onChild: onChild,
+                       isOtherDisk: isOtherDisk)
     }
 
     @Test func measuresEachFolderAsFolderSizeDoes() throws {
@@ -69,6 +70,28 @@ import Testing
         let tree = try #require(scan(root))
         #expect(tree.bytes == (try allocated(file)))
         #expect(!tree.children.contains { $0.name == "link" })
+    }
+
+    /// iCloud keeps a clone of each file it uploads where no folder shows
+    /// it, and lets it go with the download: in iCloud Drive a clone counts
+    /// in full, elsewhere for its share. Skipped where the volume has no
+    /// clones.
+    @Test func countsClonesInFullInICloudDrive() throws {
+        let root = try scratch()
+        defer { try? fileManager.removeItem(at: root) }
+        for folder in ["cloud/inside", "local"] {
+            let file = root.appendingPathComponent("\(folder)/file.bin")
+            try write(400_000, to: file)
+            guard clonefile(file.path, root.appendingPathComponent("\(folder)/clone.bin").path, 0) == 0 else { return }
+        }
+        let one = try allocated(root.appendingPathComponent("local/file.bin"))
+        let cloud = root.appendingPathComponent("cloud").path
+
+        let tree = try #require(scan(root, cloudFolders: [cloud]))
+        #expect(tree.children.first { $0.name == "cloud" }?.bytes == 2 * one)
+        #expect(tree.children.first { $0.name == "local" }?.bytes == one)
+        #expect(try #require(scan(root.appendingPathComponent("cloud/inside"), cloudFolders: [cloud])).bytes == 2 * one)
+        #expect(try #require(scan(root)).bytes == 2 * one)
     }
 
     /// The files of a connected iPhone, a drive or a share are on another

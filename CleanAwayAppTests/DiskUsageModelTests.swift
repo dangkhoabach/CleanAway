@@ -72,6 +72,25 @@ import Testing
         #expect(model.trail.isEmpty)
     }
 
+    /// A clone in iCloud Drive counts in full, one elsewhere for its share.
+    /// Skipped where the volume has no clones.
+    @Test func countsClonesInFullInICloudDrive() async throws {
+        let scratch = try scratch()
+        defer { try? fileManager.removeItem(at: scratch.home.deletingLastPathComponent()) }
+        for folder in ["Library/Mobile Documents/com~apple~CloudDocs", "Pictures"] {
+            try write(megabytes: 12, to: folder + "/file.bin", in: scratch.home)
+            let file = scratch.home.appendingPathComponent(folder + "/file.bin").path
+            guard clonefile(file, file.replacingOccurrences(of: "file.bin", with: "clone.bin"), 0) == 0 else { return }
+        }
+        #expect(DiskUsageModel.cloudFolders(homeDirectory: scratch.home.path) == [scratch.home.path + "/Library/Mobile Documents"])
+        let model = model(scratch)
+
+        try await scan(model)
+        let library = try child("Library", of: model), pictures = try child("Pictures", of: model)
+        #expect(library.bytes == 2 * pictures.bytes)
+        #expect(pictures.bytes >= 12 * 1_048_576)
+    }
+
     @Test func movesTheUsersOwnFileToTheTrash() async throws {
         let scratch = try scratch()
         defer { try? fileManager.removeItem(at: scratch.home.deletingLastPathComponent()) }

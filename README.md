@@ -157,7 +157,9 @@ Applications.
   elsewhere left is found when Uninstall looks for leftovers.
 - Disk Usage's figures can differ from System Settings › Storage: it counts a file with several
   names, or copies that share their storage, once, and with the whole Mac it measures the data
-  volume, not the read-only system volume.
+  volume, not the read-only system volume. In iCloud Drive, and in Desktop and Documents when
+  they are kept there, a file counts in full: iCloud keeps a hidden copy of each file it
+  uploads that shares its storage, and lets it go when the download is removed.
 - A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
   what it moved there itself, checked by the file's disk and identity, never something else that
   took the same name.

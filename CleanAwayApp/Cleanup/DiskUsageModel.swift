@@ -66,11 +66,15 @@ final class DiskUsageModel {
     func startScan() {
         forgetScan()
         isScanning = true
-        let walked = rootPath == Self.thisMac.path ? Self.dataVolume : rootPath
+        let isThisMac = rootPath == Self.thisMac.path
+        let walked = isThisMac ? Self.dataVolume : rootPath
+        let homeDirectory = homeDirectory
         let (stream, continuation) = AsyncStream.makeStream(of: Node.self)
         let walk = Task.detached(priority: .userInitiated) { () -> Node? in
             defer { continuation.finish() }
-            return DiskUsage.scan(walked, isCancelled: { Task.isCancelled }, onChild: { continuation.yield($0) })
+            let cloud = Self.cloudFolders(homeDirectory: homeDirectory)
+            return DiskUsage.scan(walked, cloudFolders: isThisMac ? Set(cloud.map { Self.dataVolume + $0 }) : cloud,
+                                  isCancelled: { Task.isCancelled }, onChild: { continuation.yield($0) })
         }
         scanTask = Task { [weak self] in
             await withTaskCancellationHandler {
@@ -200,6 +204,12 @@ final class DiskUsageModel {
             self?.inICloud.subtract(paths)
             self?.inICloud.formUnion(found)
         }
+    }
+
+    /// iCloud Drive, and Desktop and Documents when they are kept in it.
+    nonisolated static func cloudFolders(homeDirectory: String) -> Set<String> {
+        let home = (homeDirectory as NSString).standardizingPath
+        return Set([home + "/Library/Mobile Documents"] + ["Desktop", "Documents"].map { home + "/" + $0 }.filter(isInICloud))
     }
 
     nonisolated static func isInICloud(_ path: String) -> Bool {

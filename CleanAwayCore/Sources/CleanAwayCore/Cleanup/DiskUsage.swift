@@ -65,27 +65,33 @@ public enum DiskUsage {
 
     /// The tree below `root`; nil when `root` can't be listed or the walk
     /// was cancelled. `onChild` gets each item of `root` as soon as it is
-    /// measured.
-    public static func scan(_ root: String, isCancelled: () -> Bool = { false }, onChild: (Node) -> Void = { _ in }) -> Node? {
-        scan(root, minimumBytes: minimumBytes, isCancelled: isCancelled, onChild: onChild, isOtherDisk: nil)
+    /// measured. Below the folders of `cloudFolders`, in iCloud Drive, a
+    /// clone counts in full.
+    public static func scan(
+        _ root: String, cloudFolders: Set<String> = [], isCancelled: () -> Bool = { false }, onChild: (Node) -> Void = { _ in }
+    ) -> Node? {
+        scan(root, minimumBytes: minimumBytes, cloudFolders: cloudFolders, isCancelled: isCancelled, onChild: onChild, isOtherDisk: nil)
     }
 
     /// `isOtherDisk` stands in for comparing disks in tests.
     static func scan(
-        _ root: String, minimumBytes: Int64, isCancelled: () -> Bool, onChild: (Node) -> Void,
+        _ root: String, minimumBytes: Int64, cloudFolders: Set<String> = [], isCancelled: () -> Bool, onChild: (Node) -> Void,
         isOtherDisk: ((String) -> Bool)?
     ) -> Node? {
         withoutActuallyEscaping(isCancelled) { isCancelled in
-            var scanner = Scanner(minimumBytes: minimumBytes, isCancelled: isCancelled, isOtherDisk: isOtherDisk)
+            var scanner = Scanner(minimumBytes: minimumBytes, cloudFolders: cloudFolders, isCancelled: isCancelled, isOtherDisk: isOtherDisk)
             defer { scanner.walker.buffer.deallocate() }
             let name = (root as NSString).lastPathComponent
-            guard case .measured(let node) = scanner.node(at: root, name: name, isRoot: true, onChild: onChild) else { return nil }
+            let inCloud = cloudFolders.contains { root == $0 || root.hasPrefix($0 + "/") }
+            guard case .measured(let node) = scanner.node(at: root, name: name, isRoot: true, inCloud: inCloud, onChild: onChild)
+            else { return nil }
             return node
         }
     }
 
     private struct Scanner {
         let minimumBytes: Int64
+        let cloudFolders: Set<String>
         let isCancelled: () -> Bool
         let isOtherDisk: ((String) -> Bool)?
         var walker = FolderSize.Walker()
@@ -98,7 +104,7 @@ public enum DiskUsage {
             case cancelled
         }
 
-        mutating func node(at path: String, name: String, isRoot: Bool, onChild: (Node) -> Void) -> Outcome {
+        mutating func node(at path: String, name: String, isRoot: Bool, inCloud: Bool, onChild: (Node) -> Void) -> Outcome {
             if isCancelled() { return .cancelled }
             let fd = open(path, O_RDONLY | O_DIRECTORY | (isRoot ? 0 : O_NOFOLLOW))
             guard fd >= 0 else { return isRoot ? .cancelled : .measured(.unreadable(name)) }
@@ -117,6 +123,7 @@ public enum DiskUsage {
             var smallBytes: Int64 = 0
             var isRepository = false
             let minimumBytes = minimumBytes
+            walker.countsClonesInFull = inCloud
             let listed = walker.list(fd) { entry in
                 if entry.isNamed(".git") { isRepository = true }
                 if entry.isFolder {
@@ -133,7 +140,8 @@ public enum DiskUsage {
 
             for folder in folders {
                 let childPath = path + "/" + folder
-                switch node(at: childPath, name: folder, isRoot: false, onChild: { _ in }) {
+                let childInCloud = inCloud || cloudFolders.contains(childPath)
+                switch node(at: childPath, name: folder, isRoot: false, inCloud: childInCloud, onChild: { _ in }) {
                 case .cancelled: return .cancelled
                 case .leftOut: continue
                 case .measured(var child):
