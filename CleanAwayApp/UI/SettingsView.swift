@@ -97,7 +97,7 @@ struct SettingsView: View {
         Section {
             permissionRow(
                 "Full Disk Access",
-                detail: "Lets CleanAway look inside the Trash and measure it. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.",
+                detail: "Lets CleanAway look inside the Trash and measure it, and list the iPhone and iPad backups. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.",
                 granted: fullDiskAccess
             ) {
                 NSWorkspace.shared.open(FinderTrash.fullDiskAccessSettings)

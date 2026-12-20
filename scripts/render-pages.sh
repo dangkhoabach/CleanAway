@@ -53,6 +53,26 @@ sample 120 "Downloads/Holiday Video.mov"
 mkdir -p "$HOME_DIR/Movies"
 cp "$HOME_DIR/Downloads/Holiday Video.mov" "$HOME_DIR/Movies/Holiday Video copy.mov"
 sample 6 "Downloads/Installer.dmg"
+# Two backups of one made-up iPhone, the older one archived, and an iPad's.
+backup() {
+  local folder="$HOME_DIR/Library/Application Support/MobileSync/Backup/$1"
+  mkdir -p "$folder"
+  cat > "$folder/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Device Name</key><string>$2</string><key>Product Name</key><string>$3</string>
+<key>Product Version</key><string>$4</string><key>Last Backup Date</key><date>$5</date>
+<key>Unique Identifier</key><string>$6</string>
+</dict></plist>
+PLIST
+  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>IsEncrypted</key><%s/></dict></plist>' "$7" > "$folder/Manifest.plist"
+  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>SnapshotState</key><string>finished</string></dict></plist>' > "$folder/Status.plist"
+  sample "$8" "Library/Application Support/MobileSync/Backup/$1/0a/0a1b2c3d4e5f"
+}
+backup 00008110-000A1B2C3D4E5F60 "Alex's iPhone" "iPhone 15 Pro" 18.2 2026-12-12T09:30:00Z 00008110-000A1B2C3D4E5F60 true 180
+backup 00008110-000A1B2C3D4E5F60-20260901-101500 "Alex's iPhone" "iPhone 15 Pro" 17.6 2026-09-01T10:15:00Z 00008110-000A1B2C3D4E5F60 true 150
+backup 00008103-001122334455667A "Studio iPad" "iPad Pro" 18.1 2026-11-20T18:00:00Z 00008103-001122334455667A false 90
 
 TEST_RUNNER_CLEANAWAY_RENDER_DIR="$OUT" TEST_RUNNER_CFFIXED_USER_HOME="$HOME_DIR" \
   xcodebuild test -project CleanAway.xcodeproj -scheme CleanAwayApp -destination "platform=macOS" \

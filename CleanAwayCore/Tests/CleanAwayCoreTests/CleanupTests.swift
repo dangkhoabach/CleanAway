@@ -95,6 +95,39 @@ import Testing
     }
 }
 
+/// The figure the Overview offers to clean with one press.
+@Suite struct ReadyToCleanTests {
+    private let home = "/Users/test"
+    private var targets: [JunkTarget] { JunkTarget.defaults(homeDirectory: home) }
+    private func path(_ suffix: String) -> String { home + "/" + suffix }
+
+    /// Never the Trash, which is emptied for good, nor what is marked to check.
+    @Test func takesOnlyWhatComesBackOnItsOwn() {
+        let sizes: [String: Int64] = [path(".Trash"): 9_000, path("Library/Developer/Xcode/Archives"): 8_000, path("Library/Logs"): 300]
+        let ready = JunkTarget.readyToClean(targets, sizes: sizes, leftAlone: [:])
+        #expect(ready.map(\.target.name) == ["Logs"])
+        #expect(ready.map(\.bytes) == [300])
+    }
+
+    /// A location inside another is part of its size: counted once.
+    @Test func countsANestedLocationOnce() {
+        let sizes: [String: Int64] = [path("Library/Caches"): 1_000, path("Library/Caches/Homebrew"): 400, path(".npm/_cacache"): 2_000]
+        let ready = JunkTarget.readyToClean(targets, sizes: sizes, leftAlone: [:])
+        #expect(ready.map(\.target.name) == ["npm cache", "App caches"])
+        #expect(ready.reduce(0) { $0 + $1.bytes } == 3_000)
+    }
+
+    /// What a clean would leave now (an open app's caches, a build cache in
+    /// use) is taken off; a location left with nothing, or not measured
+    /// yet, is not listed.
+    @Test func leavesOutWhatACleanWouldLeave() {
+        let sizes: [String: Int64] = [path("Library/Caches"): 1_000, path("Library/Logs"): 50]
+        let leftAlone: [String: Int64] = [path("Library/Caches"): 250, path("Library/Logs"): 50, path("Library/Caches/Homebrew"): 999]
+        let ready = JunkTarget.readyToClean(targets, sizes: sizes, leftAlone: leftAlone)
+        #expect(ready == [JunkTarget.ReadyLocation(target: targets.first { $0.name == "App caches" }!, bytes: 750)])
+    }
+}
+
 @Suite struct ScanRootTests {
     /// A scan of `~` must not wander onto the sealed system volume or a
     /// mounted NAS — that turns a 30-second scan into a multi-minute one

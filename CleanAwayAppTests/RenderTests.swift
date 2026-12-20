@@ -85,6 +85,7 @@ struct RenderTests {
         try await waitUntil { !projects.isScanning }
         await cleanup.scanDownloads()
         cleanup.loadHistory()
+        await OverviewModel.shared.scan()
 
         let navigation = AppNavigationState.shared
         let before = navigation.sidebarSelection
@@ -102,6 +103,12 @@ struct RenderTests {
                 try render(ContentView().environment(\.locale, locale), size: NSSize(width: 760, height: height), appearance: appearance,
                            to: folder.appendingPathComponent("page-\(page.rawValue)-\(language).png"))
             }
+            // Large Files shows the device backups in a mode of their own.
+            navigation.sidebarSelection = .largeFiles
+            cleanup.largeFilesMode = .backups
+            defer { cleanup.largeFilesMode = .largest }
+            try render(ContentView().environment(\.locale, locale), size: NSSize(width: 760, height: 900), appearance: appearance,
+                       to: folder.appendingPathComponent("page-backups-\(language).png"))
             try render(MenuBarPanelView().environment(\.locale, locale).background(.background),
                        size: NSSize(width: MenuBarPanelView.width, height: 460), appearance: appearance,
                        to: folder.appendingPathComponent("panel-\(language).png"))

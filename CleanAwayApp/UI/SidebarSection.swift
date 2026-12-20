@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// The sidebar: the cleaning pages in two groups, the history, and Settings
+/// The sidebar: the Overview on top, the cleaning pages in two groups, the history, and Settings
 /// pinned at the bottom, which the app menu (⌘,) and the menu bar also open.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case junk, projects, largeFiles, oldDownloads, uninstall, backgroundItems, history, settings
+    case overview, junk, projects, largeFiles, oldDownloads, uninstall, backgroundItems, history, settings
 
     var id: Self { self }
 
-    /// The sidebar's groups, in order; Settings is pinned under them.
-    static var groups: [(title: LocalizedStringKey, sections: [SidebarSection])] { [
+    /// The sidebar's groups, in order, the Overview's without a title;
+    /// Settings is pinned under them.
+    static var groups: [(title: LocalizedStringKey?, sections: [SidebarSection])] { [
+        (nil, [.overview]),
         ("Clean", [.junk, .projects, .largeFiles, .oldDownloads]),
         ("Apps", [.uninstall, .backgroundItems]),
         ("Activity", [.history]),
@@ -17,6 +19,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     /// The page of `CleanupView` this section shows, if it is one.
     var cleanupTab: CleanupView.Tab? {
         switch self {
+        case .overview: .overview
         case .junk: .junk
         case .projects: .projects
         case .largeFiles: .largeFiles
@@ -31,6 +34,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     /// the String Catalog.
     var title: LocalizedStringKey {
         switch self {
+        case .overview: "Overview"
         case .junk: "Junk Files"
         case .projects: "Projects"
         case .largeFiles: "Large Files"
@@ -44,6 +48,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
 
     var systemImage: String {
         switch self {
+        case .overview: "gauge.with.dots.needle.33percent"
         case .junk: "sparkles"
         case .projects: "hammer"
         case .largeFiles: "doc.badge.ellipsis"

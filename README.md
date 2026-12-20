@@ -1,13 +1,20 @@
 # CleanAway
 
 Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) that finds
-caches, build leftovers, large and duplicate files, old downloads and what removed apps left
-behind, shows you all of it first, and moves only what you tick to the Trash.
+caches, build leftovers, large and duplicate files, iPhone and iPad backups, old downloads and
+what removed apps left behind, shows you all of it first, and moves only what you tick to the
+Trash.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/junk-dark.webp"><img src="docs/screenshots/junk-light.webp" alt="Junk Files: 41.56 GB to reclaim, the app caches opened app by app"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: how full the disk is, 37.92 GB ready to clean, and what is worth a look"></picture>
 
 ## What it does
 
+- **Overview.** Everything looked at in one go, the first time it opens: how full the disk is,
+  the caches and logs ready to clean (the locations the schedule may clean, cleaned in one press
+  after you confirm), and what is worth a look: idle projects, iPhone and iPad backups, virtual
+  machines and models, old downloads, apps not opened for three months, what removed apps left
+  and the Trash. Nothing in that list is picked for you; each row opens its own page with what
+  was found.
 - **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
   leftovers. Each location opens to show what is in it, app by app, and one entry can be picked
   without the rest. An open app's caches are left until it quits, and a build cache while a
@@ -24,7 +31,10 @@ behind, shows you all of it first, and moves only what you tick to the Trash.
   and tracks nothing in; never in a project a program is working in.
 - **Large Files.** A scan by size and kind, each file shown with when it was changed and last
   opened; files with the same contents, found by hash, with one copy kept; virtual machines and
-  the models kept by Ollama, LM Studio and Hugging Face, each with its size.
+  the models kept by Ollama, LM Studio and Hugging Face, each with its size; and the iPhone and
+  iPad backups Finder keeps on the Mac, with the device, its system version, the date and
+  whether the backup is encrypted, a device's older backups marked. Backups are always to check
+  first, and one still being written is left alone.
 - **Old Downloads.** What was added to Downloads longer ago than you choose.
 - **Uninstall.** Every app with its size and when it was last opened, removed several at once
   with everything they left: what is named after the app, its helpers or its app groups, its
@@ -49,12 +59,16 @@ tick. It runs in English and Vietnamese, light and dark.
 
 <table>
   <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/junk-dark.webp"><img src="docs/screenshots/junk-light.webp" alt="Junk Files: 41.56 GB to reclaim, the app caches opened app by app"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/projects-dark.webp"><img src="docs/screenshots/projects-light.webp" alt="Projects: the build folders of five idle projects, two ticked"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/large-files-dark.webp"><img src="docs/screenshots/large-files-light.webp" alt="Large Files: the biggest videos in the home folder"></picture></td>
   </tr>
   <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/large-files-dark.webp"><img src="docs/screenshots/large-files-light.webp" alt="Large Files: the biggest videos in the home folder"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/duplicates-dark.webp"><img src="docs/screenshots/duplicates-light.webp" alt="Duplicates: three sets of copies with all but the oldest ticked"></picture></td>
+  </tr>
+  <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/models-dark.webp"><img src="docs/screenshots/models-light.webp" alt="VMs and Models: two virtual machines and four local AI models"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/backups-dark.webp"><img src="docs/screenshots/backups-light.webp" alt="Device Backups: two backups of an iPhone, the older one marked, and one of an iPad"></picture></td>
   </tr>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
@@ -83,7 +97,7 @@ Every page works without a permission. These are used when you allow them:
 
 | Permission | Used for | Without it |
 | :--- | :--- | :--- |
-| Full Disk Access | Seeing what is in the Trash and measuring it | Emptying the Trash is asked of Finder instead |
+| Full Disk Access | Seeing what is in the Trash and measuring it; listing the iPhone and iPad backups | Emptying the Trash is asked of Finder instead; backups aren't listed |
 | Automation (Finder) | Emptying the Trash when CleanAway can't read it | Asked the first time; the Trash stays as it is |
 | Notifications | The scheduled cleanup's report, an app removed with files left | Asked when you turn the schedule on, or the first time an app is removed |
 | Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
@@ -111,6 +125,10 @@ Applications.
 - The history keeps, for the last hundred cleans, the names of what was taken and of what was
   left, in CleanAway's database on your Mac. Looking for copies reads the files it compares;
   nothing of them is kept.
+- Of an iPhone or iPad backup, CleanAway reads only the device's name and model, its system
+  version, the date, whether the backup is encrypted and whether it is finished; the device's
+  identifier only groups its backups and is not kept. What is inside a backup is never opened.
+  A backup moved to the Trash goes into the history by its device's name and date.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
   sizes, not the names of your files.
 

@@ -9,7 +9,7 @@ import Observation
 final class AppNavigationState {
     static let shared = AppNavigationState()
 
-    var sidebarSelection: SidebarSection = .junk
+    var sidebarSelection: SidebarSection = .overview
 
     private init() {}
 

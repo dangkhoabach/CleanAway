@@ -12,8 +12,13 @@ import Observation
 final class CleanupViewModel {
     static let shared = CleanupViewModel()
 
-    private let cleaner = JunkCleanerService()
+    private let cleaner: JunkCleanerService
     private let scanner = LargeFileScanner()
+
+    /// Tests pass a cleaner of their own folders.
+    init(cleaner: JunkCleanerService = JunkCleanerService()) {
+        self.cleaner = cleaner
+    }
 
     // MARK: - Junk
 
@@ -160,9 +165,18 @@ final class CleanupViewModel {
 
     /// Called only after the view's confirmation dialog is accepted.
     func cleanSelected() async {
-        var paths = junkSelection
-        let picked = pickedJunkItems
         guard hasJunkSelection, !isCleaning else { return }
+        await clean(paths: junkSelection, picked: pickedJunkItems)
+        junkSelection.removeAll()
+        junkItemSelection.removeAll()
+    }
+
+    /// Cleans these locations and entries, whatever is ticked on the page:
+    /// the Overview cleans its own choice with it. Called only after a
+    /// confirmation dialog is accepted.
+    func clean(paths: Set<String>, picked: [JunkCleanerService.Item]) async {
+        var paths = paths
+        guard !(paths.isEmpty && picked.isEmpty), !isCleaning else { return }
         isCleaning = true
         defer { isCleaning = false }
         let pickedTitles = junkTargets.flatMap { target in
@@ -190,8 +204,6 @@ final class CleanupViewModel {
                 if left == 0 { skipped.removeAll { $0 == self.trashName } }
             }
         }
-        junkSelection.removeAll()
-        junkItemSelection.removeAll()
 
         let finderMessage = finderOutcome.map {
             $0 ? String(localized: "Finder emptied the Trash.", bundle: AppLocale.bundle)
@@ -339,7 +351,12 @@ final class CleanupViewModel {
         case largest = "Largest"
         case duplicates = "Duplicates"
         case heavy = "VMs and Models"
+        case backups = "Device Backups"
         var id: Self { self }
+
+        /// Largest and Duplicates look in a chosen folder; the others where
+        /// their apps keep them.
+        var usesFolder: Bool { self == .largest || self == .duplicates }
     }
 
     // MARK: - Virtual machines and models
@@ -374,16 +391,33 @@ final class CleanupViewModel {
         isScanning = true
         let running = Self.openAppIdentifiers(), home = NSHomeDirectory()
         scanTask = Task { [weak self] in
-            let rows = await Task.detached(priority: .utility) {
-                HeavyItems.all(homeDirectory: home, running: running)
-                    .map { item in HeavyRow(item: item, bytes: item.paths.reduce(0) { $0 + JunkCleanerService.itemSize(at: $1) }) }
-                    .sorted { ($0.bytes, $1.item.name) > ($1.bytes, $0.item.name) }
-            }.value
+            let rows = await Task.detached(priority: .utility) { Self.findHeavy(homeDirectory: home, running: running) }.value
             guard !Task.isCancelled, let self else { return }
             self.heavyRows = rows
             self.isScanning = false
             self.hasScannedHeavy = true
         }
+    }
+
+    /// The Overview's look at the machines, models and backups: without the
+    /// page's scan task, so a scan of large files carries on.
+    func lookAtHeavyAndBackups() async {
+        let running = Self.openAppIdentifiers(), home = NSHomeDirectory(), folder = backupsFolder
+        let (heavy, backups) = await Task.detached(priority: .utility) {
+            (Self.findHeavy(homeDirectory: home, running: running), Self.findBackups(folder: folder))
+        }.value
+        heavyRows = heavy
+        heavySelection.formIntersection(heavy.map(\.id))
+        hasScannedHeavy = true
+        show(backups)
+    }
+
+    /// The machines and models with their sizes, largest first. Without the
+    /// view model's scan task, so the Overview can look too.
+    nonisolated static func findHeavy(homeDirectory: String, running: Set<String>) -> [HeavyRow] {
+        HeavyItems.all(homeDirectory: homeDirectory, running: running)
+            .map { item in HeavyRow(item: item, bytes: item.paths.reduce(0) { $0 + JunkCleanerService.itemSize(at: $1) }) }
+            .sorted { ($0.bytes, $1.item.name) > ($1.bytes, $0.item.name) }
     }
 
     /// Called only after the view's confirmation dialog is accepted. A
@@ -420,6 +454,100 @@ final class CleanupViewModel {
         log(.files, bytes: result.freed, items: rows.filter { result.moved.contains($0.id) }.map(\.item.name), left: result.left)
         heavyRows.removeAll { result.moved.contains($0.id) }
         heavySelection.removeAll()
+        statusMessage = result.left.isEmpty
+            ? String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash.", bundle: AppLocale.bundle)
+            : String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash. Could not move: \(result.left.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)
+        await remeasureTrash()
+    }
+
+    // MARK: - Device backups
+
+    struct BackupRow: Identifiable, Sendable {
+        var id: String { backup.id }
+        let backup: DeviceBackups.Backup
+        let bytes: Int64
+    }
+
+    /// Where Finder keeps them; a made-up folder in tests.
+    var backupsFolder = DeviceBackups.folder(homeDirectory: NSHomeDirectory())
+    var backupRows: [BackupRow] = []
+    /// Nothing is picked for the user.
+    var backupSelection: Set<String> = []
+    var hasScannedBackups = false
+    /// macOS shows the backups only to apps with Full Disk Access.
+    var backupsNeedFullDiskAccess = false
+
+    var selectedBackupBytes: Int64 {
+        backupRows.filter { backupSelection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+    }
+
+    func startBackupScan() {
+        cancelScan()
+        backupRows = []
+        backupSelection = []
+        scanErrorMessage = nil
+        scannedFiles = 0
+        isScanning = true
+        let folder = backupsFolder
+        scanTask = Task { [weak self] in
+            let found = await Task.detached(priority: .utility) { Self.findBackups(folder: folder) }.value
+            guard !Task.isCancelled, let self else { return }
+            self.show(found)
+            self.isScanning = false
+        }
+    }
+
+    /// The backups with their sizes, largest first, and whether macOS kept
+    /// CleanAway from seeing them.
+    nonisolated static func findBackups(folder: String) -> (rows: [BackupRow], needsFullDiskAccess: Bool) {
+        switch DeviceBackups.list(folder: folder) {
+        case .none:
+            return ([], false)
+        case .needsFullDiskAccess:
+            return ([], true)
+        case .found(let backups):
+            let rows = backups.map { BackupRow(backup: $0, bytes: JunkCleanerService.itemSize(at: $0.path)) }
+            return (rows.sorted { ($0.bytes, $1.id) > ($1.bytes, $0.id) }, false)
+        }
+    }
+
+    /// Puts a look at the backups on the page; what was picked and is
+    /// still there stays picked.
+    func show(_ found: (rows: [BackupRow], needsFullDiskAccess: Bool)) {
+        backupRows = found.rows
+        backupsNeedFullDiskAccess = found.needsFullDiskAccess
+        backupSelection.formIntersection(found.rows.map(\.id))
+        hasScannedBackups = true
+    }
+
+    /// How a backup is named in the history: its device and its date.
+    nonisolated static func title(of backup: DeviceBackups.Backup) -> String {
+        let name = backup.deviceName ?? backup.product ?? (backup.path as NSString).lastPathComponent
+        return backup.date.map { name + " (" + $0.formatted(date: .numeric, time: .omitted) + ")" } ?? name
+    }
+
+    /// Called only after the view's confirmation dialog is accepted. A
+    /// backup Finder started writing since the scan stays.
+    func trashSelectedBackups() async {
+        let rows = backupRows.filter { backupSelection.contains($0.id) }
+        guard !rows.isEmpty else { return }
+        let result = await Task.detached(priority: .userInitiated) { () -> (freed: Int64, moved: Set<String>, left: [String]) in
+            var freed: Int64 = 0, moved: Set<String> = [], left: [String] = []
+            for row in rows {
+                guard !DeviceBackups.isInProgress(at: row.backup.path),
+                      (try? FileManager.default.trashItem(at: URL(fileURLWithPath: row.backup.path), resultingItemURL: nil)) != nil
+                else {
+                    left.append(Self.title(of: row.backup))
+                    continue
+                }
+                freed += row.bytes
+                moved.insert(row.id)
+            }
+            return (freed, moved, left)
+        }.value
+        log(.files, bytes: result.freed, items: rows.filter { result.moved.contains($0.id) }.map { Self.title(of: $0.backup) }, left: result.left)
+        backupRows.removeAll { result.moved.contains($0.id) }
+        backupSelection.removeAll()
         statusMessage = result.left.isEmpty
             ? String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash.", bundle: AppLocale.bundle)
             : String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash. Could not move: \(result.left.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)
@@ -906,10 +1034,20 @@ final class CleanupViewModel {
         orphanSelection = []
         orphanGroups = []
         isFindingOrphans = true
-        let groups = await uninstaller.orphans()
+        show(orphans: await uninstaller.orphans())
+        isFindingOrphans = false
+    }
+
+    /// What removed apps left, without changing the page: the Overview's look.
+    func findOrphanGroups() async -> [AppUninstaller.OrphanGroup] {
+        await uninstaller.orphans()
+    }
+
+    /// Puts what removed apps left on the page, what is sure to be theirs ticked.
+    func show(orphans groups: [AppUninstaller.OrphanGroup]) {
+        clearUninstall()
         orphanGroups = groups
         orphanSelection = Set(groups.filter(\.isCertain).flatMap(\.items).map(\.path))
-        isFindingOrphans = false
     }
 
     func clearOrphans() {

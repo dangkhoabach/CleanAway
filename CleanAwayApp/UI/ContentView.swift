@@ -14,18 +14,10 @@ struct ContentView: View {
                 set: { if let newValue = $0 { navigationState.sidebarSelection = newValue } }
             )) {
                 ForEach(SidebarSection.groups, id: \.sections) { group in
-                    Section {
-                        ForEach(group.sections) { section in
-                            Label {
-                                Text(section.title)
-                            } icon: {
-                                Image(systemName: section.systemImage)
-                                    .foregroundStyle(section == navigationState.sidebarSelection ? Color.primary : Color.secondary)
-                            }
-                            .tag(section)
-                        }
-                    } header: {
-                        Text(group.title)
+                    if let title = group.title {
+                        Section { rows(group.sections) } header: { Text(title) }
+                    } else {
+                        Section { rows(group.sections) }
                     }
                 }
             }
@@ -54,5 +46,17 @@ struct ContentView: View {
         .frame(minWidth: 760, minHeight: 480)
         .onAppear { sidebarFocused = true }
         .onChange(of: navigationState.sidebarSelection) { _, _ in sidebarFocused = true }
+    }
+
+    private func rows(_ sections: [SidebarSection]) -> some View {
+        ForEach(sections) { section in
+            Label {
+                Text(section.title)
+            } icon: {
+                Image(systemName: section.systemImage)
+                    .foregroundStyle(section == navigationState.sidebarSelection ? Color.primary : Color.secondary)
+            }
+            .tag(section)
+        }
     }
 }

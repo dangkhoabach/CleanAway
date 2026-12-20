@@ -94,6 +94,36 @@ public struct JunkTarget: Sendable, Equatable, Identifiable {
         withoutNested(available.filter { paths.contains($0.path) && $0.isEligibleForScheduledCleaning })
     }
 
+    /// A location the Overview cleans with one press, with what a clean
+    /// would take from it now.
+    public struct ReadyLocation: Sendable, Equatable {
+        public let target: JunkTarget
+        public let bytes: Int64
+
+        public init(target: JunkTarget, bytes: Int64) {
+            self.target = target
+            self.bytes = bytes
+        }
+    }
+
+    /// What can be cleaned without a look first: the locations a schedule
+    /// may clean, which come back on their own, never the Trash or anything
+    /// marked to check. `sizes` are the measured sizes, which already leave
+    /// out the downloads kept in cache folders; `leftAlone` is, by
+    /// location, what a clean would leave now (an open app's caches, a
+    /// build cache in use). Largest first; a location not measured yet, or
+    /// with nothing to take, is not listed.
+    public static func readyToClean(_ targets: [JunkTarget], sizes: [String: Int64], leftAlone: [String: Int64]) -> [ReadyLocation] {
+        withoutNested(targets.filter(\.isEligibleForScheduledCleaning))
+            .compactMap { target in
+                // Cleaning a location goes by its own entries, so only what it leaves itself counts.
+                let left = leftAlone[target.path] ?? 0
+                guard let size = sizes[target.path], size - left > 0 else { return nil }
+                return ReadyLocation(target: target, bytes: size - left)
+            }
+            .sorted { ($0.bytes, $1.target.path) > ($1.bytes, $0.target.path) }
+    }
+
     /// Path with `$HOME` collapsed back to `~` for display.
     public var displayPath: String {
         let home = NSHomeDirectory()

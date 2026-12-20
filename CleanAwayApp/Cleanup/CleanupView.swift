@@ -1,7 +1,7 @@
 import CleanAwayCore
 import SwiftUI
 
-/// The cleaning pages: known junk locations, project build folders, a
+/// The cleaning pages: the Overview, known junk locations, project build folders, a
 /// size-ranked large-file scan, old downloads, the uninstaller and the
 /// background items. The sidebar picks which one is shown.
 ///
@@ -10,6 +10,7 @@ import SwiftUI
 /// destroy user data, so neither is optional.
 struct CleanupView: View {
     enum Tab: String, CaseIterable, Identifiable {
+        case overview = "Overview"
         case junk = "Junk Files"
         case projects = "Projects"
         case largeFiles = "Large Files"
@@ -26,12 +27,14 @@ struct CleanupView: View {
     @State private var isConfirmingTrash = false
     @State private var isConfirmingDuplicates = false
     @State private var isConfirmingHeavy = false
+    @State private var isConfirmingBackups = false
     @State private var isConfirmingDeleteMoved = false
 
     var body: some View {
         VStack(spacing: 0) {
             Group {
                 switch tab {
+                case .overview: OverviewTab()
                 case .junk: junkTab
                 case .projects: ProjectsTab()
                 case .largeFiles: largeFilesTab
@@ -348,15 +351,14 @@ struct CleanupView: View {
     private var scanControls: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
+                // Four modes fill the width there is: at the window's smallest,
+                // their natural width pushed the Scan button out.
                 Picker("", selection: $viewModel.largeFilesMode) {
                     ForEach(CleanupViewModel.LargeFilesMode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .fixedSize()
                 .disabled(viewModel.isScanning)
-
-                Spacer()
 
                 if viewModel.isScanning {
                     ProgressView().controlSize(.small)
@@ -367,16 +369,21 @@ struct CleanupView: View {
                         case .largest: viewModel.startScan()
                         case .duplicates: viewModel.startDuplicateScan()
                         case .heavy: viewModel.startHeavyScan()
+                        case .backups: viewModel.startBackupScan()
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(viewModel.largeFilesMode != .heavy && viewModel.selectedRootPath.isEmpty)
+                    .disabled(viewModel.largeFilesMode.usesFolder && viewModel.selectedRootPath.isEmpty)
                 }
             }
 
             if viewModel.largeFilesMode == .heavy {
                 // Looked for where their apps keep them, not in a chosen folder.
                 Text("Virtual machines, and the models kept by Ollama, LM Studio and Hugging Face.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } else if viewModel.largeFilesMode == .backups {
+                Text("The iPhone and iPad backups Finder keeps on this Mac.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
@@ -454,6 +461,26 @@ struct CleanupView: View {
                 )
             } else {
                 heavyList
+            }
+        } else if viewModel.largeFilesMode == .backups {
+            if viewModel.backupsNeedFullDiskAccess {
+                ContentUnavailableView {
+                    Label("Needs Full Disk Access", systemImage: "lock")
+                } description: {
+                    Text("macOS shows device backups only to apps with Full Disk Access. Finder can show and delete them too: select the device in the sidebar, then Manage Backups.")
+                } actions: {
+                    Button("Open Settings…") { NSWorkspace.shared.open(FinderTrash.fullDiskAccessSettings) }
+                }
+            } else if viewModel.backupRows.isEmpty {
+                ContentUnavailableView(
+                    viewModel.hasScannedBackups ? "None found" : "No scan yet",
+                    systemImage: "iphone",
+                    description: Text(viewModel.hasScannedBackups
+                        ? "Finder keeps no iPhone or iPad backup on this Mac. A backup being made now is not listed."
+                        : "Lists each iPhone and iPad backup with its device, its date and its size. Press Scan.")
+                )
+            } else {
+                backupsList
             }
         } else if viewModel.largeFilesMode == .duplicates {
             if viewModel.duplicateGroups.isEmpty {
@@ -549,6 +576,91 @@ struct CleanupView: View {
         } message: {
             Text("A virtual machine holds a whole system and the files in it: nothing makes it again. A model has to be downloaded again. They stay recoverable from the Trash until you empty it.")
         }
+    }
+
+    private var backupsList: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("\(viewModel.backupRows.count) backups · \(CleanupViewModel.formatBytes(viewModel.backupRows.reduce(0) { $0 + $1.bytes }))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Move to Trash") { isConfirmingBackups = true }
+                    .disabled(viewModel.backupSelection.isEmpty)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+
+            List(viewModel.backupRows) { row in backupRow(row) }
+        }
+        .confirmationDialog(
+            "Move \(CleanupViewModel.formatBytes(viewModel.selectedBackupBytes)) to the Trash?",
+            isPresented: $isConfirmingBackups,
+            titleVisibility: .visible
+        ) {
+            Button("Move to Trash", role: .destructive) { Task { await viewModel.trashSelectedBackups() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("A backup can be the only copy of what was on the device: if it is lost, or not backed up to iCloud, nothing makes it again. Backups stay recoverable from the Trash until you empty it.")
+        }
+    }
+
+    private func backupRow(_ row: CleanupViewModel.BackupRow) -> some View {
+        let backup = row.backup
+        let name = backup.deviceName ?? backup.product ?? (backup.path as NSString).lastPathComponent
+        return HStack(spacing: 10) {
+            Toggle("", isOn: Binding(
+                get: { viewModel.backupSelection.contains(row.id) },
+                set: { isOn in
+                    if isOn { viewModel.backupSelection.insert(row.id) } else { viewModel.backupSelection.remove(row.id) }
+                }
+            ))
+            .labelsHidden()
+            .accessibilityLabel(Text(verbatim: name))
+            Image(systemName: backup.isPad ? "ipad" : "iphone")
+                .foregroundStyle(.secondary)
+                .frame(width: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 6) {
+                    Text(verbatim: name).lineLimit(1).truncationMode(.middle)
+                    Text("Check first")
+                        .font(.caption2.weight(.medium))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(.orange.opacity(0.15), in: Capsule())
+                        .foregroundStyle(.orange)
+                    if backup.isOlderOfDevice {
+                        Text("Older backup of this device")
+                            .font(.caption2.weight(.medium))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(.secondary.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                backupDetail(backup)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Text(CleanupViewModel.formatBytes(row.bytes))
+                .monospacedDigit()
+                .frame(width: 80, alignment: .trailing)
+        }
+        .help(backup.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
+        .contextMenu {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: backup.path)]) }
+        }
+    }
+
+    /// "iPhone 15 Pro · iOS 18.2 · Backed up Dec 12, 2026 · Encrypted", with what the backup says.
+    private func backupDetail(_ backup: DeviceBackups.Backup) -> Text {
+        var parts = [backup.product, backup.systemVersion.map { (backup.isPad ? "iPadOS " : "iOS ") + $0 }]
+            .compactMap { $0.map { Text(verbatim: $0) } }
+        if let date = backup.date { parts.append(Text("Backed up \(date.inAppLanguage(date: .abbreviated, time: .omitted))")) }
+        if backup.isEncrypted { parts.append(Text("Encrypted")) }
+        return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { $0 + Text(verbatim: " · ") + $1 }
     }
 
     private var duplicatesList: some View {

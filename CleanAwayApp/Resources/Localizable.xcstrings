@@ -12,12 +12,32 @@
         }
       }
     },
+    "%@ available": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn trống %@"
+          }
+        }
+      }
+    },
     "%@ from the same maker is still installed and may use these": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ cùng hãng vẫn còn cài và có thể đang dùng các tệp này"
+          }
+        }
+      }
+    },
+    "%@ go to the Trash; apps and tools make them again as they need them. The caches of open apps and of builds that are running are left.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sẽ vào Thùng rác; app và công cụ sẽ tạo lại khi cần. Bộ nhớ đệm của app đang mở và của bản build đang chạy được để lại."
           }
         }
       }
@@ -92,6 +112,16 @@
         }
       }
     },
+    "%@ of %@ used": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dùng %1$@ trên %2$@"
+          }
+        }
+      }
+    },
     "%@ simulator runtime": {
       "localizations": {
         "vi": {
@@ -148,6 +178,16 @@
         }
       }
     },
+    "%lld backups · %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld bản sao lưu · %2$@"
+          }
+        }
+      }
+    },
     "%lld copies · %@ each": {
       "localizations": {
         "en": {
@@ -190,6 +230,56 @@
         }
       }
     },
+    "%lld iPhone and iPad backups": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bản sao lưu iPhone, iPad"
+          }
+        }
+      }
+    },
+    "%lld iPhone and iPad backups, %lld older": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld bản sao lưu iPhone, iPad, %2$lld bản cũ hơn"
+          }
+        }
+      }
+    },
+    "%lld idle projects, their build folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục build của %lld dự án để yên"
+          }
+        }
+      }
+    },
+    "%lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mục"
+          }
+        }
+      }
+    },
+    "%lld items added more than %lld days ago": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld mục tải về hơn %2$lld ngày trước"
+          }
+        }
+      }
+    },
     "%lld items scanned": {
       "localizations": {
         "vi": {
@@ -212,6 +302,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld mục · %@"
+          }
+        }
+      }
+    },
+    "%lld not opened for 3 months": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld app chưa mở 3 tháng"
           }
         }
       }
@@ -264,6 +364,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld mục nhỏ hơn"
+          }
+        }
+      }
+    },
+    "%lld sure": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld chắc chắn"
+          }
+        }
+      }
+    },
+    "%lld sure, %lld to check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld chắc chắn, %2$lld cần xem"
+          }
+        }
+      }
+    },
+    "%lld to check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cần xem"
           }
         }
       }
@@ -378,6 +508,16 @@
         }
       }
     },
+    "A backup can be the only copy of what was on the device: if it is lost, or not backed up to iCloud, nothing makes it again. Backups stay recoverable from the Trash until you empty it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu có thể là bản duy nhất của những gì có trên thiết bị: nếu thiết bị mất, hoặc chưa sao lưu lên iCloud, không gì tạo lại được. Bản sao lưu vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
     "A build is running: left alone": {
       "localizations": {
         "vi": {
@@ -444,6 +584,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã thêm từ hơn"
+          }
+        }
+      }
+    },
+    "Added more than %lld days ago": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải về hơn %lld ngày trước"
           }
         }
       }
@@ -638,6 +788,16 @@
         }
       }
     },
+    "Backed up %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao lưu %@"
+          }
+        }
+      }
+    },
     "Background Items": {
       "localizations": {
         "vi": {
@@ -717,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các thư mục đệm trong ~/Library/Application Support, tạo lại khi cần"
+          }
+        }
+      }
+    },
+    "Caches, logs and build files. Apps and tools make them again as they need them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ đệm, nhật ký và file build. App và công cụ sẽ tạo lại khi cần."
           }
         }
       }
@@ -1198,6 +1368,17 @@
         }
       }
     },
+    "Device Backups": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu thiết bị"
+          }
+        }
+      }
+    },
     "Disk Images and Installers": {
       "extractionState": "manual",
       "localizations": {
@@ -1330,6 +1511,26 @@
         }
       }
     },
+    "Emptied for good, from Junk Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá hẳn, ở trang Tệp rác"
+          }
+        }
+      }
+    },
+    "Encrypted": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mã hoá"
+          }
+        }
+      }
+    },
     "Every copy is ticked in %lld set(s): none of those files will be left outside the Trash. They stay recoverable from the Trash until you empty it.": {
       "localizations": {
         "vi": {
@@ -1410,6 +1611,16 @@
         }
       }
     },
+    "Files of apps that are no longer here": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp của các app không còn trên máy"
+          }
+        }
+      }
+    },
     "Find": {
       "localizations": {
         "vi": {
@@ -1456,6 +1667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finder đã đổ Thùng rác."
+          }
+        }
+      }
+    },
+    "Finder keeps no iPhone or iPad backup on this Mac. A backup being made now is not listed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder không giữ bản sao lưu iPhone, iPad nào trên máy Mac này. Bản đang sao lưu không được liệt kê."
           }
         }
       }
@@ -1615,6 +1836,16 @@
         }
       }
     },
+    "Idle projects and their build folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dự án để yên và thư mục build của chúng"
+          }
+        }
+      }
+    },
     "Images": {
       "extractionState": "manual",
       "localizations": {
@@ -1736,6 +1967,16 @@
         }
       }
     },
+    "Large and duplicate files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp lớn và file trùng"
+          }
+        }
+      }
+    },
     "Larger than": {
       "localizations": {
         "vi": {
@@ -1774,6 +2015,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không rõ lần thay đổi cuối"
+          }
+        }
+      }
+    },
+    "Last clean: %@, %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần dọn gần nhất: %1$@, %2$@"
           }
         }
       }
@@ -1900,6 +2151,16 @@
         }
       }
     },
+    "Left by removed apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sót lại của app đã gỡ"
+          }
+        }
+      }
+    },
     "Left in your Library": {
       "localizations": {
         "vi": {
@@ -1930,12 +2191,12 @@
         }
       }
     },
-    "Lets CleanAway look inside the Trash and measure it. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.": {
+    "Lets CleanAway look inside the Trash and measure it, and list the iPhone and iPad backups. Without it, emptying the Trash is left to Finder, which macOS asks you to allow the first time.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cho CleanAway xem bên trong Thùng rác và đo dung lượng. Không có quyền này, việc đổ Thùng rác sẽ do Finder làm, và macOS sẽ hỏi bạn cho phép ở lần đầu."
+            "value": "Cho CleanAway xem bên trong Thùng rác và đo dung lượng, và liệt kê bản sao lưu iPhone, iPad. Không có quyền này, việc đổ Thùng rác sẽ do Finder làm, và macOS sẽ hỏi bạn cho phép ở lần đầu."
           }
         }
       }
@@ -1967,6 +2228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ liệt kê khi file của chính dự án nằm cạnh thư mục và, trong kho git, git đang bỏ qua thư mục đó và không theo dõi gì bên trong. Dự án đang có chương trình làm việc bên trong thì không chọn được."
+          }
+        }
+      }
+    },
+    "Lists each iPhone and iPad backup with its device, its date and its size. Press Scan.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liệt kê từng bản sao lưu iPhone, iPad kèm thiết bị, ngày và dung lượng. Bấm Quét."
           }
         }
       }
@@ -2008,6 +2279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xem kỹ trước khi dọn: mới đụng tới trong tuần qua, quá lớn để biết chắc, hoặc chưa được git kiểm tra."
+          }
+        }
+      }
+    },
+    "Looked for in a folder you choose": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm trong thư mục bạn chọn"
           }
         }
       }
@@ -2209,6 +2490,16 @@
         }
       }
     },
+    "Needs Full Disk Access": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền Truy cập toàn bộ ổ đĩa"
+          }
+        }
+      }
+    },
     "Needs permission to measure": {
       "localizations": {
         "vi": {
@@ -2359,6 +2650,16 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có"
+          }
+        }
+      }
+    },
     "None found": {
       "localizations": {
         "vi": {
@@ -2405,6 +2706,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không chuyển vì đã thay đổi từ lúc quét: %@."
+          }
+        }
+      }
+    },
+    "Not opened for 3 months": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa mở 3 tháng"
           }
         }
       }
@@ -2540,6 +2851,16 @@
         }
       }
     },
+    "Older backup of this device": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản cũ hơn của thiết bị này"
+          }
+        }
+      }
+    },
     "Oldest": {
       "localizations": {
         "vi": {
@@ -2600,6 +2921,16 @@
         }
       }
     },
+    "Open Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Cài đặt hệ thống…"
+          }
+        }
+      }
+    },
     "Opened %@": {
       "localizations": {
         "vi": {
@@ -2617,6 +2948,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khác"
+          }
+        }
+      }
+    },
+    "Overview": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tổng quan"
           }
         }
       }
@@ -2722,6 +3064,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đo lại"
+          }
+        }
+      }
+    },
+    "Ready to clean": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn được ngay"
           }
         }
       }
@@ -2836,6 +3188,16 @@
         }
       }
     },
+    "Scan Again": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét lại"
+          }
+        }
+      }
+    },
     "Scheduled Cleanup": {
       "localizations": {
         "vi": {
@@ -2852,6 +3214,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dọn dẹp theo lịch đã xong"
+          }
+        }
+      }
+    },
+    "Scheduled cleanup: daily": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch: hàng ngày"
+          }
+        }
+      }
+    },
+    "Scheduled cleanup: monthly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch: hàng tháng"
+          }
+        }
+      }
+    },
+    "Scheduled cleanup: off": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch: tắt"
+          }
+        }
+      }
+    },
+    "Scheduled cleanup: weekly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn dẹp theo lịch: hàng tuần"
           }
         }
       }
@@ -3143,6 +3545,16 @@
         }
       }
     },
+    "The iPhone and iPad backups Finder keeps on this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các bản sao lưu iPhone, iPad mà Finder giữ trên máy Mac này."
+          }
+        }
+      }
+    },
     "The largest files found are of other kinds. Choose another kind, or all of them.": {
       "localizations": {
         "vi": {
@@ -3367,6 +3779,16 @@
         }
       }
     },
+    "Virtual machines and AI models": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo và model AI"
+          }
+        }
+      }
+    },
     "Virtual machines, and the models kept by Ollama, LM Studio and Hugging Face.": {
       "localizations": {
         "vi": {
@@ -3437,6 +3859,16 @@
         }
       }
     },
+    "Worth a look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nên xem"
+          }
+        }
+      }
+    },
     "Xcode Archives": {
       "extractionState": "manual",
       "localizations": {
@@ -3477,6 +3909,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ đệm Yarn"
+          }
+        }
+      }
+    },
+    "Your own files and apps: nothing here is ticked for you. Each opens its page with what was found.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File và app của chính bạn: không mục nào được chọn sẵn. Mỗi dòng mở trang của nó với những gì đã tìm thấy."
           }
         }
       }
@@ -3524,6 +3966,16 @@
         }
       }
     },
+    "iPhone and iPad backups on this Mac": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu iPhone, iPad trên máy này"
+          }
+        }
+      }
+    },
     "iPhone updates": {
       "extractionState": "manual",
       "localizations": {
@@ -3541,6 +3993,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "macOS shows device backups only to apps with Full Disk Access. Finder can show and delete them too: select the device in the sidebar, then Manage Backups.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS chỉ cho app có quyền Truy cập toàn bộ ổ đĩa xem bản sao lưu thiết bị. Finder cũng xem và xoá được: chọn thiết bị ở thanh bên, rồi Quản lý bản sao lưu."
           }
         }
       }
