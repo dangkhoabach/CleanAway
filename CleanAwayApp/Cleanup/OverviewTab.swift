@@ -1,28 +1,45 @@
 import CleanAwayCore
 import SwiftUI
 
-/// The first page: the disk, one figure for what comes back on its own and
-/// can go with one press, and what is worth a look on the other pages.
-/// "Worth a look" is the user's own data: it has no total and no button,
-/// only the way to its page, with what was found there.
+/// The first page: how much comes back with one press, the disk it is on,
+/// and what is worth a look on the other pages. "Worth a look" is the user's
+/// own data: it has no button to clean it, only the way to its page, with
+/// what was found there.
 struct OverviewTab: View {
     @Bindable private var model = OverviewModel.shared
     @Bindable private var cleanup = CleanupViewModel.shared
     @Bindable private var projects = ProjectCleanupModel.shared
     @Bindable private var settings = SettingsViewModel.shared
     @State private var isConfirmingClean = false
+    @State private var isNarrow = false
+    @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private func format(_ bytes: Int64) -> String { CleanupViewModel.formatBytes(bytes) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                diskHeader
-                readySection
+            VStack(alignment: .leading, spacing: 20) {
+                readyCard
                 lookSection
                 footer
             }
-            .padding(24)
+            .padding(.horizontal, 22)
+            .padding(.top, 4)
+            .padding(.bottom, 22)
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width < 700 } action: { isNarrow = $0 }
+        .toolbar {
+            ToolbarGap()
+            PlainToolbarItem(placement: .primaryAction) { lookedAt }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    Task { await model.scan() }
+                } label: {
+                    Label("Scan Again", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon)
+                }
+                .disabled(model.isScanning)
+            }
         }
         .task { await model.appear() }
         // Opened at login, the page was made while hidden.
@@ -31,77 +48,55 @@ struct OverviewTab: View {
         }
     }
 
-    // MARK: - Disk
-
-    private var diskHeader: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                if let disk = model.disk {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: disk.name).font(.headline)
-                        Spacer()
-                        Text("\(format(disk.used)) of \(format(disk.total)) used")
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                    }
-                    // Orange under a tenth free: what macOS itself starts to warn about.
-                    ProgressView(value: Double(disk.used), total: Double(max(disk.total, 1)))
-                        .tint(disk.available < disk.total / 10 ? .orange : .accentColor)
-                    HStack {
-                        Text("\(format(disk.available)) available")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("See what's using space") { open(.diskUsage) }
-                            .buttonStyle(.link)
-                            .font(.caption)
-                    }
+    @ViewBuilder
+    private var lookedAt: some View {
+        if model.isScanning {
+            ProgressView().controlSize(.small)
+        } else if let date = model.lookedAt {
+            TimelineView(.everyMinute) { context in
+                if context.date.timeIntervalSince(date) < 60 {
+                    Text("Looked just now")
+                } else {
+                    Text("Looked \(date.formatted(.relative(presentation: .named).locale(locale)))")
                 }
             }
-            if model.isScanning {
-                ProgressView().controlSize(.small)
-            } else {
-                Button("Scan Again") { Task { await model.scan() } }
-            }
+            .font(.callout)
+            .foregroundStyle(Theme.secondaryText)
+            .fixedSize()
         }
     }
 
     // MARK: - Ready to clean
 
-    private var readySection: some View {
-        GroupBox {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Ready to clean").font(.headline)
-                        Text("Caches, logs and build files. Apps and tools make them again as they need them.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text(format(model.readyBytes))
-                        .font(.title2.weight(.semibold))
-                        .monospacedDigit()
-                        .redacted(reason: cleanup.isMeasuring ? .placeholder : [])
-                    Button("Clean…") { isConfirmingClean = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(model.ready.isEmpty || cleanup.isMeasuring || cleanup.isCleaning)
+    private var readyCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The buttons go under the figure when the window is narrow.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) {
+                    readyFigure
+                    Spacer(minLength: 0)
+                    readyButtons
                 }
-                if !model.ready.isEmpty {
-                    HStack(alignment: .firstTextBaseline) {
-                        readyList(model.ready.prefix(4))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Button("Junk Files") { open(.junk) }
-                            .buttonStyle(.link)
-                            .font(.caption)
-                    }
+                VStack(alignment: .leading, spacing: 14) {
+                    readyFigure
+                    readyButtons
                 }
             }
-            .padding(10)
+            Text(readySummary)
+                .foregroundStyle(Theme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+            if let disk = model.disk {
+                DiskBar(disk: disk, shares: disk.shares(ready: model.readyBytes, look: findings.reduce(0) { $0 + $1.bytes })) {
+                    open(.diskUsage)
+                }
+                .padding(.top, 22)
+            }
         }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
         .confirmationDialog(
             "Clean \(format(model.readyBytes))?",
             isPresented: $isConfirmingClean,
@@ -114,6 +109,32 @@ struct OverviewTab: View {
         }
     }
 
+    private var readyFigure: some View {
+        ReadyFigure(bytes: model.readyBytes, size: 50)
+            .redacted(reason: cleanup.isMeasuring ? .placeholder : [])
+    }
+
+    private var readyButtons: some View {
+        HStack(spacing: 12) {
+            Button("Review") { open(.junk) }
+                .sideButton()
+            MainButton("Clean \(format(model.readyBytes))…", systemImage: "sparkles") { isConfirmingClean = true }
+                .disabled(model.ready.isEmpty || cleanup.isMeasuring || cleanup.isCleaning)
+        }
+        .controlSize(.extraLarge)
+        .fixedSize()
+    }
+
+    /// "App caches, Logs. Apps and tools make them again as they need them."
+    private var readySummary: LocalizedStringKey {
+        let names = model.ready.prefix(4).map { String(localized: String.LocalizationValue($0.target.name), bundle: AppLocale.bundle) }
+        guard !names.isEmpty else { return "Caches, logs and build files. Apps and tools make them again as they need them." }
+        let list = names.joined(separator: ", ")
+        return model.ready.count > names.count
+            ? "\(list) and \(model.ready.count - names.count) more. Apps and tools make them again as they need them."
+            : "\(list). Apps and tools make them again as they need them."
+    }
+
     /// "App caches 9.1 GB · Logs 300 MB", in the app's language.
     private func readyList(_ locations: ArraySlice<JunkTarget.ReadyLocation>) -> Text {
         let parts = locations.map { Text(LocalizedStringKey($0.target.name)) + Text(verbatim: " " + format($0.bytes)) }
@@ -122,43 +143,72 @@ struct OverviewTab: View {
 
     // MARK: - Worth a look
 
+    /// What another page would show: a tile once it has a size, a row until
+    /// then or when there is nothing to measure.
+    private struct Finding: Identifiable {
+        let title: LocalizedStringKey
+        let systemImage: String
+        let detail: Text
+        let value: Value
+        let color: TileColor
+        let action: () -> Void
+
+        /// Each has an icon of its own.
+        var id: String { systemImage }
+        var bytes: Int64 { if case .bytes(let bytes) = value { bytes } else { 0 } }
+    }
+
+    private var findings: [Finding] {
+        [projectsRow, backupsRow, heavyRow, downloadsRow, appsRow, orphansRow, trashRow,
+         row("Large and duplicate files", systemImage: "doc.badge.ellipsis", color: .rest,
+             detail: Text("Looked for in a folder you choose"), value: .notMeasured) {
+             if !cleanup.isScanning { cleanup.largeFilesMode = .largest }
+             open(.largeFiles)
+         }]
+    }
+
     private var lookSection: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Worth a look").font(.headline)
-            Text("Your own files and apps: nothing here is ticked for you. Each opens its page with what was found.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        let findings = findings
+        let tiles = findings.filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
+        let rows = findings.filter { $0.bytes == 0 }
+        return VStack(alignment: .leading, spacing: 11) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Worth a look").font(.headline).accessibilityAddTraits(.isHeader)
+                Text("Your own files and apps. A bigger tile takes more space, and nothing goes without you.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+            }
+            if !tiles.isEmpty { tileMap(tiles) }
             GroupBox {
                 VStack(spacing: 0) {
-                    projectsRow
-                    Divider()
-                    backupsRow
-                    Divider()
-                    heavyRow
-                    Divider()
-                    downloadsRow
-                    Divider()
-                    appsRow
-                    Divider()
-                    orphansRow
-                    Divider()
-                    trashRow
-                    Divider()
-                    row("Large and duplicate files", systemImage: "doc.badge.ellipsis",
-                        detail: Text("Looked for in a folder you choose"), value: .notMeasured) {
-                        if !cleanup.isScanning { cleanup.largeFilesMode = .largest }
-                        open(.largeFiles)
+                    ForEach(rows) { finding in
+                        rowView(finding)
+                        if finding.id != rows.last?.id { Divider() }
                     }
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 4)
             }
         }
     }
 
-    private var projectsRow: some View {
+    private func tileMap(_ tiles: [Finding]) -> some View {
+        GeometryReader { geometry in
+            let frame = CGRect(origin: .zero, size: geometry.size).insetBy(dx: -Tile.gap / 2, dy: -Tile.gap / 2)
+            let rects = TreemapLayout.readableRects(for: tiles.map(\.bytes), in: frame, minimum: Tile.roomy)
+            ForEach(Array(zip(tiles, rects)), id: \.0.id) { finding, rect in
+                Tile(title: Text(finding.title), systemImage: finding.systemImage, amount: format(finding.bytes),
+                     detail: finding.detail, color: finding.color, frame: rect, action: finding.action)
+            }
+        }
+        // A narrow window with many tiles needs the height instead.
+        .frame(height: tiles.count == 1 ? 130 : tiles.count == 2 ? 220 : isNarrow && tiles.count > 4 ? 460 : 340)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: tiles.map(\.id))
+    }
+
+    private var projectsRow: Finding {
         let shown = projects.visibleProjects
-        return row("Projects", systemImage: "hammer",
+        return row("Projects", systemImage: "hammer", color: .amber,
                    detail: shown.isEmpty ? Text("Idle projects and their build folders")
                        : Text("\(shown.count) idle projects, their build folders"),
                    value: projects.isScanning || !projects.hasScanned ? .busy : amount(shown.isEmpty ? nil : projects.visibleBytes)) {
@@ -166,14 +216,14 @@ struct OverviewTab: View {
         }
     }
 
-    private var backupsRow: some View {
+    private var backupsRow: Finding {
         let rows = cleanup.backupRows
         let older = rows.filter(\.backup.isOlderOfDevice).count
         let detail: Text = cleanup.backupsNeedFullDiskAccess
             ? Text("Needs Full Disk Access")
             : rows.isEmpty ? Text("iPhone and iPad backups on this Mac")
             : older > 0 ? Text("\(rows.count) iPhone and iPad backups, \(older) older") : Text("\(rows.count) iPhone and iPad backups")
-        return row("Device Backups", systemImage: "iphone", detail: detail,
+        return row("Device Backups", systemImage: "iphone", color: .teal, detail: detail,
                    value: !cleanup.hasScannedBackups ? .busy : cleanup.backupsNeedFullDiskAccess ? .notMeasured
                        : amount(rows.isEmpty ? nil : rows.reduce(0) { $0 + $1.bytes })) {
             if !cleanup.isScanning { cleanup.largeFilesMode = .backups }
@@ -181,18 +231,18 @@ struct OverviewTab: View {
         }
     }
 
-    private var heavyRow: some View {
+    private var heavyRow: Finding {
         let rows = cleanup.heavyRows
-        return row("VMs and Models", systemImage: "shippingbox", detail: rows.isEmpty ? Text("Virtual machines and AI models") : Text("\(rows.count) items"),
+        return row("VMs and Models", systemImage: "shippingbox", color: .blue, detail: rows.isEmpty ? Text("Virtual machines and AI models") : Text("\(rows.count) items"),
                    value: !cleanup.hasScannedHeavy ? .busy : amount(rows.isEmpty ? nil : rows.reduce(0) { $0 + $1.bytes })) {
             if !cleanup.isScanning { cleanup.largeFilesMode = .heavy }
             open(.largeFiles)
         }
     }
 
-    private var downloadsRow: some View {
+    private var downloadsRow: Finding {
         let entries = cleanup.oldDownloads
-        return row("Old Downloads", systemImage: "arrow.down.circle",
+        return row("Old Downloads", systemImage: "arrow.down.circle", color: .purple,
                    detail: entries.isEmpty ? Text("Added more than \(cleanup.downloadsAge) days ago")
                        : Text("\(entries.count) items added more than \(cleanup.downloadsAge) days ago"),
                    value: cleanup.isScanningDownloads || !cleanup.hasScannedDownloads ? .busy
@@ -201,9 +251,9 @@ struct OverviewTab: View {
         }
     }
 
-    private var appsRow: some View {
+    private var appsRow: Finding {
         let apps = model.unusedApps
-        return row("Apps", systemImage: "xmark.app",
+        return row("Apps", systemImage: "xmark.app", color: .indigo,
                    detail: apps.isEmpty ? Text("Not opened for 3 months") : Text("\(apps.count) not opened for 3 months"),
                    value: cleanup.installedApps.isEmpty && model.isScanning ? .busy
                        : amount(apps.isEmpty ? nil : apps.reduce(0) { $0 + ($1.totalBytes ?? 0) })) {
@@ -213,10 +263,10 @@ struct OverviewTab: View {
         }
     }
 
-    private var orphansRow: some View {
+    private var orphansRow: Finding {
         let groups = model.orphanGroups ?? []
         let certain = model.certainOrphans
-        return row("Left by removed apps", systemImage: "trash.slash",
+        return row("Left by removed apps", systemImage: "trash.slash", color: .rest,
                    detail: orphansDetail(certain: certain.count, toCheck: groups.count - certain.count),
                    // "None" only when there is nothing at all: groups to check have no sure figure.
                    value: model.orphanGroups == nil ? .busy : !certain.isEmpty ? .bytes(certain.reduce(0) { $0 + $1.bytes })
@@ -236,10 +286,10 @@ struct OverviewTab: View {
         }
     }
 
-    private var trashRow: some View {
+    private var trashRow: Finding {
         let trash = cleanup.junkTargets.first(where: \.deletesPermanently)
         let bytes = trash.flatMap { cleanup.junkSizes[$0.path] }
-        return row("Trash", systemImage: "trash",
+        return row("Trash", systemImage: "trash", color: .slate,
                    detail: cleanup.trashIsReadable ? Text("Emptied for good, from Junk Files") : Text("Needs Full Disk Access"),
                    value: !cleanup.trashIsReadable ? .notMeasured : bytes == nil ? .busy : amount(bytes == 0 ? nil : bytes)) {
             open(.junk)
@@ -259,32 +309,32 @@ struct OverviewTab: View {
 
     private func amount(_ bytes: Int64?) -> Value { bytes.map(Value.bytes) ?? .nothing }
 
-    private func row(_ title: LocalizedStringKey, systemImage: String, detail: Text, value: Value,
-                     action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func row(_ title: LocalizedStringKey, systemImage: String, color: TileColor, detail: Text, value: Value,
+                     action: @escaping () -> Void) -> Finding {
+        Finding(title: title, systemImage: systemImage, detail: detail, value: value, color: color, action: action)
+    }
+
+    private func rowView(_ finding: Finding) -> some View {
+        Button(action: finding.action) {
             HStack(spacing: 10) {
-                Image(systemName: systemImage)
-                    .foregroundStyle(.secondary)
+                Image(systemName: finding.systemImage)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.callout)
-                    detail.font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(finding.title).font(.callout)
+                    finding.detail.font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
                 }
                 Spacer()
-                Group {
-                    switch value {
-                    case .busy: ProgressView().controlSize(.small)
-                    case .nothing: Text("None").foregroundStyle(.tertiary)
-                    case .bytes(let bytes): Text(format(bytes)).monospacedDigit().foregroundStyle(.secondary)
-                    case .notMeasured: EmptyView()
-                    }
+                switch finding.value {
+                case .busy: ProgressView().controlSize(.small)
+                case .nothing: Text("None").font(.callout).foregroundStyle(Theme.secondaryText)
+                case .bytes, .notMeasured: EmptyView()
                 }
-                .font(.callout)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.tertiaryText)
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 7)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -300,7 +350,7 @@ struct OverviewTab: View {
                 } label: {
                     Text("Last clean: \(run.at.inAppLanguage(date: .abbreviated, time: .omitted)), \(format(run.bytes))")
                 }
-                .buttonStyle(.link)
+                .linkButton()
             }
             Spacer()
             Button {
@@ -308,7 +358,7 @@ struct OverviewTab: View {
             } label: {
                 Text(scheduleText)
             }
-            .buttonStyle(.link)
+            .linkButton()
         }
         .font(.caption)
     }
@@ -324,5 +374,135 @@ struct OverviewTab: View {
 
     private func open(_ section: SidebarSection) {
         AppNavigationState.shared.sidebarSelection = section
+    }
+}
+
+/// "37.9 GB ready to clean", the number large.
+struct ReadyFigure: View {
+    let bytes: Int64
+    let size: CGFloat
+
+    var body: some View {
+        let amount = CleanupViewModel.formatBytes(bytes)
+        let split = amount.lastIndex(where: \.isWhitespace) ?? amount.endIndex
+        HStack(alignment: .firstTextBaseline, spacing: size / 7) {
+            Text(verbatim: String(amount[..<split]))
+                .font(.system(size: size, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Theme.text)
+            Text("\(amount[split...].trimmingCharacters(in: .whitespaces)) ready to clean")
+                .font(.system(size: size * 0.4, weight: .semibold))
+                .foregroundStyle(Theme.secondaryText)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The disk in four parts, with what each takes. The stripes are what one
+/// press takes away.
+private struct DiskBar: View {
+    let disk: OverviewModel.Disk
+    let shares: OverviewModel.Disk.Shares
+    let showUsage: () -> Void
+
+    private static let look = Theme.color(light: 0x5CB3C7, dark: 0x2A7F92)
+    private static let other = Theme.color(light: 0xA9BBBB, dark: 0x4A5E61)
+    private static let free = Theme.color(light: 0xD8E4E3, dark: 0x323E3D)
+
+    private func format(_ bytes: Int64) -> String { CleanupViewModel.formatBytes(bytes) }
+    /// Under a tenth free is what macOS itself starts to warn about.
+    private var isAlmostFull: Bool { disk.available < disk.total / 10 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            GeometryReader { geometry in
+                // A part under a point wide would only leave its gap.
+                let parts = [shares.ready, shares.look, shares.other, shares.free]
+                    .map { geometry.size.width * CGFloat($0) / CGFloat(max(disk.total, 1)) < 1 ? 0 : $0 }
+                let room = max(0, geometry.size.width - 3 * CGFloat(parts.filter { $0 > 0 }.count - 1))
+                HStack(spacing: 3) {
+                    ForEach(Array(parts.enumerated()), id: \.offset) { index, bytes in
+                        if bytes > 0 {
+                            Group {
+                                if index == 0 { Stripes() } else { [Self.other, Self.look, Self.other, Self.free][index] }
+                            }
+                            .frame(width: room * CGFloat(bytes) / CGFloat(max(disk.total, 1)))
+                        }
+                    }
+                }
+            }
+            .frame(height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .accessibilityElement()
+            .accessibilityLabel(Text("\(disk.name): \(format(shares.ready)) ready to clean, \(format(shares.look)) worth a look, \(format(shares.other)) everything else, \(format(shares.free)) free"))
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { legend; Spacer(minLength: 0); diskName }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 20) { legend }
+                    diskName
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 6) {
+                        GridRow { readyEntry; lookEntry }
+                        GridRow { otherEntry; freeEntry }
+                    }
+                    diskName
+                }
+            }
+            .font(.callout)
+        }
+    }
+
+    @ViewBuilder
+    private var legend: some View { readyEntry; lookEntry; otherEntry; freeEntry }
+    private var readyEntry: some View { entry("Ready to clean", shares.ready, Theme.accent) }
+    private var lookEntry: some View { entry("Worth a look", shares.look, Self.look) }
+    private var otherEntry: some View { entry("Everything else", shares.other, Self.other) }
+    private var freeEntry: some View { entry("Free", shares.free, Self.free, warns: isAlmostFull) }
+
+    private func entry(_ title: LocalizedStringKey, _ bytes: Int64, _ color: Color, warns: Bool = false) -> some View {
+        HStack(spacing: 7) {
+            if warns {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(Theme.warning)
+                    .help("The disk is almost full.")
+                    .accessibilityLabel(Text("The disk is almost full."))
+            } else {
+                RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 11, height: 11)
+            }
+            Text(title).foregroundStyle(Theme.secondaryText)
+            Text(verbatim: format(bytes)).fontWeight(.semibold).monospacedDigit()
+        }
+        .fixedSize()
+    }
+
+    private var diskName: some View {
+        Button(action: showUsage) {
+            HStack(spacing: 5) {
+                Text(verbatim: "\(disk.name), \(format(disk.total))").monospacedDigit()
+                Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
+            }
+        }
+        .linkButton()
+        .fixedSize()
+        .help("See what's using space")
+        .accessibilityHint(Text("See what's using space"))
+    }
+
+    private struct Stripes: View {
+        var body: some View {
+            Canvas { context, size in
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.accent))
+                var lines = Path()
+                for x in stride(from: -size.height, to: size.width, by: 20) {
+                    lines.move(to: CGPoint(x: x, y: size.height))
+                    lines.addLine(to: CGPoint(x: x + size.height, y: 0))
+                }
+                context.stroke(lines, with: .color(Theme.color(light: 0x7FE5D6, dark: 0x1FA897)), lineWidth: 7)
+            }
+        }
     }
 }

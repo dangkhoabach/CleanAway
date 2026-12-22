@@ -13,8 +13,9 @@ it first, and moves only what you tick to the Trash.
   the caches and logs ready to clean (the locations the schedule may clean, cleaned in one press
   after you confirm), and what is worth a look: idle projects, iPhone and iPad backups, virtual
   machines and models, old downloads, apps not opened for three months, what removed apps left
-  and the Trash. Nothing in that list is picked for you; each row opens its own page with what
-  was found, and a link under the disk opens Disk Usage.
+  and the Trash. What was found there shows as tiles, a bigger one for what takes more. Nothing
+  in them is picked for you; each opens its own page with what was found, and a link under the
+  disk opens Disk Usage.
 - **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
   leftovers. Each location opens to show what is in it, app by app, and one entry can be picked
   without the rest. An open app's caches are left until it quits, and a build cache while a
@@ -35,8 +36,9 @@ it first, and moves only what you tick to the Trash.
   iPad backups Finder keeps on the Mac, with the device, its system version, the date and
   whether the backup is encrypted, a device's older backups marked. Backups are always to check
   first, and one still being written is left alone.
-- **Disk Usage.** What fills a folder, or the whole Mac, largest first, measured in one pass and
-  opened folder by folder; what takes less than a hundredth of its folder is counted on one line.
+- **Disk Usage.** What fills a folder, or the whole Mac, measured in one pass and opened folder
+  by folder: as a map, where each tile takes as much room as its item takes of the folder, or as
+  a list, largest first; what takes less than a hundredth of its folder is counted on one line.
   It stays on the disk it starts from, so a drive, a share or a connected iPhone's files are not
   counted. Only your own files and folders outside `~/Library` can go to the Trash from here,
   after you confirm; an app's data opens Uninstall at that app, caches open Junk Files, git
@@ -65,8 +67,9 @@ opened. What CleanAway
 moved to the Trash is deleted for good after a week, or when you choose in Settings; the rest of
 the Trash is left alone.
 
-The menu bar panel shows how much junk there is, location by location, and cleans the ones you
-tick. It runs in English and Vietnamese, light and dark.
+The menu bar panel shows how much is ready to clean, location by location, and cleans the ones
+ticked after you confirm. The ticks start on what is ready to clean, never on the Trash or on
+what is marked to check first. It runs in English and Vietnamese, light and dark.
 
 <table>
   <tr>

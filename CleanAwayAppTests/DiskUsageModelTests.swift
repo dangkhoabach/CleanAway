@@ -72,6 +72,29 @@ import Testing
         #expect(model.trail.isEmpty)
     }
 
+    /// The map and the list show one scan: every byte of the folder is on a
+    /// tile, and an item's tile has its share of the map.
+    @Test func theMapHoldsWhatTheListShows() async throws {
+        let scratch = try scratch()
+        defer { try? fileManager.removeItem(at: scratch.home.deletingLastPathComponent()) }
+        for (name, megabytes) in [("Movies", 40), ("Pictures", 25), ("Music", 12)] {
+            try write(megabytes: megabytes, to: name + "/file.bin", in: scratch.home)
+        }
+        try write(megabytes: 1, to: "note.txt", in: scratch.home)
+        let model = model(scratch)
+        try await scan(model)
+
+        let folder = try #require(model.folder)
+        let map = TreemapLayout.map(of: folder.children.map(\.bytes), restBytes: folder.smallerBytes,
+                                    in: CGRect(x: 0, y: 0, width: 600, height: 400), minimum: Tile.legible)
+        #expect(map.items.count == 3)
+        #expect(map.restBytes == folder.smallerBytes && map.restBytes > 0)
+        #expect(folder.children.prefix(map.items.count).reduce(map.restBytes) { $0 + $1.bytes } == folder.bytes)
+        for (node, tile) in zip(folder.children, map.items) {
+            #expect(abs(tile.width * tile.height / 240_000 - Double(node.bytes) / Double(folder.bytes)) < 0.000_001)
+        }
+    }
+
     /// A clone in iCloud Drive counts in full, one elsewhere for its share.
     /// Skipped where the volume has no clones.
     @Test func countsClonesInFullInICloudDrive() async throws {

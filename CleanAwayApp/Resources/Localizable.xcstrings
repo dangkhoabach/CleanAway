@@ -12,12 +12,22 @@
         }
       }
     },
-    "%@ available": {
+    "%@ and %lld more. Apps and tools make them again as they need them.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Còn trống %@"
+            "value": "%@ và %lld mục khác. Ứng dụng và công cụ tự tạo lại khi cần."
+          }
+        }
+      }
+    },
+    "%@ free": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trống %@"
           }
         }
       }
@@ -38,6 +48,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ sẽ vào Thùng rác; app và công cụ sẽ tạo lại khi cần. Bộ nhớ đệm của app đang mở và của bản build đang chạy được để lại."
+          }
+        }
+      }
+    },
+    "%@ in %lld items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ trong %2$lld mục"
+          }
+        }
+      }
+    },
+    "%@ in 1 item": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trong 1 mục"
           }
         }
       }
@@ -82,6 +112,26 @@
         }
       }
     },
+    "%@ left alone: a build is running": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ được chừa lại: đang build"
+          }
+        }
+      }
+    },
+    "%@ left alone: apps are open": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ được chừa lại: ứng dụng đang mở"
+          }
+        }
+      }
+    },
     "%@ macOS asks for permission the first time an app reads Desktop, Documents or Downloads — grant it in System Settings › Privacy & Security › Files and Folders.": {
       "localizations": {
         "vi": {
@@ -112,12 +162,22 @@
         }
       }
     },
-    "%@ of %@ used": {
+    "%@ ready to clean": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã dùng %1$@ trên %2$@"
+            "value": "%@ dọn được ngay"
+          }
+        }
+      }
+    },
+    "%@ ready to clean now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dọn được ngay"
           }
         }
       }
@@ -142,6 +202,16 @@
         }
       }
     },
+    "%@, %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "%@. %lld simulators need it, and can't start without it. Xcode downloads it again when asked.": {
       "localizations": {
         "en": {
@@ -154,6 +224,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@. %2$lld simulator cần nó, thiếu thì không khởi động được. Xcode sẽ tải lại khi cần."
+          }
+        }
+      }
+    },
+    "%@. Apps and tools make them again as they need them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Ứng dụng và công cụ tự tạo lại khi cần."
           }
         }
       }
@@ -184,6 +264,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@. Một simulator của nó đang chạy: hãy tắt trước."
+          }
+        }
+      }
+    },
+    "%@: %@ ready to clean, %@ worth a look, %@ everything else, %@ free": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ dọn được ngay, %3$@ nên xem, %4$@ còn lại, %5$@ trống"
           }
         }
       }
@@ -236,6 +326,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld tệp · %@"
+          }
+        }
+      }
+    },
+    "%lld folders here need Full Disk Access to be measured.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld thư mục ở đây cần quyền Truy cập toàn bộ ổ đĩa mới đo được."
           }
         }
       }
@@ -424,6 +524,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 GB"
+          }
+        }
+      }
+    },
+    "1 item": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 mục"
           }
         }
       }
@@ -684,6 +794,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cho phép…"
+          }
+        }
+      }
+    },
+    "An app or what it keeps. Uninstall removes the app together with its files.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một ứng dụng hoặc dữ liệu của nó. Trang Gỡ ứng dụng xoá ứng dụng cùng các tệp của nó."
           }
         }
       }
@@ -1039,6 +1159,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dọn %@?"
+          }
+        }
+      }
+    },
+    "Clean %@…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dọn %@…"
           }
         }
       }
@@ -1611,6 +1741,16 @@
         }
       }
     },
+    "Everything else": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn lại"
+          }
+        }
+      }
+    },
     "Everything in Downloads was added more recently.": {
       "localizations": {
         "vi": {
@@ -1671,6 +1811,16 @@
         }
       }
     },
+    "Files apps make again as they need them. Junk Files cleans them and leaves what is in use.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp mà ứng dụng tự tạo lại khi cần. Trang Tệp rác dọn chúng và chừa lại phần đang dùng."
+          }
+        }
+      }
+    },
     "Files of apps that are no longer here": {
       "localizations": {
         "vi": {
@@ -1697,16 +1847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tìm tệp sót của ứng dụng đã gỡ"
-          }
-        }
-      }
-    },
-    "Find Large Files…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm file lớn…"
           }
         }
       }
@@ -1777,6 +1917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục"
+          }
+        }
+      }
+    },
+    "Free": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trống"
           }
         }
       }
@@ -1861,6 +2011,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lịch sử"
+          }
+        }
+      }
+    },
+    "Holds a git repository. Projects finds the build folders in it that can go.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có kho git bên trong. Trang Dự án tìm các thư mục build có thể dọn."
           }
         }
       }
@@ -1967,6 +2127,16 @@
         }
       }
     },
+    "Its apps are open: left alone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ứng dụng của mục này đang mở: được chừa lại"
+          }
+        }
+      }
+    },
     "Its program is gone, so it does nothing but run into an error at each login. It stays recoverable from the Trash until you empty it.": {
       "localizations": {
         "vi": {
@@ -1997,12 +2167,22 @@
         }
       }
     },
-    "Junk found": {
+    "Junk Files can clean %@ of it. The rest is kept by macOS or by apps, and is only shown here.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tìm thấy file rác"
+            "value": "Tệp rác dọn được %@ trong đó. Phần còn lại do macOS hoặc ứng dụng giữ, chỉ để xem."
+          }
+        }
+      }
+    },
+    "Kept by macOS or by apps. It is only shown here: remove things from the app that made them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do macOS hoặc ứng dụng giữ. Ở đây chỉ để xem: hãy xoá từ ứng dụng đã tạo ra chúng."
           }
         }
       }
@@ -2292,6 +2472,16 @@
         }
       }
     },
+    "List": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách"
+          }
+        }
+      }
+    },
     "Listed only when the project's own file sits next to the folder and, in a git repository, git ignores the folder and tracks nothing in it. Projects a program is working in can't be picked.": {
       "localizations": {
         "vi": {
@@ -2353,6 +2543,16 @@
         }
       }
     },
+    "Looked %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xem %@"
+          }
+        }
+      }
+    },
     "Looked for in a folder you choose": {
       "localizations": {
         "vi": {
@@ -2363,12 +2563,32 @@
         }
       }
     },
+    "Looked just now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa xem xong"
+          }
+        }
+      }
+    },
     "Looking for projects…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang tìm dự án…"
+          }
+        }
+      }
+    },
+    "Map": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản đồ"
           }
         }
       }
@@ -2420,6 +2640,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chuyển %@ vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "Move %@ to the Trash…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển %@ vào Thùng rác…"
           }
         }
       }
@@ -2770,6 +3000,16 @@
         }
       }
     },
+    "Not counted as ready: the Trash, what to check first and what is in use.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa tính là dọn được ngay: Thùng rác, mục cần kiểm tra trước và mục đang được dùng."
+          }
+        }
+      }
+    },
     "Not fully cleared: %@.": {
       "localizations": {
         "vi": {
@@ -2997,6 +3237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ những gì việc dọn dẹp và gỡ ứng dụng đã chuyển vào, bằng tay hoặc theo lịch. Phần còn lại của Thùng rác được giữ tới khi bạn đổ nó."
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở"
           }
         }
       }
@@ -3278,6 +3528,16 @@
         }
       }
     },
+    "Review": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại"
+          }
+        }
+      }
+    },
     "Review what %@ left": {
       "localizations": {
         "vi": {
@@ -3518,6 +3778,16 @@
         }
       }
     },
+    "Show as": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện dạng"
+          }
+        }
+      }
+    },
     "Show in Finder": {
       "localizations": {
         "vi": {
@@ -3711,6 +3981,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cơ sở dữ liệu nằm ở:"
+          }
+        }
+      }
+    },
+    "The disk is almost full.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa sắp đầy."
           }
         }
       }
@@ -4030,6 +4310,16 @@
         }
       }
     },
+    "What an app keeps: settings, saved data, offline copies. Remove it from the app itself, not from here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu ứng dụng giữ lại: cài đặt, dữ liệu đã lưu, bản ngoại tuyến. Hãy xoá từ chính ứng dụng đó, không phải từ đây."
+          }
+        }
+      }
+    },
     "What apps run in the background, even when they're closed. Your own agents can be turned off here and stay off; the others are switched in System Settings, which apps can't turn back on behind your back.": {
       "localizations": {
         "vi": {
@@ -4114,12 +4404,22 @@
         }
       }
     },
-    "Your own files and apps: nothing here is ticked for you. Each opens its page with what was found.": {
+    "Your own files and apps. A bigger tile takes more space, and nothing goes without you.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "File và app của chính bạn: không mục nào được chọn sẵn. Mỗi dòng mở trang của nó với những gì đã tìm thấy."
+            "value": "Tệp và ứng dụng của bạn. Ô càng to càng chiếm nhiều chỗ, và không gì bị dọn khi bạn chưa chọn."
+          }
+        }
+      }
+    },
+    "Your own files. Nothing goes to the Trash until you confirm it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp của bạn. Không gì vào Thùng rác khi bạn chưa xác nhận."
           }
         }
       }
@@ -4173,6 +4473,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản sao lưu iPhone, iPad trên máy này"
+          }
+        }
+      }
+    },
+    "iPhone and iPad backups. Device Backups shows each one with its date.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu iPhone và iPad. Trang Bản sao lưu thiết bị liệt kê từng bản kèm ngày."
           }
         }
       }

@@ -1,9 +1,9 @@
 import CleanAwayCore
 import SwiftUI
 
-/// The menu bar panel: a header, the junk locations with what each holds and
-/// a button to clean the ones ticked, and a footer with the app-level
-/// actions. As tall as what it shows, up to `maximumHeight`, past which the
+/// The menu bar panel: how much is ready to clean, the junk locations with
+/// what each holds, a button to clean the ones ticked, and a footer with the
+/// app-level actions. As tall as what it shows, up to `maximumHeight`, past which the
 /// locations scroll.
 struct MenuBarPanelView: View {
     static let width: CGFloat = 360
@@ -16,11 +16,13 @@ struct MenuBarPanelView: View {
         // applied here rather than inherited.
         MenuBarPanelContent()
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
+            .themed()
             .frame(width: Self.width)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 StatusBarController.shared.fitPanel(height: height)
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            .background(Theme.sidebar)
     }
 }
 
@@ -33,27 +35,38 @@ final class PanelRoom {
 }
 
 private struct MenuBarPanelContent: View {
+    private let overview = OverviewModel.shared
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(verbatim: "CleanAway").font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: "CleanAway").font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.text)
                 Spacer()
+                if let disk = overview.disk {
+                    Text("\(CleanupViewModel.formatBytes(disk.available)) free")
+                        .font(.callout)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryText)
+                }
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
-            Divider()
-            JunkPanelContent(maximumListHeight: max(120, min(MenuBarPanelView.maximumHeight, PanelRoom.shared.height)) - 220)
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+            JunkPanelContent(maximumListHeight: max(120, min(MenuBarPanelView.maximumHeight, PanelRoom.shared.height) - 320))
             Divider()
             footer
         }
         .fixedSize(horizontal: false, vertical: true)
+        // The panel keeps its content between two openings.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+            if note.object is MenuBarPanel { overview.readDisk() }
+        }
     }
 
     private var footer: some View {
         HStack(spacing: 2) {
             footerButton("Show CleanAway", systemImage: "macwindow") { WindowPresenter.showMainWindow() }
-            ForEach([SidebarSection.uninstall, .history], id: \.self) { page in
+            ForEach([SidebarSection.largeFiles, .uninstall, .history], id: \.self) { page in
                 footerButton(page.title, systemImage: page.systemImage) { WindowPresenter.show(page) }
             }
             footerButton("Settings…", systemImage: "gearshape") { WindowPresenter.showSettings() }
@@ -73,68 +86,77 @@ private struct MenuBarPanelContent: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.secondaryText)
         .help(title)
         .accessibilityLabel(title)
     }
 }
 
-/// What the Junk Files page measures, by location, largest first, with the
-/// ones ticked cleaned from here. It reads the same view model as the main
-/// window, so both always show the same numbers.
+/// What is ready to clean and every junk location with something in it,
+/// largest first. The sizes are the main window's. The ticks are the panel's
+/// own: they start on what is ready to clean, never on the Trash or on what
+/// has to be looked at first, and nothing goes before a press and a yes.
 private struct JunkPanelContent: View {
     let maximumListHeight: CGFloat
 
     @Bindable private var viewModel = CleanupViewModel.shared
+    private let overview = OverviewModel.shared
+    /// Nil until a box is changed.
+    @State private var ticks: Set<String>?
     /// An inline question instead of a dialog: a sheet would take the focus
     /// from the panel, which closes it.
     @State private var isConfirming = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Junk found").foregroundStyle(.secondary)
-                Spacer()
-                if viewModel.isMeasuring {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Text(CleanupViewModel.formatBytes(viewModel.totalJunkBytes)).font(.headline).monospacedDigit()
+        let ready = overview.ready
+        let targets = targets
+        let ticked = ticks ?? Set(ready.map(\.target.path))
+        let bytes = OverviewModel.bytes(of: ticked, targets: targets, sizes: viewModel.junkSizes, leftAlone: OverviewModel.leftAlone(viewModel.junkItems))
+        let emptiesTheTrash = targets.contains { ticked.contains($0.path) && $0.deletesPermanently }
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    ReadyFigure(bytes: overview.readyBytes, size: 34)
+                        .redacted(reason: viewModel.isMeasuring ? .placeholder : [])
+                    Spacer(minLength: 0)
+                    if viewModel.isMeasuring { ProgressView().controlSize(.small) }
                 }
+                if !ready.isEmpty { ReadyBar(ready: ready) }
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(targets) { target in
-                        Toggle(isOn: selection(for: target)) {
-                            HStack {
-                                Text(LocalizedStringKey(target.name)).lineLimit(1)
-                                Spacer()
-                                Text(CleanupViewModel.formatBytes(viewModel.junkSizes[target.path] ?? 0))
-                                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                            }
+            .padding(16)
+            .card()
+
+            if !targets.isEmpty {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(targets) { target in
+                            row(target, ticked: ticked)
+                            if target.id != targets.last?.id { Divider() }
                         }
-                        .toggleStyle(.checkbox)
                     }
                 }
+                .frame(maxHeight: maximumListHeight)
+                .fixedSize(horizontal: false, vertical: true)
+                .card()
+                .clipShape(RoundedRectangle(cornerRadius: 16))
             }
-            .frame(maxHeight: maximumListHeight)
-            .fixedSize(horizontal: false, vertical: true)
             if let message = viewModel.statusMessage {
-                Label(message, systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
+                Label(message, systemImage: "checkmark.circle").font(.caption).foregroundStyle(Theme.secondaryText)
             }
             if isConfirming {
-                confirmation
+                confirmation(ticked, bytes: bytes, emptiesTheTrash: emptiesTheTrash)
             } else {
-                HStack {
-                    Button("Find Large Files…") { WindowPresenter.show(.largeFiles) }
-                    Spacer()
-                    Button("Move to Trash…") { isConfirming = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
+                MainButton(emptiesTheTrash ? "Clean \(CleanupViewModel.formatBytes(bytes))…" : "Move \(CleanupViewModel.formatBytes(bytes)) to the Trash…", systemImage: "sparkles", fillsWidth: true) {
+                    isConfirming = true
                 }
+                .controlSize(.extraLarge)
+                .disabled(bytes == 0 || viewModel.isMeasuring || viewModel.isCleaning)
             }
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
         .task {
+            overview.readDisk()
             await viewModel.loadTargets()
             if viewModel.junkSizes.isEmpty { await viewModel.measureJunk() }
         }
@@ -147,33 +169,73 @@ private struct JunkPanelContent: View {
             .sorted { (viewModel.junkSizes[$0.path] ?? 0) > (viewModel.junkSizes[$1.path] ?? 0) }
     }
 
-    private var emptiesTheTrash: Bool {
-        viewModel.junkTargets.contains { viewModel.junkSelection.contains($0.path) && $0.deletesPermanently }
+    private func row(_ target: JunkTarget, ticked: Set<String>) -> some View {
+        let size = viewModel.junkSizes[target.path] ?? 0
+        let inUse = OverviewModel.inUse(viewModel.junkItems[target.path] ?? [])
+        return Toggle(isOn: Binding(
+            get: { ticked.contains(target.path) },
+            set: { isOn in
+                ticks = isOn ? ticked.union([target.path]) : ticked.subtracting([target.path])
+                isConfirming = false
+            }
+        )) {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(LocalizedStringKey(target.name)).foregroundStyle(Theme.text).lineLimit(1)
+                    if let inUse { InUseNote(inUse: inUse, size: size) }
+                }
+                if target.deletesPermanently { Text("Permanent").badge(in: Theme.danger) }
+                if target.safety == .review { Text("Check first").badge(in: Theme.warning) }
+                Spacer(minLength: 4)
+                Text(CleanupViewModel.formatBytes(size))
+                    .font(.callout).monospacedDigit().foregroundStyle(Theme.secondaryText)
+            }
+        }
+        .toggleStyle(.checkbox)
+        .padding(.horizontal, 14)
+        .frame(height: inUse == nil ? 34 : 46)
     }
 
-    private var confirmation: some View {
+    private func confirmation(_ ticked: Set<String>, bytes: Int64, emptiesTheTrash: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(emptiesTheTrash
                  ? "The Trash is emptied for good; everything else goes to the Trash."
                  : "Everything selected goes to the Trash.")
                 .font(.caption)
-                .foregroundStyle(emptiesTheTrash ? .orange : .secondary)
+                .foregroundStyle(emptiesTheTrash ? Theme.warning : Theme.secondaryText)
             HStack {
                 Spacer()
                 Button("Cancel") { isConfirming = false }
-                Button("Clean \(CleanupViewModel.formatBytes(viewModel.selectedJunkBytes))") {
+                MainButton("Clean \(CleanupViewModel.formatBytes(bytes))") {
                     isConfirming = false
-                    Task { await viewModel.cleanSelected() }
+                    Task {
+                        await overview.clean(ticked)
+                        ticks = nil
+                    }
                 }
-                .buttonStyle(.borderedProminent)
             }
         }
     }
+}
 
-    private func selection(for target: JunkTarget) -> Binding<Bool> {
-        Binding(
-            get: { viewModel.junkSelection.contains(target.path) },
-            set: { viewModel.select($0, target: target) }
-        )
+/// The largest locations ready to clean, by their share, the others together.
+private struct ReadyBar: View {
+    let ready: [JunkTarget.ReadyLocation]
+
+    var body: some View {
+        let largest = ready.prefix(4).map(\.bytes)
+        let parts = largest + (ready.count > 4 ? [ready.dropFirst(4).reduce(0) { $0 + $1.bytes }] : [])
+        let total = CGFloat(max(parts.reduce(0, +), 1))
+        GeometryReader { geometry in
+            let room = max(0, geometry.size.width - 3 * CGFloat(parts.count - 1))
+            HStack(spacing: 3) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { index, bytes in
+                    Theme.accent.opacity(1 - 0.17 * Double(index)).frame(width: room * CGFloat(bytes) / total)
+                }
+            }
+        }
+        .frame(height: 26)
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .accessibilityHidden(true)
     }
 }

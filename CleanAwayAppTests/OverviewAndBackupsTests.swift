@@ -139,6 +139,56 @@ import Testing
         #expect(OverviewModel.leftAlone(items) == [caches: 150])
     }
 
+    /// The note under a location says how much is left, and why.
+    @Test func whatIsInUseSaysWhy() {
+        typealias Item = JunkCleanerService.Item
+        #expect(OverviewModel.inUse([Item(id: "/a", bytes: 100), Item(id: "/b", bytes: 5, needsReview: true)]) == nil)
+        // Nothing to say about an open app's empty folder, or its download, which is not in the size.
+        #expect(OverviewModel.inUse([Item(id: "/a", bytes: 0, openApp: "A"), Item(id: "/b", bytes: 5, openApp: "B", needsReview: true)]) == nil)
+        let open = [Item(id: "/a", bytes: 10, openApp: "Zed"), Item(id: "/b", bytes: 5, openApp: "Ace"), Item(id: "/c", bytes: 1, openApp: "Zed")]
+        #expect(OverviewModel.inUse(open) == .init(bytes: 16, apps: ["Ace", "Zed"], isBuilding: false))
+        #expect(OverviewModel.inUse([Item(id: "/d", bytes: 7, isBuilding: true)]) == .init(bytes: 7, apps: [], isBuilding: true))
+    }
+
+    private func ready(_ path: String, _ bytes: Int64) -> JunkTarget.ReadyLocation {
+        JunkTarget.ReadyLocation(target: JunkTarget(name: path, detail: "", path: path, mode: .contents, deletesPermanently: false), bytes: bytes)
+    }
+
+    /// The four parts of the disk's bar always make up the whole disk.
+    @Test func theDiskSharesAddUpToTheDisk() {
+        let disk = OverviewModel.Disk(name: "Macintosh HD", total: 1_000, available: 300)
+        #expect(disk.shares(ready: 40, look: 280) == .init(ready: 40, look: 280, other: 380, free: 300))
+        #expect(disk.shares(ready: 40, look: 900) == .init(ready: 40, look: 660, other: 0, free: 300))
+        #expect(disk.shares(ready: 800, look: 50) == .init(ready: 700, look: 0, other: 0, free: 300))
+        #expect(disk.shares(ready: 0, look: 0) == .init(ready: 0, look: 0, other: 700, free: 300))
+    }
+
+    /// A folder of Disk Usage names what is ready at it or below it, not
+    /// what is in a folder whose name only starts the same.
+    @Test func readyInAFolderCountsWhatIsBelowIt() {
+        let found = [ready("/u/Library/Caches", 100), ready("/u/Library/Developer/Xcode/DerivedData", 30), ready("/u/Library/Caches2", 5)]
+        #expect(OverviewModel.readyBytes(in: "/u/Library", of: found) == 135)
+        #expect(OverviewModel.readyBytes(in: "/u/Library/Caches", of: found) == 100)
+        #expect(OverviewModel.readyBytes(in: "/u/Library/Developer", of: found) == 30)
+        #expect(OverviewModel.readyBytes(in: "/u/Documents", of: found) == 0)
+    }
+
+    /// The panel's figure for its ticks: what is in use is left out, and a
+    /// location inside another counts only once.
+    @Test func thePanelCountsWhatItsTicksTake() {
+        let caches = ready("/u/Library/Caches", 80), yarn = ready("/u/Library/Caches/Yarn", 20)
+        let trash = JunkTarget(name: "Trash", detail: "", path: "/u/.Trash", mode: .contents, deletesPermanently: true)
+        let building = ready("/u/DerivedData", 0)
+        let targets = [caches.target, yarn.target, trash, building.target]
+        let sizes: [String: Int64] = ["/u/Library/Caches": 100, "/u/Library/Caches/Yarn": 20, "/u/.Trash": 7, "/u/DerivedData": 50]
+        func bytes(_ paths: Set<String>) -> Int64 { OverviewModel.bytes(of: paths, targets: targets, sizes: sizes, leftAlone: ["/u/Library/Caches": 20, "/u/DerivedData": 50]) }
+        #expect(bytes([]) == 0)
+        #expect(bytes(["/u/Library/Caches"]) == 80)
+        #expect(bytes(["/u/Library/Caches", "/u/Library/Caches/Yarn", "/u/.Trash"]) == 87)
+        #expect(bytes(["/u/Library/Caches/Yarn"]) == 20)
+        #expect(bytes(["/u/DerivedData"]) == 0)
+    }
+
     /// An app Spotlight has no date for is not taken for unused.
     @Test func anAppWithoutADateIsNotUnused() {
         let now = Date()

@@ -63,8 +63,7 @@ struct ProjectsTab: View {
                 ProgressView().controlSize(.small)
                 Button("Stop") { model.cancelScan() }
             } else {
-                Button("Scan") { model.startScan() }
-                    .buttonStyle(.borderedProminent)
+                MainButton("Scan") { model.startScan() }
             }
         }
         .padding(.horizontal, 24)
@@ -82,7 +81,7 @@ struct ProjectsTab: View {
             ContentUnavailableView(
                 "No scan yet",
                 systemImage: "hammer",
-                description: Text("Finds the folders your tools build and can build again — node_modules, .build, bin and obj, target — in the projects you have left alone. Press Scan.")
+                description: Text("Finds the folders your tools build and can build again — node_modules, .build, bin and obj, target — in the projects you have left alone. Press Scan.").foregroundStyle(Theme.secondaryText)
             )
         } else if model.visibleProjects.isEmpty {
             ContentUnavailableView(
@@ -90,7 +89,7 @@ struct ProjectsTab: View {
                 systemImage: "hammer",
                 description: Text(model.projects.isEmpty
                     ? "No project with build folders was found under that folder."
-                    : "Every project found was touched more recently than that. Choose a shorter time.")
+                    : "Every project found was touched more recently than that. Choose a shorter time.").foregroundStyle(Theme.secondaryText)
             )
         } else {
             list
@@ -102,7 +101,7 @@ struct ProjectsTab: View {
             HStack {
                 Text("\(model.visibleProjects.count) projects · \(CleanupViewModel.formatBytes(model.visibleBytes))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .monospacedDigit()
                 Spacer()
                 Button("Move to Trash…") { isConfirming = true }
@@ -125,21 +124,12 @@ struct ProjectsTab: View {
                     }
                     Text("Listed only when the project's own file sits next to the folder and, in a git repository, git ignores the folder and tracks nothing in it. Projects a program is working in can't be picked.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
         }
-    }
-
-    private func badge(_ title: LocalizedStringKey, _ color: Color) -> some View {
-        Text(title)
-            .font(.caption2.weight(.medium))
-            .padding(.horizontal, 5)
-            .padding(.vertical, 1)
-            .background(color.opacity(0.15), in: Capsule())
-            .foregroundStyle(color)
     }
 
     private func lastTouched(_ project: ProjectCleanupModel.Project) -> Text {
@@ -162,14 +152,14 @@ struct ProjectsTab: View {
                 HStack(spacing: 6) {
                     Text(verbatim: project.name).font(.callout).lineLimit(1)
                     if project.isInUse {
-                        badge("In use", .blue)
+                        Text("In use").badge(in: Theme.info)
                     } else if project.needsReview {
-                        badge("Check first", .orange)
+                        Text("Check first").badge(in: Theme.warning)
                     }
                 }
                 (Text(verbatim: project.root.replacingOccurrences(of: NSHomeDirectory(), with: "~") + " — ") + lastTouched(project))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -177,7 +167,7 @@ struct ProjectsTab: View {
             Text(CleanupViewModel.formatBytes(project.bytes))
                 .font(.callout)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .redacted(reason: project.artifacts.contains { $0.bytes == nil } ? .placeholder : [])
         }
         .padding(.vertical, 5)
@@ -204,15 +194,15 @@ struct ProjectsTab: View {
             .disabled(project.isInUse)
             .accessibilityLabel(Text(verbatim: artifact.name))
 
-            Image(systemName: "folder").font(.caption).foregroundStyle(.secondary).frame(width: 16)
+            Image(systemName: "folder").font(.caption).foregroundStyle(Theme.secondaryText).frame(width: 16)
             Text(verbatim: String(artifact.path.dropFirst(project.root.count + 1)))
                 .font(.caption)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            if artifact.safety == .review { badge("Check first", .orange) }
+            if artifact.safety == .review { Text("Check first").badge(in: Theme.warning) }
             Spacer(minLength: 8)
             if let bytes = artifact.bytes {
-                Text(CleanupViewModel.formatBytes(bytes)).font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                Text(CleanupViewModel.formatBytes(bytes)).font(.caption).monospacedDigit().foregroundStyle(Theme.secondaryText)
             } else {
                 Text("0 KB").font(.caption).redacted(reason: .placeholder)
             }

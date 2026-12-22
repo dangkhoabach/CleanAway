@@ -64,7 +64,7 @@ struct CleanupView: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 8)
             }
@@ -118,37 +118,54 @@ struct CleanupView: View {
             }
             Text("Left alone: the caches that sign-in, iCloud and password apps depend on, AI models and test browsers kept in cache folders, the caches of open apps, and build caches while a build is running.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
             DeveloperToolsSection()
         }
-        .padding(24)
+        .padding(.horizontal, 24)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+    }
+
+    @ViewBuilder
+    private func junkFigures(ready: Int64) -> some View {
+        Text("Reclaimable space").font(.headline)
+        if !viewModel.isMeasuring, ready < viewModel.totalJunkBytes {
+            Text("\(CleanupViewModel.formatBytes(ready)) ready to clean now")
+                .fontWeight(.semibold)
+                .foregroundStyle(Theme.accentText)
+                .help("Not counted as ready: the Trash, what to check first and what is in use.")
+        }
     }
 
     private var junkHeader: some View {
-        HStack(alignment: .top) {
+        let ready = OverviewModel.shared.readyBytes
+        return HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Reclaimable space").font(.headline)
+                Text(CleanupViewModel.formatBytes(viewModel.totalJunkBytes))
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.text)
+                    .redacted(reason: viewModel.isMeasuring ? .placeholder : [])
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { junkFigures(ready: ready) }
+                    VStack(alignment: .leading, spacing: 2) { junkFigures(ready: ready) }
+                }
                 Text("Everything is moved to the Trash — except the Trash itself, which is emptied permanently.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 6) {
-                Text(CleanupViewModel.formatBytes(viewModel.totalJunkBytes))
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
-                    .redacted(reason: viewModel.isMeasuring ? .placeholder : [])
-                HStack(spacing: 8) {
-                    if viewModel.isMeasuring {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Re-measure") { Task { await viewModel.measureJunk() } }
-                    }
-                    Button("Clean Selected") { isConfirmingJunkClean = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
+            HStack(spacing: 8) {
+                if viewModel.isMeasuring {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Button("Re-measure") { Task { await viewModel.measureJunk() } }.sideButton()
                 }
+                MainButton("Clean Selected") { isConfirmingJunkClean = true }
+                    .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
             }
+            .controlSize(.large)
+            .fixedSize()
         }
         .confirmationDialog(
             "Clean \(CleanupViewModel.formatBytes(viewModel.selectedJunkBytes))?",
@@ -175,7 +192,7 @@ struct CleanupView: View {
             } label: {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .rotationEffect(.degrees(viewModel.expandedJunk.contains(target.path) ? 90 : 0))
                     .frame(width: 12, height: 16)
                     .contentShape(Rectangle())
@@ -196,23 +213,16 @@ struct CleanupView: View {
                 HStack(spacing: 6) {
                     Text(LocalizedStringKey(target.name)).font(.callout)
                     if target.deletesPermanently {
-                        Text("Permanent")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(.red.opacity(0.15), in: Capsule())
-                            .foregroundStyle(.red)
+                        Text("Permanent").badge(in: Theme.danger)
                     }
                     if target.safety == .review {
-                        Text("Check first")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(.orange.opacity(0.15), in: Capsule())
-                            .foregroundStyle(.orange)
+                        Text("Check first").badge(in: Theme.warning)
                     }
                 }
-                Text(LocalizedStringKey(target.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(LocalizedStringKey(target.detail)).font(.caption).foregroundStyle(Theme.secondaryText).lineLimit(1)
+                if let inUse = OverviewModel.inUse(viewModel.junkItems[target.path] ?? []) {
+                    InUseNote(inUse: inUse, size: viewModel.junkSizes[target.path] ?? 0)
+                }
             }
 
             Spacer()
@@ -234,7 +244,7 @@ struct CleanupView: View {
             }
             .font(.callout)
             .monospacedDigit()
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondaryText)
         }
         .padding(.vertical, 5)
         .contentShape(Rectangle())
@@ -274,30 +284,25 @@ struct CleanupView: View {
 
             Image(nsImage: NSWorkspace.shared.icon(forFile: viewModel.junkItemApps[item.id]?.path ?? item.id))
                 .resizable()
-                .frame(width: 16, height: 16)
+                .frame(width: 16, height: 16).accessibilityHidden(true)
             Text(verbatim: title).font(.caption).lineLimit(1).truncationMode(.middle)
             // Two folders of one app read the same without their own names.
             if viewModel.junkItemApps[item.id] != nil, title != item.name {
-                Text(verbatim: item.name).font(.caption2).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: item.name).font(.caption2).foregroundStyle(Theme.tertiaryText).lineLimit(1).truncationMode(.middle)
             }
             if item.needsReview {
-                Text("Check first")
-                    .font(.caption2.weight(.medium))
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 1)
-                    .background(.orange.opacity(0.15), in: Capsule())
-                    .foregroundStyle(.orange)
+                Text("Check first").badge(in: Theme.warning)
             }
             if let app = item.openApp {
-                Text("\(app) is open: left alone").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text("\(app) is open: left alone").font(.caption2).foregroundStyle(Theme.secondaryText).lineLimit(1)
             } else if item.isBuilding {
-                Text("A build is running: left alone").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                Text("A build is running: left alone").font(.caption2).foregroundStyle(Theme.secondaryText).lineLimit(1)
             }
             Spacer(minLength: 8)
             Text(CleanupViewModel.formatBytes(item.bytes))
                 .font(.caption)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .padding(.vertical, 3)
         .opacity(leftAlone ? 0.55 : 1)
@@ -324,14 +329,14 @@ struct CleanupView: View {
 
             Image(systemName: "square.stack.3d.up")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .frame(width: 16, height: 16)
-            Text("\(items.count) smaller items").font(.caption).foregroundStyle(.secondary)
+            Text("\(items.count) smaller items").font(.caption).foregroundStyle(Theme.secondaryText)
             Spacer(minLength: 8)
             Text(CleanupViewModel.formatBytes(items.reduce(0) { $0 + $1.bytes }))
                 .font(.caption)
                 .monospacedDigit()
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .padding(.vertical, 3)
     }
@@ -366,7 +371,7 @@ struct CleanupView: View {
                     ProgressView().controlSize(.small)
                     Button("Stop") { viewModel.cancelScan() }
                 } else {
-                    Button("Scan") {
+                    MainButton("Scan") {
                         switch viewModel.largeFilesMode {
                         case .largest: viewModel.startScan()
                         case .duplicates: viewModel.startDuplicateScan()
@@ -374,7 +379,6 @@ struct CleanupView: View {
                         case .backups: viewModel.startBackupScan()
                         }
                     }
-                    .buttonStyle(.borderedProminent)
                     .disabled(viewModel.largeFilesMode.usesFolder && viewModel.selectedRootPath.isEmpty)
                 }
             }
@@ -383,11 +387,11 @@ struct CleanupView: View {
                 // Looked for where their apps keep them, not in a chosen folder.
                 Text("Virtual machines, and the models kept by Ollama, LM Studio and Hugging Face.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } else if viewModel.largeFilesMode == .backups {
                 Text("The iPhone and iPad backups Finder keeps on this Mac.")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             } else {
                 // One line when the window is wide enough, two when it isn't.
                 ViewThatFits(in: .horizontal) {
@@ -399,6 +403,7 @@ struct CleanupView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
     }
@@ -450,7 +455,7 @@ struct CleanupView: View {
             ContentUnavailableView {
                 Label("Could not scan", systemImage: "folder.badge.questionmark")
             } description: {
-                Text("\(error) macOS asks for permission the first time an app reads Desktop, Documents or Downloads — grant it in System Settings › Privacy & Security › Files and Folders.")
+                Text("\(error) macOS asks for permission the first time an app reads Desktop, Documents or Downloads — grant it in System Settings › Privacy & Security › Files and Folders.").foregroundStyle(Theme.secondaryText)
             }
         } else if viewModel.largeFilesMode == .heavy {
             if viewModel.heavyRows.isEmpty {
@@ -459,7 +464,7 @@ struct CleanupView: View {
                     systemImage: "shippingbox",
                     description: Text(viewModel.hasScannedHeavy
                         ? "No virtual machine or model was found where their apps keep them. A machine whose app is open is not listed."
-                        : "Lists each virtual machine and each model with its size. Press Scan.")
+                        : "Lists each virtual machine and each model with its size. Press Scan.").foregroundStyle(Theme.secondaryText)
                 )
             } else {
                 heavyList
@@ -469,7 +474,7 @@ struct CleanupView: View {
                 ContentUnavailableView {
                     Label("Needs Full Disk Access", systemImage: "lock")
                 } description: {
-                    Text("macOS shows device backups only to apps with Full Disk Access. Finder can show and delete them too: select the device in the sidebar, then Manage Backups.")
+                    Text("macOS shows device backups only to apps with Full Disk Access. Finder can show and delete them too: select the device in the sidebar, then Manage Backups.").foregroundStyle(Theme.secondaryText)
                 } actions: {
                     Button("Open Settings…") { NSWorkspace.shared.open(FinderTrash.fullDiskAccessSettings) }
                 }
@@ -479,7 +484,7 @@ struct CleanupView: View {
                     systemImage: "iphone",
                     description: Text(viewModel.hasScannedBackups
                         ? "Finder keeps no iPhone or iPad backup on this Mac. A backup being made now is not listed."
-                        : "Lists each iPhone and iPad backup with its device, its date and its size. Press Scan.")
+                        : "Lists each iPhone and iPad backup with its device, its date and its size. Press Scan.").foregroundStyle(Theme.secondaryText)
                 )
             } else {
                 backupsList
@@ -491,7 +496,7 @@ struct CleanupView: View {
                     systemImage: "doc.on.doc",
                     description: Text(viewModel.hasScannedDuplicates
                         ? "No two files of 1 MB or more in that folder have the same contents."
-                        : "Finds files of 1 MB or more with exactly the same contents, whatever their names. Pick a folder, then press Scan.")
+                        : "Finds files of 1 MB or more with exactly the same contents, whatever their names. Pick a folder, then press Scan.").foregroundStyle(Theme.secondaryText)
                 )
             } else {
                 duplicatesList
@@ -502,13 +507,13 @@ struct CleanupView: View {
                 systemImage: "doc.text.magnifyingglass",
                 description: Text(viewModel.hasScanned
                     ? "Nothing in that folder is above the size threshold. Try a lower one."
-                    : "Pick a folder and a size threshold, then press Scan.")
+                    : "Pick a folder and a size threshold, then press Scan.").foregroundStyle(Theme.secondaryText)
             )
         } else if viewModel.visibleScanResults.isEmpty {
             ContentUnavailableView(
                 "No files of that kind",
                 systemImage: "doc.text.magnifyingglass",
-                description: Text("The largest files found are of other kinds. Choose another kind, or all of them.")
+                description: Text("The largest files found are of other kinds. Choose another kind, or all of them.").foregroundStyle(Theme.secondaryText)
             )
         } else {
             resultsList
@@ -520,7 +525,7 @@ struct CleanupView: View {
             HStack {
                 Text("\(viewModel.heavyRows.count) items · \(CleanupViewModel.formatBytes(viewModel.heavyRows.reduce(0) { $0 + $1.bytes }))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Move to Trash") { isConfirmingHeavy = true }
                     .disabled(viewModel.heavySelection.isEmpty)
@@ -539,21 +544,16 @@ struct CleanupView: View {
                     .labelsHidden()
                     .accessibilityLabel(Text(verbatim: row.item.name))
                     Image(systemName: row.item.kind == .virtualMachine ? "desktopcomputer" : "cube")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .frame(width: 20)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 6) {
                             Text(verbatim: row.item.name).lineLimit(1).truncationMode(.middle)
-                            Text("Check first")
-                                .font(.caption2.weight(.medium))
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(.orange.opacity(0.15), in: Capsule())
-                                .foregroundStyle(.orange)
+                            Text("Check first").badge(in: Theme.warning)
                         }
                         (Text(LocalizedStringKey(row.item.kind.rawValue)) + Text(verbatim: " · " + row.item.tool))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                     Spacer()
                     Text(CleanupViewModel.formatBytes(row.bytes))
@@ -585,7 +585,7 @@ struct CleanupView: View {
             HStack {
                 Text("\(viewModel.backupRows.count) backups · \(CleanupViewModel.formatBytes(viewModel.backupRows.reduce(0) { $0 + $1.bytes }))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Move to Trash") { isConfirmingBackups = true }
                     .disabled(viewModel.backupSelection.isEmpty)
@@ -620,29 +620,19 @@ struct CleanupView: View {
             .labelsHidden()
             .accessibilityLabel(Text(verbatim: name))
             Image(systemName: backup.isPad ? "ipad" : "iphone")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(verbatim: name).lineLimit(1).truncationMode(.middle)
-                    Text("Check first")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(.orange.opacity(0.15), in: Capsule())
-                        .foregroundStyle(.orange)
+                    Text("Check first").badge(in: Theme.warning)
                     if backup.isOlderOfDevice {
-                        Text("Older backup of this device")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(.secondary.opacity(0.15), in: Capsule())
-                            .foregroundStyle(.secondary)
+                        Text("Older backup of this device").badge(in: Theme.secondaryText)
                     }
                 }
                 backupDetail(backup)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
             }
             Spacer()
@@ -670,7 +660,7 @@ struct CleanupView: View {
             HStack {
                 Text("\(viewModel.duplicateGroups.count) sets of copies · \(CleanupViewModel.formatBytes(viewModel.reclaimableDuplicateBytes)) to get back")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Select All but the Oldest") { viewModel.selectAllButOldest() }
                 Button("Move to Trash") { isConfirmingDuplicates = true }
@@ -688,12 +678,12 @@ struct CleanupView: View {
                             Text("\(group.files.count) copies · \(CleanupViewModel.formatBytes(group.size)) each")
                             if group.sharesStorage {
                                 Text("Stored once: deleting copies frees almost nothing")
-                                    .foregroundStyle(.orange)
+                                    .foregroundStyle(Theme.warning)
                                     .help("These copies are clones: macOS keeps their contents once on this disk.")
                             }
                             Spacer()
                             Button("All but the Oldest") { viewModel.selectAllButOldest(in: group) }
-                                .buttonStyle(.link)
+                                .linkButton()
                                 .font(.caption)
                         }
                     }
@@ -730,24 +720,19 @@ struct CleanupView: View {
                 HStack(spacing: 6) {
                     Text(verbatim: file.name).lineLimit(1).truncationMode(.middle)
                     if isOldest {
-                        Text("Oldest")
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(.secondary.opacity(0.15), in: Capsule())
-                            .foregroundStyle(.secondary)
+                        Text("Oldest").badge(in: Theme.secondaryText)
                     }
                 }
                 Text(verbatim: (file.path as NSString).deletingLastPathComponent.replacingOccurrences(of: NSHomeDirectory(), with: "~"))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             Spacer()
             Text(file.modified.inAppLanguage(date: .abbreviated, time: .omitted))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .contextMenu {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file.path)]) }
@@ -760,7 +745,7 @@ struct CleanupView: View {
             Text("\(viewModel.scannedFiles) items scanned").font(.callout)
             Text(viewModel.currentFolder)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .padding(.horizontal, 40)
@@ -773,7 +758,7 @@ struct CleanupView: View {
             HStack {
                 Text("\(viewModel.visibleScanResults.count) files · \(CleanupViewModel.formatBytes(viewModel.visibleScanBytes))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Button("Show in Finder") { viewModel.revealSelectedFiles() }
                     .disabled(viewModel.fileSelection.isEmpty)
@@ -789,7 +774,7 @@ struct CleanupView: View {
                         Text(entry.name).lineLimit(1)
                         Text(entry.folder)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -802,12 +787,13 @@ struct CleanupView: View {
                         }
                     }
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     Text(CleanupViewModel.formatBytes(entry.sizeBytes))
                         .monospacedDigit()
                         .frame(width: 80, alignment: .trailing)
                 }
                 .tag(entry.path)
+                .selectionBackground(viewModel.fileSelection.contains(entry.path))
             }
         }
         .confirmationDialog(

@@ -30,6 +30,7 @@ struct WindowAccessor: NSViewRepresentable {
             window.delegate = delegate
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            window.backgroundColor = Theme.windowColor
             window.styleMask.insert(.fullSizeContentView)
             // Opened at login the app hides before this window exists; left
             // in, it would come back with the menu bar panel too.

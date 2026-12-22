@@ -18,6 +18,22 @@ final class OverviewModel {
         let total: Int64
         let available: Int64
         var used: Int64 { max(0, total - available) }
+
+        /// The disk in four parts that add up to all of it.
+        struct Shares: Equatable {
+            let ready: Int64
+            let look: Int64
+            let other: Int64
+            let free: Int64
+        }
+
+        /// What was found can be more than macOS counts as used: it takes
+        /// what it can free by itself as available. Then the parts found are
+        /// cut to what is used.
+        func shares(ready: Int64, look: Int64) -> Shares {
+            let ready = min(ready, used), look = min(look, used - ready)
+            return Shares(ready: ready, look: look, other: used - ready - look, free: total - used)
+        }
     }
 
     /// Apps not opened for this long are listed. An app without a date is
@@ -29,6 +45,8 @@ final class OverviewModel {
     private(set) var orphanGroups: [AppUninstaller.OrphanGroup]?
     private(set) var isScanning = false
     private(set) var hasScanned = false
+    /// When the last whole look ended.
+    private(set) var lookedAt: Date?
 
     private var cleanup: CleanupViewModel { .shared }
 
@@ -69,6 +87,7 @@ final class OverviewModel {
         readDisk()
         isScanning = false
         hasScanned = true
+        lookedAt = Date()
     }
 
     private func scanDownloadsIfIdle() async {
@@ -90,17 +109,44 @@ final class OverviewModel {
     /// build cache in use. The downloads kept in cache folders are already
     /// out of the measured sizes, so they are not taken off again.
     nonisolated static func leftAlone(_ items: [String: [JunkCleanerService.Item]]) -> [String: Int64] {
-        items.mapValues { items in
-            items.filter { CleanupViewModel.isLeftAlone($0) && !$0.needsReview }.reduce(0) { $0 + $1.bytes }
-        }
+        items.compactMapValues { inUse($0)?.bytes }
+    }
+
+    /// What a clean would leave of a location, and why.
+    struct InUse: Equatable {
+        var bytes: Int64
+        /// The open apps it belongs to, by name.
+        var apps: [String]
+        var isBuilding: Bool
+    }
+
+    /// Nil when a clean would leave nothing.
+    nonisolated static func inUse(_ items: [JunkCleanerService.Item]) -> InUse? {
+        let left = items.filter { CleanupViewModel.isLeftAlone($0) && !$0.needsReview && $0.bytes > 0 }
+        guard !left.isEmpty else { return nil }
+        return InUse(bytes: left.reduce(0) { $0 + $1.bytes }, apps: Set(left.compactMap(\.openApp)).sorted(), isBuilding: left.contains(where: \.isBuilding))
     }
 
     var readyBytes: Int64 { ready.reduce(0) { $0 + $1.bytes } }
 
+    /// What of a folder is ready to clean: the locations at `path` or below it.
+    nonisolated static func readyBytes(in path: String, of ready: [JunkTarget.ReadyLocation]) -> Int64 {
+        ready.filter { $0.target.path == path || $0.target.path.hasPrefix(path + "/") }.reduce(0) { $0 + $1.bytes }
+    }
+
+    /// What a clean of these locations takes: all of each but what is in use.
+    nonisolated static func bytes(of paths: Set<String>, targets: [JunkTarget], sizes: [String: Int64], leftAlone: [String: Int64]) -> Int64 {
+        JunkTarget.withoutNested(targets.filter { paths.contains($0.path) })
+            .reduce(0) { $0 + max(0, (sizes[$1.path] ?? 0) - (leftAlone[$1.path] ?? 0)) }
+    }
+
     /// Called only after the view's confirmation dialog is accepted. The
     /// ticks on the Junk Files page stay as they are.
-    func cleanReady() async {
-        await cleanup.clean(paths: Set(ready.map(\.target.path)), picked: [])
+    func cleanReady() async { await clean(Set(ready.map(\.target.path))) }
+
+    /// The same for the locations ticked in the menu bar panel.
+    func clean(_ paths: Set<String>) async {
+        await cleanup.clean(paths: paths, picked: [])
         readDisk()
     }
 
@@ -124,7 +170,7 @@ final class OverviewModel {
 
     var lastClean: CleanupHistory.Run? { cleanup.historyRuns.first { $0.kind != .deleted } }
 
-    private func readDisk() {
+    func readDisk() {
         let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
         guard let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: keys),
               let total = values.volumeTotalCapacity, let available = values.volumeAvailableCapacityForImportantUsage

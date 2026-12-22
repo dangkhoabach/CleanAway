@@ -103,14 +103,9 @@ struct DeveloperToolsSection: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     entry.title.font(.callout)
-                    Text("Permanent")
-                        .font(.caption2.weight(.medium))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(.red.opacity(0.15), in: Capsule())
-                        .foregroundStyle(.red)
+                    Text("Permanent").badge(in: Theme.danger)
                 }
-                entry.detail.font(.caption).foregroundStyle(.secondary)
+                entry.detail.font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if viewModel.runningDeveloperTool == entry.tool {
@@ -141,8 +136,7 @@ struct OldDownloadsTab: View {
                 if viewModel.isScanningDownloads {
                     ProgressView().controlSize(.small)
                 } else {
-                    Button("Find") { Task { await viewModel.scanDownloads() } }
-                        .buttonStyle(.borderedProminent)
+                    MainButton("Find") { Task { await viewModel.scanDownloads() } }
                 }
             }
             .padding(.horizontal, 24)
@@ -161,7 +155,7 @@ struct OldDownloadsTab: View {
             ContentUnavailableView {
                 Label("Could not read Downloads", systemImage: "folder.badge.questionmark")
             } description: {
-                Text("\(error) Allow CleanAway in System Settings › Privacy & Security › Files and Folders.")
+                Text("\(error) Allow CleanAway in System Settings › Privacy & Security › Files and Folders.").foregroundStyle(Theme.secondaryText)
             }
         } else if viewModel.oldDownloads.isEmpty {
             ContentUnavailableView(
@@ -169,14 +163,14 @@ struct OldDownloadsTab: View {
                 systemImage: "arrow.down.circle",
                 description: Text(viewModel.hasScannedDownloads
                     ? "Everything in Downloads was added more recently."
-                    : "Finds what has sat in Downloads for a while. It only runs when you press Find.")
+                    : "Finds what has sat in Downloads for a while. It only runs when you press Find.").foregroundStyle(Theme.secondaryText)
             )
         } else {
             VStack(spacing: 0) {
                 HStack {
                     Text("\(viewModel.oldDownloads.count) items · \(CleanupViewModel.formatBytes(viewModel.oldDownloads.reduce(0) { $0 + $1.sizeBytes }))")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                     Spacer()
                     Button("Select All") { viewModel.downloadSelection = Set(viewModel.oldDownloads.map(\.path)) }
                     Button("Move to Trash") { isConfirming = true }
@@ -187,17 +181,18 @@ struct OldDownloadsTab: View {
 
                 List(viewModel.oldDownloads, selection: $viewModel.downloadSelection) { entry in
                     HStack(spacing: 10) {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: entry.path)).resizable().frame(width: 18, height: 18)
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: entry.path)).resizable().frame(width: 18, height: 18).accessibilityHidden(true)
                         Text(entry.name).lineLimit(1)
                         Spacer()
                         Text("Added \(entry.modified.inAppLanguage(date: .abbreviated, time: .omitted))")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                         Text(CleanupViewModel.formatBytes(entry.sizeBytes))
                             .monospacedDigit()
                             .frame(width: 80, alignment: .trailing)
                     }
                     .tag(entry.path)
+                    .selectionBackground(viewModel.downloadSelection.contains(entry.path))
                     .contextMenu {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.path)]) }
                     }
@@ -240,34 +235,44 @@ struct UninstallTab: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private func chooserBar(labelsOrder: Bool) -> some View {
+        HStack(spacing: 10) {
+            TextField("Search Apps", text: $viewModel.appQuery)
+                .textFieldStyle(.roundedBorder)
+                .frame(minWidth: 105, idealWidth: 130, maxWidth: 220)
+            let order = Picker("Sort by", selection: $viewModel.appSort) {
+                ForEach(CleanupViewModel.AppSort.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
+            }
+            .help("Sort by")
+            if labelsOrder { order.fixedSize() } else { order.labelsHidden().frame(maxWidth: 130) }
+            Spacer()
+            Menu("More") {
+                Button("Choose App…") { viewModel.chooseAppToUninstall() }
+                Button("Find Files Left by Removed Apps") { Task { await viewModel.findOrphans() } }
+            }
+            .fixedSize()
+            MainButton(viewModel.appSelection.isEmpty ? "Uninstall…" : "Uninstall \(viewModel.appSelection.count) Apps…") { isConfirmingApps = true }
+                .fixedSize()
+                .disabled(viewModel.appSelection.isEmpty || viewModel.isUninstallingApps)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 10)
+    }
+
     /// Every installed app, as soon as the tab opens: tick some to remove
     /// them with what they left, or open one to review its files first.
     private var chooser: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                TextField("Search Apps", text: $viewModel.appQuery)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 220)
-                Picker("Sort by", selection: $viewModel.appSort) {
-                    ForEach(CleanupViewModel.AppSort.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
-                }
-                .fixedSize()
-                Spacer()
-                Menu("More") {
-                    Button("Choose App…") { viewModel.chooseAppToUninstall() }
-                    Button("Find Files Left by Removed Apps") { Task { await viewModel.findOrphans() } }
-                }
-                .fixedSize()
-                Button(viewModel.appSelection.isEmpty ? "Uninstall…" : "Uninstall \(viewModel.appSelection.count) Apps…") { isConfirmingApps = true }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(viewModel.appSelection.isEmpty || viewModel.isUninstallingApps)
+            // The search field keeps room for its words; the picker names its
+            // order by itself.
+            ViewThatFits(in: .horizontal) {
+                chooserBar(labelsOrder: true)
+                chooserBar(labelsOrder: false)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 10)
             if let refusal = viewModel.uninstallRefusal {
                 Label(refusal, systemImage: "exclamationmark.triangle.fill")
                     .font(.callout)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 8)
@@ -277,7 +282,7 @@ struct UninstallTab: View {
             if viewModel.installedApps.isEmpty && viewModel.isLoadingApps {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if viewModel.installedApps.isEmpty {
-                ContentUnavailableView("No Apps to Remove", systemImage: "app.dashed", description: Text("Apps in Applications that aren't part of macOS show here."))
+                ContentUnavailableView("No Apps to Remove", systemImage: "app.dashed", description: Text("Apps in Applications that aren't part of macOS show here.").foregroundStyle(Theme.secondaryText))
             } else {
                 List(viewModel.shownApps) { app in
                     appRow(app)
@@ -287,7 +292,7 @@ struct UninstallTab: View {
             HStack {
                 Text("Drop an app from anywhere here to review it. Apps that are part of macOS aren't listed.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 Toggle("Notify me when a removed app leaves files behind", isOn: $settings.settings.removedAppAlerts)
                     .toggleStyle(.checkbox)
@@ -330,7 +335,7 @@ struct UninstallTab: View {
             ))
             .labelsHidden()
             .accessibilityLabel(Text(verbatim: app.name))
-            Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 28, height: 28)
+            Image(nsImage: NSWorkspace.shared.icon(forFile: app.path)).resizable().frame(width: 28, height: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: [app.name, app.version].compactMap { $0 }.joined(separator: " "))
                     .lineLimit(1)
@@ -343,13 +348,13 @@ struct UninstallTab: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if let total = app.totalBytes {
                 Text(CleanupViewModel.formatBytes(total))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .help(Text("App \(CleanupViewModel.formatBytes(app.appBytes ?? 0)), in your Library \(CleanupViewModel.formatBytes(app.leftoverBytes ?? 0))"))
             } else {
                 ProgressView().controlSize(.small)
@@ -372,23 +377,22 @@ struct UninstallTab: View {
     private func appDetail(_ app: CleanupViewModel.UninstallApp) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(nsImage: app.icon).resizable().frame(width: 48, height: 48)
+                Image(nsImage: app.icon).resizable().frame(width: 48, height: 48).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(app.name).font(.headline)
                     if app.isRemoved {
                         Text("Removed · \(app.bundleID)")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     } else {
                         Text(verbatim: [app.version, app.bundleID].compactMap { $0 }.joined(separator: " · "))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
                 Spacer()
                 Button("Cancel") { viewModel.clearUninstall() }
-                Button("Move to Trash…") { isConfirming = true }
-                    .buttonStyle(.borderedProminent)
+                MainButton("Move to Trash…") { isConfirming = true }
                     .disabled(viewModel.uninstallSelection.isEmpty || viewModel.isFindingLeftovers || viewModel.uninstallAppIsRunning)
             }
             .padding(.horizontal, 24)
@@ -397,7 +401,7 @@ struct UninstallTab: View {
             if viewModel.uninstallAppIsRunning {
                 HStack {
                     Label("\(app.name) is open. Quit it first, so it doesn't write its files back.", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                     Spacer()
                     Button("Quit \(app.name)") { viewModel.quitUninstallApp() }
                 }
@@ -421,17 +425,17 @@ struct UninstallTab: View {
                         ))
                         .labelsHidden()
                         .accessibilityLabel(Text(verbatim: item.displayPath))
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: item.path)).resizable().frame(width: 18, height: 18)
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: item.path)).resizable().frame(width: 18, height: 18).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
                             itemKind(item)
                                 .font(.caption)
-                                .foregroundStyle(item.isTicked ? .secondary : Color.orange)
+                                .foregroundStyle(item.isTicked ? Theme.secondaryText : Theme.warning)
                             Text(verbatim: item.displayPath).lineLimit(1).truncationMode(.middle)
                         }
                         Spacer()
                         Text(CleanupViewModel.formatBytes(item.bytes))
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                     .contextMenu {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)]) }
@@ -483,13 +487,12 @@ struct UninstallTab: View {
                     Text("Files Left by Removed Apps").font(.headline)
                     Text("Left by apps that are no longer on this Mac. What surely belongs to a removed app, or to a background job whose program is gone, is ticked. The rest can belong to a command-line tool or a helper that isn't an app: tick only what you recognize.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Done") { viewModel.clearOrphans() }
-                Button("Move to Trash…") { isConfirmingOrphans = true }
-                    .buttonStyle(.borderedProminent)
+                MainButton("Move to Trash…") { isConfirmingOrphans = true }
                     .disabled(viewModel.orphanSelection.isEmpty || viewModel.isFindingOrphans)
             }
             .padding(.horizontal, 24)
@@ -499,7 +502,7 @@ struct UninstallTab: View {
             if viewModel.isFindingOrphans {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if groups.isEmpty {
-                ContentUnavailableView("Nothing Left Behind", systemImage: "checkmark.circle", description: Text("Nothing on this Mac was left by an app that is gone."))
+                ContentUnavailableView("Nothing Left Behind", systemImage: "checkmark.circle", description: Text("Nothing on this Mac was left by an app that is gone.").foregroundStyle(Theme.secondaryText))
             } else {
                 List {
                     ForEach(groups) { group in
@@ -515,12 +518,12 @@ struct UninstallTab: View {
                                     ))
                                     .labelsHidden()
                                     .accessibilityLabel(Text(verbatim: item.displayPath))
-                                    Image(nsImage: NSWorkspace.shared.icon(forFile: item.path)).resizable().frame(width: 18, height: 18)
+                                    Image(nsImage: NSWorkspace.shared.icon(forFile: item.path)).resizable().frame(width: 18, height: 18).accessibilityHidden(true)
                                     Text(verbatim: item.displayPath).lineLimit(1).truncationMode(.middle)
                                     Spacer()
                                     Text(CleanupViewModel.formatBytes(item.bytes))
                                         .monospacedDigit()
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Theme.secondaryText)
                                 }
                                 .contextMenu {
                                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)]) }
@@ -533,11 +536,11 @@ struct UninstallTab: View {
                                     switch group.kind {
                                     case .removedApp: Text("Removed app")
                                     case .launchJob: Text("Background job whose program is gone")
-                                    case .unknownApp: Text("An app's data; which app is unknown").foregroundStyle(.orange)
+                                    case .unknownApp: Text("An app's data; which app is unknown").foregroundStyle(Theme.warning)
                                     case .identifier:
                                         if let vendorApp = group.vendorApp {
                                             Text("\(vendorApp) from the same maker is still installed and may use these")
-                                                .foregroundStyle(.orange)
+                                                .foregroundStyle(Theme.warning)
                                         }
                                     }
                                 }

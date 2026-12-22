@@ -14,7 +14,7 @@ struct EasyDockReminder: View {
         Group {
             if let version {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
                     Text("EasyDock \(version) still cleans on its own schedule, so both apps clean. Update EasyDock to \(EasyDockOverlap.versionWithoutCleanup) or later, or turn off its scheduled cleanup.")
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
@@ -23,7 +23,7 @@ struct EasyDockReminder: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(.orange.opacity(0.12))
+                .background(Theme.warning.opacity(0.12))
                 .overlay(alignment: .bottom) { Divider() }
             }
         }

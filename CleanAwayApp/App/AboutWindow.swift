@@ -24,6 +24,8 @@ enum AboutWindow {
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
             window.title = String(localized: "About CleanAway", bundle: AppLocale.bundle)
             window.contentView = hosting
+            window.backgroundColor = Theme.windowColor
+            window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
             window.center()
             window.makeKeyAndOrderFront(nil)
@@ -73,7 +75,7 @@ struct AboutView: View {
                 .font(.title2.bold())
                 .padding(.top, 10)
             Text(AboutWindow.summary)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
@@ -90,8 +92,10 @@ struct AboutView: View {
                 Link("Website", destination: AboutWindow.website)
                 Link(destination: AboutWindow.source) { Text(verbatim: "GitHub") }
             }
+            .linkButton()
             .padding(.top, 14)
         }
+        .themed()
         .font(.callout)
         .multilineTextAlignment(.center)
         .padding(.horizontal, 28)

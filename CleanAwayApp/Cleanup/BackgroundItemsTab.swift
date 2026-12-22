@@ -61,7 +61,7 @@ struct BackgroundItemsTab: View {
             HStack(alignment: .top, spacing: 12) {
                 Text("What apps run in the background, even when they're closed. Your own agents can be turned off here and stay off; the others are switched in System Settings, which apps can't turn back on behind your back.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     // All of it at the window's smallest width: it says what the switches can't do.
                     .lineLimit(5)
                     .layoutPriority(1)
@@ -82,7 +82,7 @@ struct BackgroundItemsTab: View {
             if model.isLoading && model.rows.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.rows.isEmpty {
-                ContentUnavailableView("No Background Items", systemImage: "checkmark.circle", description: Text("No app has installed a launch agent or daemon."))
+                ContentUnavailableView("No Background Items", systemImage: "checkmark.circle", description: Text("No app has installed a launch agent or daemon.").foregroundStyle(Theme.secondaryText))
             } else {
                 List {
                     if !model.orphans.isEmpty {
@@ -103,7 +103,7 @@ struct BackgroundItemsTab: View {
                 Divider()
                 Label(message, systemImage: "info.circle")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 8)
@@ -127,13 +127,13 @@ struct BackgroundItemsTab: View {
         HStack(spacing: 10) {
             Image(nsImage: row.ownerPath.map { NSWorkspace.shared.icon(forFile: $0) } ?? NSWorkspace.shared.icon(for: .unixExecutable))
                 .resizable()
-                .frame(width: 24, height: 24)
+                .frame(width: 24, height: 24).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: row.ownerName ?? row.item.label)
                     .lineLimit(1)
                 Text(verbatim: row.item.label + " · " + scopeText(row.item.scope))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 status(row)
@@ -162,17 +162,17 @@ struct BackgroundItemsTab: View {
     private func status(_ row: BackgroundItemsService.Row) -> some View {
         if row.isOrphan {
             Text("Its program is gone: \(row.item.programPath ?? "")")
-                .foregroundStyle(.orange)
+                .foregroundStyle(Theme.warning)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } else if row.isDisabled {
-            Text("Turned off").foregroundStyle(.secondary)
+            Text("Turned off").foregroundStyle(Theme.secondaryText)
         } else if let memory = row.memoryBytes {
-            Text("Running · \(CleanupViewModel.formatBytes(memory))").foregroundStyle(.green)
+            Text("Running · \(CleanupViewModel.formatBytes(memory))").foregroundStyle(Theme.good)
         } else if row.pid != nil {
-            Text("Running").foregroundStyle(.green)
+            Text("Running").foregroundStyle(Theme.good)
         } else {
-            Text("Not running").foregroundStyle(.secondary)
+            Text("Not running").foregroundStyle(Theme.secondaryText)
         }
     }
 

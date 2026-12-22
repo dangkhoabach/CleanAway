@@ -48,13 +48,13 @@ struct SettingsView: View {
                 if loginItemNeedsApproval {
                     Label("Waiting for your approval in System Settings › General › Login Items. Until then CleanAway won't start at login.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Theme.warning)
                 }
                 if let loginItemError {
-                    Text(loginItemError).font(.caption).foregroundStyle(.red)
+                    Text(loginItemError).font(.caption).foregroundStyle(Theme.danger)
                 }
                 Text("Started at login, CleanAway waits in the menu bar to run the scheduled cleanup and to notice apps removed with files left behind. Right-click its icon for a short menu.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
 
             cleanupSection
@@ -68,7 +68,7 @@ struct SettingsView: View {
                     }
                 ))
                 Text("Checks updates.dangkhoabach.vn once a day. Turning this off means updates only happen when you ask for them.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
                 HStack {
                     Spacer()
                     Button("Check Now") { AppUpdater.checkForUpdates() }
@@ -113,7 +113,7 @@ struct SettingsView: View {
             Text("Permissions")
         } footer: {
             Text("Both are optional. After you allow Full Disk Access, macOS may ask to quit and reopen CleanAway.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -140,14 +140,14 @@ struct SettingsView: View {
     ) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: granted ? "checkmark.circle.fill" : "circle.dashed")
-                .foregroundStyle(granted ? Color.green : Color.secondary)
+                .foregroundStyle(granted ? Theme.good : Theme.secondaryText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(detail).font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if granted {
-                Text("Allowed").foregroundStyle(.secondary)
+                Text("Allowed").foregroundStyle(Theme.secondaryText)
             } else {
                 Button("Allow…", action: request)
             }
@@ -165,18 +165,18 @@ struct SettingsView: View {
                 // not looking.
                 Text("Everything is moved to the Trash, never deleted outright, and you get a notification when a run finishes. The Trash itself can't be emptied on a schedule.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 if let run = viewModel.lastCleanupRun {
                     let when = run.at.formatted(.relative(presentation: .named).locale(AppLocale.selected.locale))
                     let moved = ByteCountFormatter.string(fromByteCount: run.bytes, countStyle: .file)
                     if run.skipped.isEmpty {
                         Label("Last run \(when): moved \(moved) to the Trash from \(run.locations) location(s).", systemImage: "checkmark.circle")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     } else {
                         Label("Last run \(when): moved \(moved) to the Trash. Not fully cleared: \(run.skipped.joined(separator: ", ")).", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Theme.warning)
                     }
                 }
                 Picker("Frequency", selection: $viewModel.settings.cleanupFrequency) {
@@ -209,13 +209,13 @@ struct SettingsView: View {
             }
             Text("Only what cleaning and uninstalling moved there, by hand or on the schedule. The rest of the Trash stays until you empty it.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         } header: {
             Text("Scheduled Cleanup")
         } footer: {
             if let date = viewModel.easyDockImportDate {
                 Text("Settings and history imported from EasyDock on \(date.inAppLanguage(date: .abbreviated, time: .omitted)).")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
         }
     }
@@ -244,14 +244,14 @@ struct SettingsView: View {
                         Text(LocalizedStringKey(target.name))
                         Text(target.displayPath)
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
             }
             if selected.isEmpty {
                 Label("No location selected: nothing will be cleaned.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
             }
         }
     }

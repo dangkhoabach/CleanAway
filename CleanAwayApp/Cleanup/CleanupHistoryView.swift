@@ -10,7 +10,7 @@ struct CleanupHistoryView: View {
         VStack(spacing: 0) {
             if viewModel.historyRuns.isEmpty {
                 ContentUnavailableView("No Cleans Yet", systemImage: "clock.arrow.circlepath",
-                                       description: Text("Each clean shows here with what it took and what it left."))
+                                       description: Text("Each clean shows here with what it took and what it left.").foregroundStyle(Theme.secondaryText))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(viewModel.historyRuns) { run in
@@ -21,7 +21,7 @@ struct CleanupHistoryView: View {
             HStack {
                 Text("The last \(CleanupHistory.limit) cleans are kept.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
             }
             .padding(.horizontal, 24)
@@ -36,7 +36,7 @@ struct CleanupHistoryView: View {
                 Text(Self.title(of: run.kind)).font(.callout.weight(.medium))
                 Text(run.at.inAppLanguage(date: .abbreviated, time: .shortened))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Spacer()
                 if run.bytes > 0 {
                     Text(CleanupViewModel.formatBytes(run.bytes)).monospacedDigit()
@@ -45,13 +45,13 @@ struct CleanupHistoryView: View {
             if !run.items.isEmpty {
                 Text(Self.names(run.items, of: run.kind))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(2)
             }
             if !run.left.isEmpty {
                 Text("Left: \(Self.names(run.left, of: run.kind))")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
                     .lineLimit(2)
             }
         }
