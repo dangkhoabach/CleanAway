@@ -1,5 +1,7 @@
 # CleanAway
 
+![Three locations ticked in Junk Files, what a running build uses left alone, and the question that names 22.46 GB before anything is cleaned](docs/screenshots/tick-and-confirm.webp)
+
 Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) that finds
 caches, build leftovers, large and duplicate files, iPhone and iPad backups, old downloads and
 what removed apps left behind, measures what fills the disk folder by folder, shows you all of
