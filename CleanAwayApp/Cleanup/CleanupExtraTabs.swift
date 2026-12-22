@@ -283,6 +283,7 @@ struct UninstallTab: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if viewModel.installedApps.isEmpty {
                 ContentUnavailableView("No Apps to Remove", systemImage: "app.dashed", description: Text("Apps in Applications that aren't part of macOS show here.").foregroundStyle(Theme.secondaryText))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(viewModel.shownApps) { app in
                     appRow(app)
@@ -488,7 +489,8 @@ struct UninstallTab: View {
                     Text("Left by apps that are no longer on this Mac. What surely belongs to a removed app, or to a background job whose program is gone, is ticked. The rest can belong to a command-line tool or a helper that isn't an app: tick only what you recognize.")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
-                        .lineLimit(4)
+                        // All of it at the smallest width, in either language: it ends on what not to tick.
+                        .lineLimit(8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Done") { viewModel.clearOrphans() }
@@ -503,6 +505,7 @@ struct UninstallTab: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if groups.isEmpty {
                 ContentUnavailableView("Nothing Left Behind", systemImage: "checkmark.circle", description: Text("Nothing on this Mac was left by an app that is gone.").foregroundStyle(Theme.secondaryText))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     ForEach(groups) { group in

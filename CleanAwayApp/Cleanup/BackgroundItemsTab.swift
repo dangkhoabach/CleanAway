@@ -83,6 +83,7 @@ struct BackgroundItemsTab: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.rows.isEmpty {
                 ContentUnavailableView("No Background Items", systemImage: "checkmark.circle", description: Text("No app has installed a launch agent or daemon.").foregroundStyle(Theme.secondaryText))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
                     if !model.orphans.isEmpty {

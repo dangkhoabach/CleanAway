@@ -377,7 +377,7 @@ struct DiskUsageTab: View {
                 Text(explanation(node, action: action, app: app, ready: ready))
                     .font(.callout)
                     .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(4)
+                    .lineLimit(6)
             }
             // What cleans it goes under the other two where one line is too short.
             ViewThatFits(in: .horizontal) {
