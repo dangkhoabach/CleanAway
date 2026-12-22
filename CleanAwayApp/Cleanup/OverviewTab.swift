@@ -36,7 +36,7 @@ struct OverviewTab: View {
                 Button {
                     Task { await model.scan() }
                 } label: {
-                    Label("Scan Again", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon)
+                    Label("Scan Again", systemImage: "arrow.clockwise").labelStyle(.titleAndIcon).padding(.horizontal, 6)
                 }
                 .disabled(model.isScanning)
             }
@@ -63,6 +63,7 @@ struct OverviewTab: View {
             .font(.callout)
             .foregroundStyle(Theme.secondaryText)
             .fixedSize()
+            .padding(.trailing, 6)
         }
     }
 

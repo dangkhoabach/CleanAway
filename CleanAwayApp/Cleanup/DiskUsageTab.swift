@@ -52,6 +52,7 @@ struct DiskUsageTab: View {
             Picker("Folder", selection: $model.rootPath) {
                 ForEach(model.roots) { Text(LocalizedStringKey($0.title)).tag($0.path) }
             }
+            .padding(.horizontal, 6)
             .disabled(model.isScanning)
             .help("Folder")
         }
@@ -67,7 +68,11 @@ struct DiskUsageTab: View {
         }
         ToolbarItem(placement: .primaryAction) {
             if model.isScanning {
-                Button("Stop") { model.cancelScan() }
+                Button {
+                    model.cancelScan()
+                } label: {
+                    Text("Stop").padding(.horizontal, 6)
+                }
             } else {
                 Button {
                     model.startScan()
@@ -76,7 +81,7 @@ struct DiskUsageTab: View {
                     if isNarrow, model.hasScanned {
                         label.labelStyle(.iconOnly)
                     } else {
-                        label.labelStyle(.titleAndIcon)
+                        label.labelStyle(.titleAndIcon).padding(.horizontal, 6)
                     }
                 }
                 .help(model.hasScanned ? "Scan Again" : "Scan")
