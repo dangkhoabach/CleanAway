@@ -5,7 +5,7 @@ caches, build leftovers, large and duplicate files, iPhone and iPad backups, old
 what removed apps left behind, measures what fills the disk folder by folder, shows you all of
 it first, and moves only what you tick to the Trash.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: how full the disk is, 37.92 GB ready to clean, and what is worth a look"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: 38.9 GB ready to clean, the disk as a bar in four parts, and what is worth a look as tiles"></picture>
 
 ## What it does
 
@@ -73,7 +73,7 @@ what is marked to check first. It runs in English and Vietnamese, light and dark
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/junk-dark.webp"><img src="docs/screenshots/junk-light.webp" alt="Junk Files: 41.56 GB to reclaim, the app caches opened app by app"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/junk-dark.webp"><img src="docs/screenshots/junk-light.webp" alt="Junk Files: 41.56 GB to reclaim, 38.9 GB of it ready to clean now, the app caches opened app by app"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/projects-dark.webp"><img src="docs/screenshots/projects-light.webp" alt="Projects: the build folders of five idle projects, two ticked"></picture></td>
   </tr>
   <tr>
@@ -85,15 +85,15 @@ what is marked to check first. It runs in English and Vietnamese, light and dark
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/backups-dark.webp"><img src="docs/screenshots/backups-light.webp" alt="Device Backups: two backups of an iPhone, the older one marked, and one of an iPad"></picture></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-dark.webp"><img src="docs/screenshots/disk-usage-light.webp" alt="Disk Usage: what fills the home folder, largest first"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-apps-dark.webp"><img src="docs/screenshots/disk-usage-apps-light.webp" alt="Disk Usage inside Application Support: each app's data with a button to uninstall it"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-dark.webp"><img src="docs/screenshots/disk-usage-light.webp" alt="Disk Usage: the home folder as a map, each tile as large as its item, with the details of the one picked"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-apps-dark.webp"><img src="docs/screenshots/disk-usage-apps-light.webp" alt="Disk Usage inside Application Support, as a list: each app's data with a button to uninstall it"></picture></td>
   </tr>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history-light.webp" alt="History: what each clean took and what it left"></picture></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.webp"><img src="docs/screenshots/menubar-light.webp" width="360" alt="The menu bar panel with the junk found, location by location"></picture></td>
+    <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.webp"><img src="docs/screenshots/menubar-light.webp" width="360" alt="The menu bar panel: free disk space, 38.9 GB ready to clean and the junk found, location by location"></picture></td>
   </tr>
 </table>
 
