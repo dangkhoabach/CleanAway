@@ -251,6 +251,40 @@ import Testing
         #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.example.Closed"])
     }
 
+    /// The size asked about before a clean is the size that goes: what is
+    /// in use is in neither, for a whole location and for picked entries.
+    @MainActor
+    @Test(arguments: [true, false])
+    func theSizeAskedAboutIsTheSizeThatGoes(wholeLocation: Bool) async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["com.example.Open", "org.swift.swiftpm", "com.example.Closed", "com.example.Other"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+        let open = AppFootprint(bundleID: "com.example.Open", name: "Open", path: "/Applications/Open.app")
+        let model = CleanupViewModel(cleaner: JunkCleanerService(
+            targets: [target],
+            discard: { url in
+                let moved = trash.appendingPathComponent(url.lastPathComponent)
+                try FileManager.default.moveItem(at: url, to: moved)
+                return moved
+            },
+            ledger: nil, running: { [open] }, runningTools: { ["swift-build"] }
+        ))
+        model.junkTargets = [target]
+        await model.measureJunk()
+        let items = try #require(model.junkItems[caches.path])
+        if wholeLocation { model.select(true, target: target) } else { model.select(true, items: items, in: target) }
+        let asked = model.selectedJunkBytes
+        #expect(asked > 0 && asked < (model.junkSizes[caches.path] ?? 0))
+
+        await model.cleanSelected()
+
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).sorted() == ["com.example.Closed", "com.example.Other"])
+        #expect(JunkCleanerService.directorySize(at: trash.path) == asked)
+        #expect(!model.hasJunkSelection)
+    }
+
     /// In Application Support an entry is an app's folder, and only its
     /// cache folders go: the rest of the folder is the app's data.
     @Test func aPickedAppInApplicationSupportLosesOnlyItsCacheFolders() async throws {

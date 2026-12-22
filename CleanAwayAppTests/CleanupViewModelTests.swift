@@ -35,6 +35,7 @@ import Testing
 
     /// Ticking a location takes all of it; its entries show ticked without
     /// being picked one by one, except what would be left and the download.
+    /// What would be left is not in the size either.
     @Test func tickingALocationTicksItsEntries() {
         let (model, target, _) = model()
         model.select(true, items: [item("com.example.Big", in: model)], in: target)
@@ -42,7 +43,7 @@ import Testing
 
         model.select(true, target: target)
         #expect(model.junkItemSelection.isEmpty)
-        #expect(model.selectedJunkBytes == 950)
+        #expect(model.selectedJunkBytes == 800)
         #expect(model.isSelected(item("com.example.Big", in: model), in: target))
         #expect(model.isSelected(item("Homebrew", in: model), in: target))
         #expect(!model.isSelected(item("ms-playwright", in: model), in: target))
@@ -69,7 +70,7 @@ import Testing
         model.select(true, target: target)
         model.select(true, items: [item("ms-playwright", in: model)], in: target)
         #expect(model.isSelected(item("ms-playwright", in: model), in: target))
-        #expect(model.selectedJunkBytes == 1150)
+        #expect(model.selectedJunkBytes == 1000)
 
         // Ticking the location again doesn't drop the pick.
         model.select(true, target: target)
@@ -100,7 +101,32 @@ import Testing
         model.select(false, items: [item("Homebrew", in: model)], in: target)
         model.select(true, items: [item("downloads", in: model)], in: homebrew)
         model.select(true, target: target)
-        #expect(model.selectedJunkBytes == 950)
+        #expect(model.selectedJunkBytes == 800)
+    }
+
+    /// Both opened and picked by their entries: the inner entry goes with
+    /// the outer one, and counts once.
+    @Test func anEntryInsideAPickedEntryCountsOnce() {
+        let (model, target, homebrew) = model()
+        model.select(true, items: [item("downloads", in: model)], in: homebrew)
+        model.select(true, items: [item("Homebrew", in: model)], in: target)
+        #expect(model.selectedJunkBytes == 300)
+    }
+
+    /// Ticks on what is all in use leave nothing to clean.
+    @Test func aLocationAllInUseCannotBeCleaned() {
+        let (model, target, _) = model()
+        model.junkItems[caches] = [.init(id: caches + "/com.example.Open", bytes: 100, openApp: "Open")]
+        model.junkSizes[caches] = 100
+        #expect(!model.canCleanSelection)
+        model.select(true, target: target)
+        #expect(model.selectedJunkBytes == 0)
+        #expect(!model.canCleanSelection)
+
+        model.junkItems[caches]?.append(.init(id: caches + "/com.example.Big", bytes: 500))
+        model.junkSizes[caches] = 600
+        #expect(model.selectedJunkBytes == 500)
+        #expect(model.canCleanSelection)
     }
 
     private func copy(_ path: String, modified: TimeInterval, inode: UInt64) -> DuplicateFinder.File {

@@ -162,7 +162,7 @@ struct CleanupView: View {
                     Button("Re-measure") { Task { await viewModel.measureJunk() } }.sideButton()
                 }
                 MainButton("Clean Selected") { isConfirmingJunkClean = true }
-                    .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
+                    .disabled(!viewModel.canCleanSelection || viewModel.isMeasuring || viewModel.isCleaning)
             }
             .controlSize(.large)
             .fixedSize()

@@ -51,26 +51,35 @@ final class CleanupViewModel {
         JunkTarget.withoutNested(junkTargets).reduce(0) { $0 + (junkSizes[$1.path] ?? 0) }
     }
 
+    /// What a clean of the ticks takes: what is in use stays, so it is not
+    /// counted.
     var selectedJunkBytes: Int64 {
-        JunkTarget.withoutNested(junkTargets.filter { junkSelection.contains($0.path) })
-            .reduce(0) { $0 + (junkSizes[$1.path] ?? 0) }
+        OverviewModel.bytes(of: junkSelection, targets: junkTargets, sizes: junkSizes, leftAlone: OverviewModel.leftAlone(junkItems))
             + pickedJunkItems.reduce(0) { $0 + $1.bytes }
     }
 
-    /// The entries picked by themselves that no ticked location already
-    /// takes: a ticked location takes everything below it but the
-    /// downloads directly inside, which go only when picked.
+    /// The entries picked by themselves that no ticked location, and no
+    /// other picked entry, already takes: a ticked location takes
+    /// everything below it but the downloads directly inside, which go
+    /// only when picked.
     private var pickedJunkItems: [JunkCleanerService.Item] {
-        junkTargets.flatMap { target in
+        let picked = junkTargets.flatMap { target in
             (junkItems[target.path] ?? []).filter { item in
                 junkItemSelection.contains(item.id) && !junkSelection.contains { path in
                     item.id == path || (item.id.hasPrefix(path + "/") && !(item.needsReview && path == target.path))
                 }
             }
         }
+        return picked.filter { item in !picked.contains { item.id.hasPrefix($0.id + "/") } }
     }
 
     var hasJunkSelection: Bool { !junkSelection.isEmpty || !junkItemSelection.isEmpty }
+
+    /// False when all that is ticked is empty or in use. A Trash CleanAway
+    /// can't read has no size, but Finder can still empty it.
+    var canCleanSelection: Bool {
+        selectedJunkBytes > 0 || !trashIsReadable && trashPath.map(junkSelection.contains) == true
+    }
 
     /// An entry a clean would leave now: an open app's, or a build cache
     /// in use. It can't be ticked.
