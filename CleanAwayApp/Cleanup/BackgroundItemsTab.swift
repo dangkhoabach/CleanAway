@@ -10,7 +10,7 @@ final class BackgroundItemsModel {
     static let shared = BackgroundItemsModel()
 
     private(set) var rows: [BackgroundItemsService.Row] = []
-    private(set) var isLoading = false
+    private(set) var hasLoaded = false
     private(set) var message: String?
     @ObservationIgnored private let service = BackgroundItemsService()
 
@@ -20,11 +20,10 @@ final class BackgroundItemsModel {
     private init() {}
 
     func reload() async {
-        isLoading = true
         rows = await service.load().sorted {
             ($0.ownerName ?? $0.item.label).localizedStandardCompare($1.ownerName ?? $1.item.label) == .orderedAscending
         }
-        isLoading = false
+        hasLoaded = true
     }
 
     func setEnabled(_ enabled: Bool, _ row: BackgroundItemsService.Row) async {
@@ -79,8 +78,10 @@ struct BackgroundItemsTab: View {
             .padding(.vertical, 12)
             Divider()
 
-            if model.isLoading && model.rows.isEmpty {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !model.hasLoaded {
+                SkeletonList(hasHeaders: true, hasCheckbox: false, icon: 24, lines: [.body, .caption, .caption]) {
+                    SkeletonBlock(width: 36, height: 18)
+                }
             } else if model.rows.isEmpty {
                 ContentUnavailableView("No Background Items", systemImage: "checkmark.circle", description: Text("No app has installed a launch agent or daemon.").foregroundStyle(Theme.secondaryText))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

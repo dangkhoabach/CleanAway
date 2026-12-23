@@ -216,6 +216,18 @@ import Testing
         #expect(!folders.contains("/"))
     }
 
+    /// Scanning again shows the sizes already known until each folder is
+    /// measured again; only a new folder waits for its first.
+    @MainActor @Test func scanningAgainKeepsTheKnownSizes() {
+        func project(_ sizes: [String: Int64?]) -> ProjectArtifactService.Project {
+            .init(root: "/p", isVerifiedByGit: true,
+                  artifacts: sizes.keys.sorted().map { .init(path: "/p/" + $0, safety: .safe, bytes: sizes[$0] ?? nil) },
+                  lastTouched: nil, needsReview: false, isInUse: false)
+        }
+        let shown = ProjectCleanupModel.keepingSizes(of: [project([".build": 500, "gone": 90])], in: [project([".build": nil, "node_modules": nil])])
+        #expect(shown.first?.artifacts.map(\.bytes) == [500, nil])
+    }
+
     private actor Measured {
         var sizes: [String: Int64] = [:]
         func set(_ bytes: Int64, for path: String) { sizes[path] = bytes }

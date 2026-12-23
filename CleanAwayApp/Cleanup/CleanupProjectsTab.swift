@@ -99,10 +99,11 @@ struct ProjectsTab: View {
     private var list: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("\(model.visibleProjects.count) projects · \(CleanupViewModel.formatBytes(model.visibleBytes))")
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryText)
-                    .monospacedDigit()
+                if model.visibleProjects.contains(where: isMeasuring) {
+                    total(SkeletonFigure.bytes).skeletonFigure()
+                } else {
+                    total(model.visibleBytes)
+                }
                 Spacer()
                 Button("Move to Trash…") { isConfirming = true }
                     .disabled(model.selectedBytes == 0 || model.isMoving)
@@ -130,6 +131,17 @@ struct ProjectsTab: View {
                 .padding(.bottom, 24)
             }
         }
+    }
+
+    private func total(_ bytes: Int64) -> some View {
+        Text("\(model.visibleProjects.count) projects · \(CleanupViewModel.formatBytes(bytes))")
+            .font(.caption)
+            .foregroundStyle(Theme.secondaryText)
+            .monospacedDigit()
+    }
+
+    private func isMeasuring(_ project: ProjectCleanupModel.Project) -> Bool {
+        project.artifacts.contains { $0.bytes == nil }
     }
 
     private func lastTouched(_ project: ProjectCleanupModel.Project) -> Text {
@@ -164,11 +176,14 @@ struct ProjectsTab: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 8)
-            Text(CleanupViewModel.formatBytes(project.bytes))
-                .font(.callout)
-                .monospacedDigit()
-                .foregroundStyle(Theme.secondaryText)
-                .redacted(reason: project.artifacts.contains { $0.bytes == nil } ? .placeholder : [])
+            if isMeasuring(project) {
+                SkeletonAmount()
+            } else {
+                Text(CleanupViewModel.formatBytes(project.bytes))
+                    .font(.callout)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.secondaryText)
+            }
         }
         .padding(.vertical, 5)
         .opacity(project.isInUse ? 0.55 : 1)
@@ -204,7 +219,7 @@ struct ProjectsTab: View {
             if let bytes = artifact.bytes {
                 Text(CleanupViewModel.formatBytes(bytes)).font(.caption).monospacedDigit().foregroundStyle(Theme.secondaryText)
             } else {
-                Text("0 KB").font(.caption).redacted(reason: .placeholder)
+                SkeletonAmount()
             }
         }
         .padding(.vertical, 3)

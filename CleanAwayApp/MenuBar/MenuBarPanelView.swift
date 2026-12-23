@@ -116,10 +116,9 @@ private struct JunkPanelContent: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    ReadyFigure(bytes: overview.readyBytes, size: 34)
-                        .redacted(reason: viewModel.isMeasuring ? .placeholder : [])
+                    ReadyFigure(bytes: viewModel.awaitsFigures ? nil : overview.readyBytes, size: 34)
                     Spacer(minLength: 0)
-                    if viewModel.isMeasuring { ProgressView().controlSize(.small) }
+                    if viewModel.isMeasuring && !viewModel.awaitsFigures { ProgressView().controlSize(.small) }
                 }
                 if !ready.isEmpty { ReadyBar(ready: ready) }
             }
@@ -146,7 +145,7 @@ private struct JunkPanelContent: View {
             if isConfirming {
                 confirmation(ticked, bytes: bytes, emptiesTheTrash: emptiesTheTrash)
             } else {
-                MainButton(emptiesTheTrash ? "Clean \(CleanupViewModel.formatBytes(bytes))…" : "Move \(CleanupViewModel.formatBytes(bytes)) to the Trash…", systemImage: "sparkles", fillsWidth: true) {
+                MainButton(viewModel.awaitsFigures ? "Clean…" : emptiesTheTrash ? "Clean \(CleanupViewModel.formatBytes(bytes))…" : "Move \(CleanupViewModel.formatBytes(bytes)) to the Trash…", systemImage: "sparkles", fillsWidth: true) {
                     isConfirming = true
                 }
                 .controlSize(.extraLarge)
@@ -158,7 +157,7 @@ private struct JunkPanelContent: View {
         .task {
             overview.readDisk()
             await viewModel.loadTargets()
-            if viewModel.junkSizes.isEmpty { await viewModel.measureJunk() }
+            if viewModel.awaitsFigures { await viewModel.measureJunk() }
         }
     }
 

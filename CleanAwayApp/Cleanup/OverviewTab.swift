@@ -88,7 +88,8 @@ struct OverviewTab: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
             if let disk = model.disk {
-                DiskBar(disk: disk, shares: disk.shares(ready: model.readyBytes, look: findings.reduce(0) { $0 + $1.bytes })) {
+                DiskBar(disk: disk, shares: disk.shares(ready: model.readyBytes, look: findings.reduce(0) { $0 + $1.bytes }),
+                        isMeasuring: cleanup.awaitsFigures || !model.hasScanned) {
                     open(.diskUsage)
                 }
                 .padding(.top, 22)
@@ -111,15 +112,14 @@ struct OverviewTab: View {
     }
 
     private var readyFigure: some View {
-        ReadyFigure(bytes: model.readyBytes, size: 50)
-            .redacted(reason: cleanup.isMeasuring ? .placeholder : [])
+        ReadyFigure(bytes: cleanup.awaitsFigures ? nil : model.readyBytes, size: 50)
     }
 
     private var readyButtons: some View {
         HStack(spacing: 12) {
             Button("Review") { open(.junk) }
                 .sideButton()
-            MainButton("Clean \(format(model.readyBytes))…", systemImage: "sparkles") { isConfirmingClean = true }
+            MainButton(cleanup.awaitsFigures ? "Clean…" : "Clean \(format(model.readyBytes))…", systemImage: "sparkles") { isConfirmingClean = true }
                 .disabled(model.ready.isEmpty || cleanup.isMeasuring || cleanup.isCleaning)
         }
         .controlSize(.extraLarge)
@@ -212,7 +212,7 @@ struct OverviewTab: View {
         return row("Projects", systemImage: "hammer", color: .amber,
                    detail: shown.isEmpty ? Text("Idle projects and their build folders")
                        : Text("\(shown.count) idle projects, their build folders"),
-                   value: projects.isScanning || !projects.hasScanned ? .busy : amount(shown.isEmpty ? nil : projects.visibleBytes)) {
+                   value: !projects.hasScanned ? (projects.isScanning ? .busy : .notMeasured) : amount(of: shown.flatMap(\.artifacts).map(\.bytes))) {
             open(.projects)
         }
     }
@@ -246,7 +246,7 @@ struct OverviewTab: View {
         return row("Old Downloads", systemImage: "arrow.down.circle", color: .purple,
                    detail: entries.isEmpty ? Text("Added more than \(cleanup.downloadsAge) days ago")
                        : Text("\(entries.count) items added more than \(cleanup.downloadsAge) days ago"),
-                   value: cleanup.isScanningDownloads || !cleanup.hasScannedDownloads ? .busy
+                   value: !cleanup.hasScannedDownloads ? .busy
                        : amount(entries.isEmpty ? nil : entries.reduce(0) { $0 + $1.sizeBytes })) {
             open(.oldDownloads)
         }
@@ -257,7 +257,7 @@ struct OverviewTab: View {
         return row("Apps", systemImage: "xmark.app", color: .indigo,
                    detail: apps.isEmpty ? Text("Not opened for 3 months") : Text("\(apps.count) not opened for 3 months"),
                    value: cleanup.installedApps.isEmpty && model.isScanning ? .busy
-                       : amount(apps.isEmpty ? nil : apps.reduce(0) { $0 + ($1.totalBytes ?? 0) })) {
+                       : amount(of: apps.map(\.totalBytes))) {
             cleanup.clearOrphans()
             cleanup.appSort = .lastUsed
             open(.uninstall)
@@ -310,6 +310,13 @@ struct OverviewTab: View {
 
     private func amount(_ bytes: Int64?) -> Value { bytes.map(Value.bytes) ?? .nothing }
 
+    /// Sizes that come one by one: nothing to show until one has.
+    private func amount(of sizes: [Int64?]) -> Value {
+        guard !sizes.isEmpty else { return .nothing }
+        let bytes = sizes.reduce(0) { $0 + ($1 ?? 0) }
+        return bytes == 0 && sizes.contains(nil) ? .busy : .bytes(bytes)
+    }
+
     private func row(_ title: LocalizedStringKey, systemImage: String, color: TileColor, detail: Text, value: Value,
                      action: @escaping () -> Void) -> Finding {
         Finding(title: title, systemImage: systemImage, detail: detail, value: value, color: color, action: action)
@@ -327,7 +334,7 @@ struct OverviewTab: View {
                 }
                 Spacer()
                 switch finding.value {
-                case .busy: ProgressView().controlSize(.small)
+                case .busy: SkeletonAmount()
                 case .nothing: Text("None").font(.callout).foregroundStyle(Theme.secondaryText)
                 case .bytes, .notMeasured: EmptyView()
                 }
@@ -380,13 +387,22 @@ struct OverviewTab: View {
 
 /// "37.9 GB ready to clean", the number large.
 struct ReadyFigure: View {
-    let bytes: Int64
+    /// nil while it is being measured.
+    let bytes: Int64?
     let size: CGFloat
 
     var body: some View {
+        if let bytes {
+            figure(bytes)
+        } else {
+            figure(SkeletonFigure.bytes).skeletonFigure()
+        }
+    }
+
+    private func figure(_ bytes: Int64) -> some View {
         let amount = CleanupViewModel.formatBytes(bytes)
         let split = amount.lastIndex(where: \.isWhitespace) ?? amount.endIndex
-        HStack(alignment: .firstTextBaseline, spacing: size / 7) {
+        return HStack(alignment: .firstTextBaseline, spacing: size / 7) {
             Text(verbatim: String(amount[..<split]))
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .monospacedDigit()
@@ -406,6 +422,8 @@ struct ReadyFigure: View {
 private struct DiskBar: View {
     let disk: OverviewModel.Disk
     let shares: OverviewModel.Disk.Shares
+    /// The first look isn't over: what it found so far is not the figure.
+    let isMeasuring: Bool
     let showUsage: () -> Void
 
     private static let look = Theme.color(light: 0x5CB3C7, dark: 0x2A7F92)
@@ -437,7 +455,7 @@ private struct DiskBar: View {
             .frame(height: 44)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .accessibilityElement()
-            .accessibilityLabel(Text("\(disk.name): \(format(shares.ready)) ready to clean, \(format(shares.look)) worth a look, \(format(shares.other)) everything else, \(format(shares.free)) free"))
+            .accessibilityLabel(isMeasuring ? Text("Loading") : Text("\(disk.name): \(format(shares.ready)) ready to clean, \(format(shares.look)) worth a look, \(format(shares.other)) everything else, \(format(shares.free)) free"))
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 20) { legend; Spacer(minLength: 0); diskName }
@@ -459,12 +477,12 @@ private struct DiskBar: View {
 
     @ViewBuilder
     private var legend: some View { readyEntry; lookEntry; otherEntry; freeEntry }
-    private var readyEntry: some View { entry("Ready to clean", shares.ready, Theme.accent) }
-    private var lookEntry: some View { entry("Worth a look", shares.look, Self.look) }
-    private var otherEntry: some View { entry("Everything else", shares.other, Self.other) }
+    private var readyEntry: some View { entry("Ready to clean", isMeasuring ? nil : shares.ready, Theme.accent) }
+    private var lookEntry: some View { entry("Worth a look", isMeasuring ? nil : shares.look, Self.look) }
+    private var otherEntry: some View { entry("Everything else", isMeasuring ? nil : shares.other, Self.other) }
     private var freeEntry: some View { entry("Free", shares.free, Self.free, warns: isAlmostFull) }
 
-    private func entry(_ title: LocalizedStringKey, _ bytes: Int64, _ color: Color, warns: Bool = false) -> some View {
+    private func entry(_ title: LocalizedStringKey, _ bytes: Int64?, _ color: Color, warns: Bool = false) -> some View {
         HStack(spacing: 7) {
             if warns {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -475,7 +493,11 @@ private struct DiskBar: View {
                 RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 11, height: 11)
             }
             Text(title).foregroundStyle(Theme.secondaryText)
-            Text(verbatim: format(bytes)).fontWeight(.semibold).monospacedDigit()
+            if let bytes {
+                Text(verbatim: format(bytes)).fontWeight(.semibold).monospacedDigit()
+            } else {
+                SkeletonAmount()
+            }
         }
         .fixedSize()
     }

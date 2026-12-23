@@ -279,8 +279,11 @@ struct UninstallTab: View {
             }
             Divider()
 
-            if viewModel.installedApps.isEmpty && viewModel.isLoadingApps {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !viewModel.hasLoadedApps {
+                SkeletonList(icon: 28, lines: [.body, .caption]) {
+                    SkeletonBlock(width: 52)
+                    Image(systemName: "chevron.right").hidden()
+                }
             } else if viewModel.installedApps.isEmpty {
                 ContentUnavailableView("No Apps to Remove", systemImage: "app.dashed", description: Text("Apps in Applications that aren't part of macOS show here.").foregroundStyle(Theme.secondaryText))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -358,7 +361,7 @@ struct UninstallTab: View {
                     .foregroundStyle(Theme.secondaryText)
                     .help(Text("App \(CleanupViewModel.formatBytes(app.appBytes ?? 0)), in your Library \(CleanupViewModel.formatBytes(app.leftoverBytes ?? 0))"))
             } else {
-                ProgressView().controlSize(.small)
+                SkeletonAmount()
             }
             Button {
                 Task { await viewModel.prepareUninstall(URL(fileURLWithPath: app.path)) }
@@ -413,7 +416,7 @@ struct UninstallTab: View {
             Divider()
 
             if viewModel.isFindingLeftovers {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                SkeletonList(sections: [6], icon: 18, lines: [.caption, .body]) { SkeletonBlock(width: 52) }
             } else {
                 List(viewModel.uninstallItems) { item in
                     HStack(spacing: 10) {
@@ -502,7 +505,7 @@ struct UninstallTab: View {
             Divider()
 
             if viewModel.isFindingOrphans {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                SkeletonList(sections: Array(repeating: 2, count: 6), hasHeaders: true, icon: 18, lines: [.body]) { SkeletonBlock(width: 52) }
             } else if groups.isEmpty {
                 ContentUnavailableView("Nothing Left Behind", systemImage: "checkmark.circle", description: Text("Nothing on this Mac was left by an app that is gone.").foregroundStyle(Theme.secondaryText))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

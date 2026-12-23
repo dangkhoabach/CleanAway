@@ -76,13 +76,23 @@ final class ProjectCleanupModel {
         scanTask = Task { [weak self] in
             let found = await service.projects(under: root)
             guard !Task.isCancelled, let self else { return }
-            projects = found
+            projects = Self.keepingSizes(of: projects, in: found)
             hasScanned = true
             isScanning = false
             // The list shows at once; the sizes fill in as they are measured.
             await service.measure(found) { [weak self] path, bytes in
                 await self?.setBytes(bytes, ofArtifactAt: path, scannedUnder: root)
             }
+        }
+    }
+
+    /// The sizes already known stay until each folder is measured again.
+    static func keepingSizes(of known: [Project], in found: [Project]) -> [Project] {
+        let sizes = Dictionary(known.flatMap(\.artifacts).map { ($0.path, $0.bytes) }, uniquingKeysWith: { first, _ in first })
+        return found.map { project in
+            var project = project
+            for index in project.artifacts.indices { project.artifacts[index].bytes = sizes[project.artifacts[index].path] ?? nil }
+            return project
         }
     }
 

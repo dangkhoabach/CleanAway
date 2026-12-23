@@ -82,7 +82,7 @@ struct CleanupView: View {
         .task {
             await viewModel.loadTargets()
             viewModel.loadScanRoots()
-            if viewModel.junkSizes.isEmpty { await viewModel.measureJunk() }
+            if viewModel.awaitsFigures { await viewModel.measureJunk() }
             await viewModel.refreshMovedToTrash()
         }
         .onDisappear {
@@ -129,7 +129,7 @@ struct CleanupView: View {
     @ViewBuilder
     private func junkFigures(ready: Int64) -> some View {
         Text("Reclaimable space").font(.headline)
-        if !viewModel.isMeasuring, ready < viewModel.totalJunkBytes {
+        if !viewModel.awaitsFigures, ready < viewModel.totalJunkBytes {
             Text("\(CleanupViewModel.formatBytes(ready)) ready to clean now")
                 .fontWeight(.semibold)
                 .foregroundStyle(Theme.accentText)
@@ -137,15 +137,22 @@ struct CleanupView: View {
         }
     }
 
+    private func junkTotal(_ bytes: Int64) -> some View {
+        Text(CleanupViewModel.formatBytes(bytes))
+            .font(.system(size: 34, weight: .bold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(Theme.text)
+    }
+
     private var junkHeader: some View {
         let ready = OverviewModel.shared.readyBytes
         return HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(CleanupViewModel.formatBytes(viewModel.totalJunkBytes))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.text)
-                    .redacted(reason: viewModel.isMeasuring ? .placeholder : [])
+                if viewModel.awaitsFigures {
+                    junkTotal(SkeletonFigure.bytes).skeletonFigure()
+                } else {
+                    junkTotal(viewModel.totalJunkBytes)
+                }
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) { junkFigures(ready: ready) }
                     VStack(alignment: .leading, spacing: 2) { junkFigures(ready: ready) }
@@ -156,10 +163,11 @@ struct CleanupView: View {
             }
             Spacer()
             HStack(spacing: 8) {
-                if viewModel.isMeasuring {
+                if viewModel.isMeasuring && !viewModel.awaitsFigures {
                     ProgressView().controlSize(.small)
                 } else {
                     Button("Re-measure") { Task { await viewModel.measureJunk() } }.sideButton()
+                        .disabled(viewModel.awaitsFigures)
                 }
                 MainButton("Clean Selected") { isConfirmingJunkClean = true }
                     .disabled(!viewModel.canCleanSelection || viewModel.isMeasuring || viewModel.isCleaning)
@@ -239,7 +247,7 @@ struct CleanupView: View {
                 } else if let bytes = viewModel.junkSizes[target.path] {
                     Text(CleanupViewModel.formatBytes(bytes))
                 } else {
-                    Text("0 KB").redacted(reason: .placeholder)
+                    SkeletonAmount()
                 }
             }
             .font(.callout)

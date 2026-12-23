@@ -187,4 +187,65 @@ import Testing
         #expect(listed.last == "+18")
         #expect(CleanupViewModel.listed(["a", "b"], limit: 12) == ["a", "b"])
     }
+
+    /// Two folders with a file each, and a measurement slow enough to look
+    /// at while it runs.
+    private func measuringModel(in folder: URL) throws -> CleanupViewModel {
+        let targets = try ["One", "Two"].map { name in
+            let place = folder.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 10_000).write(to: place.appendingPathComponent("cache"))
+            return JunkTarget(name: name, detail: "", path: place.path, mode: .contents, deletesPermanently: false)
+        }
+        return CleanupViewModel(cleaner: JunkCleanerService(
+            targets: targets, discard: { try FileManager.default.removeItem(at: $0); return nil }, ledger: nil,
+            running: { Thread.sleep(forTimeInterval: 0.3); return [] }, runningTools: { [] }
+        ))
+    }
+
+    private func temporaryFolder() -> URL {
+        URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath()
+            .appendingPathComponent("CleanupViewModelTests-\(UUID().uuidString)")
+    }
+
+    /// Placeholders stand for figures not known yet, never for ones already
+    /// shown: measuring again keeps them, a clean makes them wrong.
+    @Test func placeholdersStandOnlyForFiguresNotKnown() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let model = try measuringModel(in: folder)
+        await model.loadTargets()
+        #expect(model.awaitsFigures)
+        await model.measureJunk()
+        #expect(!model.awaitsFigures)
+        #expect(model.totalJunkBytes >= 20_000)
+
+        let again = Task { await model.measureJunk() }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(model.isMeasuring)
+        #expect(!model.awaitsFigures)
+        await again.value
+
+        // What was just cleaned would still be in the old figure.
+        let clean = Task { await model.clean(paths: [folder.path + "/One"], picked: []) }
+        for _ in 0..<400 where !model.isMeasuring { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(model.awaitsFigures)
+        await clean.value
+        #expect(!model.awaitsFigures)
+    }
+
+    /// A page is left while its sizes are measured: they all still come, or
+    /// their placeholders would stay for good.
+    @Test func leavingThePageLetsTheMeasurementFinish() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let model = try measuringModel(in: folder)
+        await model.loadTargets()
+        let page = Task { await model.measureJunk() }
+        try await Task.sleep(for: .milliseconds(100))
+        page.cancel()
+        await page.value
+        #expect(model.junkSizes.count == 2)
+        #expect(!model.awaitsFigures)
+    }
 }

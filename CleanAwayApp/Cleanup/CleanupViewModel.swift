@@ -39,6 +39,10 @@ final class CleanupViewModel {
     /// The installed app an entry is named after, by `Item.id`.
     private(set) var junkItemApps: [String: AppFootprint] = [:]
     var isMeasuring = false
+    /// True until a measurement has ended, and again after a clean: the
+    /// totals would be partial, or of what is gone. Measuring again without
+    /// a clean keeps the figures there are.
+    private(set) var awaitsFigures = true
     /// One clean at a time: a second confirmed run would empty caches the
     /// first one had just moved to the Trash.
     var isCleaning = false
@@ -139,6 +143,14 @@ final class CleanupViewModel {
     func measureJunk() async {
         guard !isMeasuring else { return }
         isMeasuring = true
+        // A task of its own: leaving the page that asked would end the
+        // stream halfway, and the sizes still missing would never come.
+        await Task { await measureEveryTarget() }.value
+        awaitsFigures = false
+        isMeasuring = false
+    }
+
+    private func measureEveryTarget() async {
         statusMessage = nil
         trashIsReadable = JunkCleanerService.trashIsReadable()
         let trash = trashPath
@@ -152,7 +164,6 @@ final class CleanupViewModel {
         let pickable = junkItems.values.joined().filter { !Self.isLeftAlone($0) }.map(\.id)
         junkItemSelection.formIntersection(pickable)
         await nameJunkItems()
-        isMeasuring = false
     }
 
     /// The Applications folders are read once: which app a cache folder
@@ -224,6 +235,7 @@ final class CleanupViewModel {
         }
         if finderOnly && paths.isEmpty && picked.isEmpty {
             statusMessage = finderMessage
+            awaitsFigures = true
             await measureJunk()
             return
         }
@@ -258,6 +270,7 @@ final class CleanupViewModel {
             items: JunkTarget.withoutNested(junkTargets.filter { paths.contains($0.path) }).map(\.name) + pickedTitles,
             left: skipped + result.inUse + result.building)
 
+        awaitsFigures = true
         await measureJunk()
         await refreshMovedToTrash()
     }
@@ -937,6 +950,7 @@ final class CleanupViewModel {
 
     private(set) var installedApps: [AppUninstaller.InstalledApp] = []
     private(set) var isLoadingApps = false
+    private(set) var hasLoadedApps = false
     private var isMeasuringApps = false
     private(set) var isUninstallingApps = false
     var appQuery = ""
@@ -978,6 +992,7 @@ final class CleanupViewModel {
         }
         appSelection.formIntersection(installedApps.map(\.path))
         isLoadingApps = false
+        hasLoadedApps = true
         guard !isMeasuringApps else { return }
         isMeasuringApps = true
         await uninstaller.measure(installedApps.filter { $0.appBytes == nil }) { path, appBytes, leftoverBytes in
