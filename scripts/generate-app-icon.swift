@@ -1,5 +1,6 @@
 // Renders the app icon set from code, so the project needs no design tool to produce
-// CleanAwayApp/Resources/Assets.xcassets/AppIcon.appiconset.
+// CleanAwayApp/Resources/Assets.xcassets/AppIcon.appiconset. The app itself is built with
+// CleanAwayApp/Resources/AppIcon.icon, which has a dark and a tinted look too: a change here goes there as well.
 //
 // The icon is a rounded square in the app's colour with two layers on it: behind, see-through, the map of what fills the disk;
 // in front, solid, one block is gone and shines. All of the author's apps are built this way.

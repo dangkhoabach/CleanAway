@@ -211,8 +211,12 @@ host the app opens a database of its own and starts nothing that cleans.
 English and light and in Vietnamese and dark, from a home folder of sample files it makes for
 the purpose, so the pictures never show your own files.
 
-The app icon is drawn by code: `swift scripts/generate-app-icon.swift`. Releases are built,
-verified and packaged locally: see [docs/release.md](docs/release.md).
+The app icon is `CleanAwayApp/Resources/AppIcon.icon`, an Icon Composer document with a default,
+a dark and a tinted look; Xcode also makes the icon for macOS 14 and 15 from it.
+`swift scripts/generate-app-icon.swift` draws the same picture as PNG files, for use outside the
+app.
+
+Releases are built, verified and packaged locally: see [docs/release.md](docs/release.md).
 
 ## Forking
 
