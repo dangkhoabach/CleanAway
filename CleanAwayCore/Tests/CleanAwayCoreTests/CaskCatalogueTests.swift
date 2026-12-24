@@ -1,0 +1,123 @@
+import Foundation
+import Testing
+@testable import CleanAwayCore
+
+/// Matching installed apps with a made-up catalogue in Homebrew's shape.
+@Suite struct CaskCatalogueTests {
+    private static let json = Data(#"""
+    [
+      {"token": "sketchbook", "version": "2.4,2400", "homepage": "https://example.com/sketchbook", "auto_updates": true, "disabled": false,
+       "deprecated": false, "depends_on": {"macos": {">=": ["14"]}}, "variations": {
+         "sonoma": {"version": "2.1", "url": "https://example.com/intel-old.dmg"},
+         "arm64_sonoma": {"version": "2.2"},
+         "tahoe": {"version": "2.3"}
+       }, "artifacts": [
+         {"uninstall": [{"quit": "com.example.Sketchbook"}]},
+         {"app": ["Sketchbook.app"], "target": "/Applications/Sketchbook.app"},
+         {"zap": [{"trash": ["~/Library/Preferences/com.example.sketchbook.plist", "~/Library/Caches/com.example.sketchbook.helper*",
+                             "~/Library/Application Support/Sketchbook"], "rmdir": "~/Library/Example"}]}
+       ]},
+      {"token": "sketchbook@beta", "version": "3.0b1", "homepage": "https://example.com", "auto_updates": null, "disabled": false,
+       "deprecated": false, "depends_on": {}, "variations": {}, "artifacts": [
+         {"app": ["Sketchbook.app"]}, {"zap": [{"trash": "~/Library/Preferences/com.example.sketchbook.plist"}]}
+       ]},
+      {"token": "reader", "version": "latest", "homepage": "https://example.org/reader", "auto_updates": null, "disabled": false,
+       "deprecated": false, "depends_on": {"macos": {}}, "variations": {}, "artifacts": [
+         {"app": ["Reader Installer/Reader 5.app", {"target": "Reader.app"}]},
+         {"zap": [{"trash": ["~/Library/Saved Application State/org.example.reader.savedState"]}]}
+       ]},
+      {"token": "weather", "version": "1.5", "homepage": "https://example.org/weather", "auto_updates": null, "disabled": false,
+       "deprecated": false, "depends_on": {"arch": [{"type": "arm", "bits": 64}]}, "variations": {}, "artifacts": [{"app": ["Weather.app"]}]},
+      {"token": "tunnel", "version": "7.1", "homepage": "https://example.net/tunnel", "auto_updates": null, "disabled": false,
+       "deprecated": false, "depends_on": {}, "variations": {}, "artifacts": [
+         {"pkg": ["Tunnel.pkg"]}, {"uninstall": [{"quit": ["net.example.tunnel", "net.example.tunnel.agent"], "pkgutil": "net.example.pkg"}]}
+       ]},
+      {"token": "gone", "version": "1.0", "homepage": "", "auto_updates": null, "disabled": true, "deprecated": false, "depends_on": {},
+       "variations": {}, "artifacts": [{"app": ["Gone.app"]}]},
+      {"token": "font-sample", "version": "1.0", "homepage": "", "auto_updates": null, "disabled": false, "deprecated": false,
+       "depends_on": {}, "variations": {}, "artifacts": [{"font": ["Sample.ttf"]}]}
+    ]
+    """#.utf8)
+
+    private func catalogue(isAppleSilicon: Bool = true, system: Int = 27) throws -> CaskCatalogue {
+        try CaskCatalogue(json: Self.json, isAppleSilicon: isAppleSilicon, system: system)
+    }
+
+    @Test func keepsOnlyWhatInstallsAnApp() throws {
+        #expect(try catalogue().casks.map(\.token) == ["sketchbook", "reader", "weather", "tunnel"])
+        #expect(try catalogue(isAppleSilicon: false).casks.map(\.token) == ["sketchbook", "reader", "tunnel"])
+        let sketchbook = try #require(try catalogue().casks.first)
+        #expect(sketchbook.bundleIDs == ["com.example.Sketchbook", "com.example.sketchbook.helper"])
+        #expect(sketchbook.updatesItself && sketchbook.minimumSystem == "14" && sketchbook.shownVersion == "2.4")
+        #expect(try catalogue().casks[1].appNames == ["Reader.app"])
+    }
+
+    @Test func aCaskIsMatchedByBundleIdentifierNotByNameAlone() throws {
+        let catalogue = try catalogue()
+        let match = try #require(catalogue.match(fileName: "sketchbook.app", bundleID: "com.example.sketchbook"))
+        #expect(match.cask.token == "sketchbook" && match.isCertain)
+        // Another app that happens to have the same file name.
+        #expect(catalogue.match(fileName: "Sketchbook.app", bundleID: "org.other.sketchbook") == nil)
+        // The cask names no identifier: only a guess.
+        #expect(catalogue.match(fileName: "Weather.app", bundleID: "org.example.weather")?.isCertain == false)
+        #expect(catalogue.match(fileName: "Weather.app", bundleID: "") == nil)
+    }
+
+    /// Its cask can't name the app, only the package that installs it.
+    @Test func anAppFromAPackageIsMatchedByItsIdentifier() throws {
+        let match = try #require(try catalogue().match(fileName: "Tunnel.app", bundleID: "net.example.tunnel"))
+        #expect(match.cask.token == "tunnel" && match.isCertain)
+    }
+
+    @Test func twoCasksOfOneAppAreNoCertainMatch() {
+        let casks = ["office", "office-still"].map { Cask(token: $0, version: "1", appNames: ["Office.app"], bundleIDs: ["org.example.office"]) }
+        #expect(CaskCatalogue(casks: casks).match(fileName: "Office.app", bundleID: "org.example.office") == .init(cask: casks[0], isCertain: false))
+    }
+
+    @Test func aChannelCaskIsNotPickedOverThePlainOne() throws {
+        #expect(try !catalogue().casks.contains { $0.token.contains("@") })
+    }
+
+    @Test func theVariationForThisChipAndSystemIsUsed() throws {
+        func version(_ isAppleSilicon: Bool, _ system: Int) throws -> String? { try catalogue(isAppleSilicon: isAppleSilicon, system: system).casks.first?.version }
+        #expect(try version(true, 27) == "2.4,2400")
+        #expect(try version(true, 14) == "2.2")
+        #expect(try version(false, 14) == "2.1")
+        #expect(try version(false, 26) == "2.3")
+        // Newer than every name known: as the newest known.
+        #expect(try version(true, 30) == "2.4,2400")
+    }
+
+    // MARK: - Versions
+
+    private func order(_ cask: String, _ short: String, _ build: String) -> AppVersion.Order {
+        Cask(token: "sample", version: cask, appNames: ["Sample.app"]).compared(toShort: short, build: build)
+    }
+
+    @Test func theBuildAfterTheCommaCanSettleEquality() {
+        #expect(order("2.1.3,2134", "2.1.2", "2134") == .same)
+        #expect(order("2.4,2400", "2.4", "9") == .same)
+        // Many apps leave their build at 1.
+        #expect(order("2.0,1", "1.0", "1") == .newer)
+    }
+
+    @Test func aBuildWrittenIntoTheVersionIsTheSameVersion() {
+        #expect(order("3.37.750", "3.37", "750") == .same)
+        #expect(order("1.18-818", "1.18", "818") == .same)
+        #expect(order("3.37.751", "3.37", "750") == .newer)
+        #expect(order("5120", "3.1", "5120") == .same)
+    }
+
+    @Test func anEmptyShortVersionFallsBackToTheBuild() {
+        #expect(order("6.1,1791918634", "", "6.1") == .same)
+        #expect(order("6.2,1791918634", "", "6.1") == .newer)
+    }
+
+    @Test func aHigherInstalledVersionIsNotAnUpdate() {
+        #expect(order("2.1.3,1", "2.6.2", "1") == .older)
+    }
+
+    @Test func theLatestKeywordGivesNoVerdict() {
+        #expect(order("latest", "1.0", "1") == .unknown)
+    }
+}

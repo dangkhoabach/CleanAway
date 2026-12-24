@@ -1,8 +1,8 @@
 import Foundation
 import GRDB
 
-/// CleanAway's settings in `app_settings`. The keys and defaults are the
-/// ones EasyDock used for the same settings, so values imported from it
+/// CleanAway's settings in `app_settings`. The keys and defaults of the
+/// cleanup settings are the ones EasyDock used, so values imported from it
 /// read back unchanged.
 public struct AppSettings: Equatable, Sendable {
     /// Cleans the chosen Junk Files locations on a schedule instead of only
@@ -24,6 +24,14 @@ public struct AppSettings: Equatable, Sendable {
     /// A notification when an app removed by dragging it to the Trash left
     /// files in the Library.
     public var removedAppAlerts: Bool
+    /// App Updates. Off until the user turns it on: it asks other servers
+    /// than the one CleanAway's own updates come from.
+    public var updateChecksEnabled = false
+    /// Reads the feeds that apps name, each from the app's maker; without
+    /// it only the catalogue of Homebrew is used.
+    public var updateFeedsEnabled = true
+    public var updateChecksDaily = false
+    public var updateAlerts = false
 
     public static let defaults = AppSettings(
         cleanupScheduleEnabled: false,
@@ -39,7 +47,7 @@ public struct AppSettings: Equatable, Sendable {
 public struct SettingsRepository: Sendable {
     let dbQueue: DatabaseQueue
 
-    /// Every key `load` reads and `update` writes, for `EasyDockImporter`.
+    /// The keys EasyDock had too, for `EasyDockImporter`.
     static let keys = [
         "cleanup_schedule_enabled", "cleanup_frequency", "cleanup_day_of_week", "cleanup_day_of_month",
         "cleanup_target_paths", "trash_purge_days", "removed_app_alerts",
@@ -62,7 +70,11 @@ public struct SettingsRepository: Sendable {
                 cleanupDayOfMonth: try int("cleanup_day_of_month", d.cleanupDayOfMonth),
                 cleanupTargetPaths: try AppSettingsStore.get(db, key: "cleanup_target_paths", default: d.cleanupTargetPaths),
                 trashPurgeDays: max(0, try int("trash_purge_days", d.trashPurgeDays)),
-                removedAppAlerts: try AppSettingsStore.get(db, key: "removed_app_alerts", default: "1") == "1"
+                removedAppAlerts: try AppSettingsStore.get(db, key: "removed_app_alerts", default: "1") == "1",
+                updateChecksEnabled: try AppSettingsStore.get(db, key: "update_checks_enabled", default: "0") == "1",
+                updateFeedsEnabled: try AppSettingsStore.get(db, key: "update_feeds_enabled", default: "1") == "1",
+                updateChecksDaily: try AppSettingsStore.get(db, key: "update_checks_daily", default: "0") == "1",
+                updateAlerts: try AppSettingsStore.get(db, key: "update_alerts", default: "0") == "1"
             )
         }
     }
@@ -76,6 +88,10 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "cleanup_target_paths", value: settings.cleanupTargetPaths)
             try AppSettingsStore.set(db, key: "trash_purge_days", value: String(settings.trashPurgeDays))
             try AppSettingsStore.set(db, key: "removed_app_alerts", value: settings.removedAppAlerts ? "1" : "0")
+            try AppSettingsStore.set(db, key: "update_checks_enabled", value: settings.updateChecksEnabled ? "1" : "0")
+            try AppSettingsStore.set(db, key: "update_feeds_enabled", value: settings.updateFeedsEnabled ? "1" : "0")
+            try AppSettingsStore.set(db, key: "update_checks_daily", value: settings.updateChecksDaily ? "1" : "0")
+            try AppSettingsStore.set(db, key: "update_alerts", value: settings.updateAlerts ? "1" : "0")
         }
     }
 }

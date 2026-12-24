@@ -26,7 +26,11 @@ import Testing
             cleanupDayOfMonth: 17,
             cleanupTargetPaths: "/tmp/a\n/tmp/b",
             trashPurgeDays: 30,
-            removedAppAlerts: false
+            removedAppAlerts: false,
+            updateChecksEnabled: true,
+            updateFeedsEnabled: false,
+            updateChecksDaily: true,
+            updateAlerts: true
         )
         try repo.update(settings)
         #expect(try repo.load() == settings)

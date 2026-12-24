@@ -7,6 +7,7 @@ struct ContentView: View {
     @Bindable private var navigationState = AppNavigationState.shared
     @FocusState private var sidebarFocused: Bool
     private let overview = OverviewModel.shared
+    private let updates = AppUpdatesModel.shared
 
     var body: some View {
         NavigationSplitView {
@@ -64,6 +65,12 @@ struct ContentView: View {
         .themed()
         .frame(minWidth: 760, minHeight: 480)
         .onAppear { sidebarFocused = true }
+        // For the number beside App Updates: what the last check found.
+        .task {
+            guard !AppDatabaseLocation.isTestHost else { return }
+            SettingsViewModel.shared.loadIfNeeded()
+            await updates.reload()
+        }
         .onChange(of: navigationState.sidebarSelection) { _, _ in sidebarFocused = true }
     }
 
@@ -86,8 +93,8 @@ struct ContentView: View {
         }
     }
 
-    /// What the last look found: what Junk Files can clean at once, and the
-    /// apps not opened for months.
+    /// What the last look found: what Junk Files can clean at once, the
+    /// apps not opened for months, and those with a newer version.
     @ViewBuilder
     private func figure(_ section: SidebarSection) -> some View {
         switch section {
@@ -102,6 +109,12 @@ struct ContentView: View {
                 .monospacedDigit()
                 .foregroundStyle(Theme.secondaryText)
                 .accessibilityLabel(Text("\(overview.unusedApps.count) not opened for 3 months"))
+        case .appUpdates where !updates.updates.isEmpty:
+            Text(updates.updates.count, format: .number)
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(Theme.secondaryText)
+                .accessibilityLabel(Text("Updates available: \(updates.updates.count)"))
         default:
             EmptyView()
         }

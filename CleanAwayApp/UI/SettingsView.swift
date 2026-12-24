@@ -59,6 +59,8 @@ struct SettingsView: View {
 
             cleanupSection
 
+            appUpdatesSection
+
             Section("Updates") {
                 Toggle("Check for updates automatically", isOn: Binding(
                     get: { automaticUpdateChecks },
@@ -67,7 +69,7 @@ struct SettingsView: View {
                         AppUpdater.automaticallyChecksForUpdates = $0
                     }
                 ))
-                Text("Checks updates.dangkhoabach.vn once a day. Turning this off means updates only happen when you ask for them.")
+                Text("Checks updates.dangkhoabach.vn once a day for a new version of CleanAway. Turning this off means updates only happen when you ask for them.")
                     .font(.caption).foregroundStyle(Theme.secondaryText)
                 HStack {
                     Spacer()
@@ -104,7 +106,7 @@ struct SettingsView: View {
             }
             permissionRow(
                 "Notifications",
-                detail: "When a scheduled cleanup finishes, and when an app dragged to the Trash left files behind.",
+                detail: "When a scheduled cleanup finishes, when an app dragged to the Trash left files behind, and about new versions of apps if you ask for that.",
                 granted: notifications == .authorized || notifications == .provisional
             ) {
                 requestNotifications()
@@ -252,6 +254,25 @@ struct SettingsView: View {
                 Label("No location selected: nothing will be cleaned.", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(Theme.warning)
+            }
+        }
+    }
+
+    // MARK: - App updates
+
+    /// The same switch as the button of the App Updates page.
+    private var appUpdatesSection: some View {
+        Section("App Updates") {
+            Toggle("Look for new versions of other apps", isOn: $viewModel.settings.updateChecksEnabled)
+            Text("Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. The list of your apps is never sent anywhere.")
+                .font(.caption).foregroundStyle(Theme.secondaryText)
+            if viewModel.settings.updateChecksEnabled {
+                Toggle("Read the update feeds of apps", isOn: $viewModel.settings.updateFeedsEnabled)
+                Text("Asks the maker of each app that names a feed, as the app does when it checks by itself.")
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
+                Toggle("Check once a day", isOn: $viewModel.settings.updateChecksDaily)
+                Toggle("Notify me about new versions", isOn: $viewModel.settings.updateAlerts)
+                    .disabled(!viewModel.settings.updateChecksDaily)
             }
         }
     }

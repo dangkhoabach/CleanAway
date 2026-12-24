@@ -3,7 +3,7 @@ import SwiftUI
 /// The sidebar: the Overview on top, the cleaning pages in two groups, the history, and Settings
 /// pinned at the bottom, which the app menu (⌘,) and the menu bar also open.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case overview, junk, projects, largeFiles, diskUsage, oldDownloads, uninstall, backgroundItems, history, settings
+    case overview, junk, projects, largeFiles, diskUsage, oldDownloads, uninstall, appUpdates, backgroundItems, history, settings
 
     var id: Self { self }
 
@@ -12,7 +12,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     static var groups: [(title: LocalizedStringKey?, sections: [SidebarSection])] { [
         (nil, [.overview]),
         ("Clean", [.junk, .projects, .largeFiles, .diskUsage, .oldDownloads]),
-        ("Apps", [.uninstall, .backgroundItems]),
+        ("Apps", [.uninstall, .appUpdates, .backgroundItems]),
         ("Activity", [.history]),
     ] }
 
@@ -26,6 +26,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .diskUsage: .diskUsage
         case .oldDownloads: .oldDownloads
         case .uninstall: .uninstall
+        case .appUpdates: .appUpdates
         case .backgroundItems: .backgroundItems
         case .history, .settings: nil
         }
@@ -42,6 +43,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .diskUsage: "Disk Usage"
         case .oldDownloads: "Old Downloads"
         case .uninstall: "Uninstall"
+        case .appUpdates: "App Updates"
         case .backgroundItems: "Background Items"
         case .history: "History"
         case .settings: "Settings"
@@ -57,6 +59,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .diskUsage: "chart.pie"
         case .oldDownloads: "arrow.down.circle"
         case .uninstall: "xmark.app"
+        case .appUpdates: "arrow.triangle.2.circlepath"
         case .backgroundItems: "gearshape.2"
         case .history: "clock.arrow.circlepath"
         case .settings: "gearshape"

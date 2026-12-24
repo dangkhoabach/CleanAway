@@ -63,6 +63,30 @@ public enum DiskUsage {
     /// that one huge item fills still shows what else is in it.
     public static let alwaysKept = 10
 
+    /// What one walk found: the tree, and what the tree doesn't keep.
+    public struct Measurement: Sendable, Equatable {
+        public let tree: Node
+        /// What each folder asked about holds, however small it is.
+        public let marked: [String: Int64]
+        /// The folders that could not be listed.
+        public let unreadable: [UnreadableFolder]
+    }
+
+    public struct UnreadableFolder: Sendable, Equatable {
+        public let path: String
+        /// It is the user's own: macOS opens it to apps given Full Disk
+        /// Access. The others belong to macOS, which opens them to no app.
+        public let isUsersOwn: Bool
+    }
+
+    /// As `scan`, and also what each folder of `marks` holds.
+    public static func measure(
+        _ root: String, marks: Set<String>, cloudFolders: Set<String> = [], isCancelled: () -> Bool = { false },
+        onChild: (Node) -> Void = { _ in }
+    ) -> Measurement? {
+        measure(root, minimumBytes: minimumBytes, marks: marks, cloudFolders: cloudFolders, isCancelled: isCancelled, onChild: onChild, isOtherDisk: nil)
+    }
+
     /// The tree below `root`; nil when `root` can't be listed or the walk
     /// was cancelled. `onChild` gets each item of `root` as soon as it is
     /// measured. Below the folders of `cloudFolders`, in iCloud Drive, a
@@ -78,24 +102,35 @@ public enum DiskUsage {
         _ root: String, minimumBytes: Int64, cloudFolders: Set<String> = [], isCancelled: () -> Bool, onChild: (Node) -> Void,
         isOtherDisk: ((String) -> Bool)?
     ) -> Node? {
+        measure(root, minimumBytes: minimumBytes, marks: [], cloudFolders: cloudFolders, isCancelled: isCancelled, onChild: onChild,
+                isOtherDisk: isOtherDisk)?.tree
+    }
+
+    private static func measure(
+        _ root: String, minimumBytes: Int64, marks: Set<String>, cloudFolders: Set<String>, isCancelled: () -> Bool,
+        onChild: (Node) -> Void, isOtherDisk: ((String) -> Bool)?
+    ) -> Measurement? {
         withoutActuallyEscaping(isCancelled) { isCancelled in
-            var scanner = Scanner(minimumBytes: minimumBytes, cloudFolders: cloudFolders, isCancelled: isCancelled, isOtherDisk: isOtherDisk)
+            var scanner = Scanner(minimumBytes: minimumBytes, marks: marks, cloudFolders: cloudFolders, isCancelled: isCancelled, isOtherDisk: isOtherDisk)
             defer { scanner.walker.buffer.deallocate() }
             let name = (root as NSString).lastPathComponent
             let inCloud = cloudFolders.contains { root == $0 || root.hasPrefix($0 + "/") }
             guard case .measured(let node) = scanner.node(at: root, name: name, isRoot: true, inCloud: inCloud, onChild: onChild)
             else { return nil }
-            return node
+            return Measurement(tree: node, marked: scanner.marked, unreadable: scanner.unreadable)
         }
     }
 
     private struct Scanner {
         let minimumBytes: Int64
+        let marks: Set<String>
         let cloudFolders: Set<String>
         let isCancelled: () -> Bool
         let isOtherDisk: ((String) -> Bool)?
         var walker = FolderSize.Walker()
         var rootDevice: dev_t = 0
+        var marked: [String: Int64] = [:]
+        var unreadable: [UnreadableFolder] = []
 
         enum Outcome {
             case measured(Node)
@@ -107,10 +142,10 @@ public enum DiskUsage {
         mutating func node(at path: String, name: String, isRoot: Bool, inCloud: Bool, onChild: (Node) -> Void) -> Outcome {
             if isCancelled() { return .cancelled }
             let fd = open(path, O_RDONLY | O_DIRECTORY | (isRoot ? 0 : O_NOFOLLOW))
-            guard fd >= 0 else { return isRoot ? .cancelled : .measured(.unreadable(name)) }
+            guard fd >= 0 else { return isRoot ? .cancelled : .measured(noteUnreadable(path, name: name)) }
             defer { close(fd) }
             var info = stat()
-            guard fstat(fd, &info) == 0 else { return isRoot ? .cancelled : .measured(.unreadable(name)) }
+            guard fstat(fd, &info) == 0 else { return isRoot ? .cancelled : .measured(noteUnreadable(path, name: name)) }
             if isRoot {
                 rootDevice = info.st_dev
             } else if isOtherDisk?(path) ?? (info.st_dev != rootDevice) {
@@ -135,7 +170,7 @@ public enum DiskUsage {
                     smallBytes += entry.bytes
                 }
             }
-            guard listed else { return isRoot ? .cancelled : .measured(.unreadable(name)) }
+            guard listed else { return isRoot ? .cancelled : .measured(noteUnreadable(path, name: name)) }
             if isRoot { items.forEach(onChild) }
 
             for folder in folders {
@@ -152,6 +187,7 @@ public enum DiskUsage {
             }
 
             let total = items.reduce(smallBytes) { $0 + $1.bytes }
+            if marks.contains(path) { marked[path] = total }
             var kept: [Node] = []
             for (index, item) in items.sorted(by: Node.largestFirst).enumerated() {
                 let isShown = index < DiskUsage.alwaysKept || Double(item.bytes) >= Double(total) * DiskUsage.minimumShare
@@ -168,6 +204,12 @@ public enum DiskUsage {
                 holdsRepository: isRepository || items.contains(where: \.holdsRepository),
                 children: kept, smallerCount: smallCount, smallerBytes: smallBytes
             ))
+        }
+
+        private mutating func noteUnreadable(_ path: String, name: String) -> Node {
+            var info = stat()
+            unreadable.append(UnreadableFolder(path: path, isUsersOwn: lstat(path, &info) == 0 && info.st_uid == getuid()))
+            return .unreadable(name)
         }
 
         /// Asked only of folders with an extension, as every bundle has one.

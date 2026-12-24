@@ -52,6 +52,21 @@ public struct AppDatabase: Sendable {
                 );
                 """)
         }
+        migrator.registerMigration("v2") { db in
+            // App Updates: what the user chose for an app, and the newest
+            // version each feed offered; without one the feed couldn't be read.
+            try db.execute(sql: """
+                CREATE TABLE update_choices (
+                    bundle_id TEXT PRIMARY KEY NOT NULL,
+                    ignored_version TEXT,
+                    is_excluded INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE update_feeds (
+                    url TEXT PRIMARY KEY NOT NULL,
+                    item TEXT
+                );
+                """)
+        }
         return migrator
     }
 }

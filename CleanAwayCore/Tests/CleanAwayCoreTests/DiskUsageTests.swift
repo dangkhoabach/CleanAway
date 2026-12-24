@@ -204,6 +204,37 @@ import Testing
         #expect(DiskUsage.scan(root.appendingPathComponent("missing").path) == nil)
     }
 
+    /// Under 10 MB a folder is not kept in the tree; asked about, it still
+    /// gives its size.
+    @Test func aSmallAnchorFolderIsStillCounted() throws {
+        let root = try scratch()
+        defer { try? fileManager.removeItem(at: root) }
+        let logs = root.appendingPathComponent("Library/Logs")
+        try write(50_000, to: logs.appendingPathComponent("app.log"))
+        try write(80_000, to: root.appendingPathComponent("Library/other.bin"))
+
+        let found = try #require(DiskUsage.measure(root.path, marks: [logs.path, root.path + "/missing"]))
+        #expect(found.tree.children.isEmpty)
+        #expect(found.marked == [logs.path: try #require(FolderSize.allocatedBytes(of: logs.path))])
+        #expect(found.tree == DiskUsage.scan(root.path))
+    }
+
+    @Test func anUnreadableFolderIsCountedNotGuessed() throws {
+        let root = try scratch()
+        let closed = root.appendingPathComponent("a/closed")
+        defer {
+            try? fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: closed.path)
+            try? fileManager.removeItem(at: root)
+        }
+        try write(50_000, to: closed.appendingPathComponent("one.bin"))
+        try fileManager.setAttributes([.posixPermissions: 0o000], ofItemAtPath: closed.path)
+
+        let found = try #require(DiskUsage.measure(root.path, marks: [closed.path]))
+        #expect(found.unreadable == [DiskUsage.UnreadableFolder(path: closed.path, isUsersOwn: true)])
+        #expect(found.marked.isEmpty)
+        #expect(found.tree.bytes == 0)
+    }
+
     // MARK: - What a row may do
 
     /// What was moved to the Trash leaves the tree, and every folder above it shrinks by its size.

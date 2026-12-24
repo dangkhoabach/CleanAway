@@ -4,7 +4,8 @@ import SwiftUI
 
 /// What fills a folder, each folder opened in place: as a map, where a tile
 /// takes as much room as its item takes of the folder, or as a list, largest
-/// first. Both show the sizes of the same scan. Only the
+/// first. This Mac can also be sorted into kinds. All of them show the sizes
+/// of the same scan. Only the
 /// user's own things outside `~/Library` go to the Trash from here; an app's
 /// data, caches, build folders and device backups point to the page that
 /// cleans them, and the rest is only looked at. What is in iCloud Drive can
@@ -12,10 +13,10 @@ import SwiftUI
 struct DiskUsageTab: View {
     typealias Node = DiskUsage.Node
 
-    private enum Display: String { case map, list }
+    private enum Display: String { case map, list, kinds }
 
     @Bindable var model = DiskUsageModel.shared
-    @AppStorage("diskUsageDisplay") private var display = Display.map
+    @AppStorage("diskUsageDisplay") private var chosenDisplay = Display.map
     @State private var confirming: Node?
     /// The item whose details show beside the map; the largest until one is picked.
     @State private var picked: String?
@@ -24,6 +25,9 @@ struct DiskUsageTab: View {
     @State private var isNarrow = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+
+    /// Kinds are for This Mac only; any other folder shows its map.
+    private var display: Display { chosenDisplay == .kinds && model.breakdown == nil ? .map : chosenDisplay }
 
     var body: some View {
         content
@@ -58,9 +62,10 @@ struct DiskUsageTab: View {
         }
         if model.folder != nil {
             ToolbarItem(placement: .primaryAction) {
-                Picker("Show as", selection: $display) {
+                Picker("Show as", selection: Binding(get: { display }, set: { chosenDisplay = $0 })) {
                     Text("Map").tag(Display.map)
                     Text("List").tag(Display.list)
+                    if model.breakdown != nil { Text("Categories").tag(Display.kinds) }
                 }
                 .pickerStyle(.segmented)
                 .help("Show as")
@@ -100,6 +105,14 @@ struct DiskUsageTab: View {
                 Text("Shows what fills the folder, largest first, and opens each folder inside it. Press Scan.").foregroundStyle(Theme.secondaryText)
             } actions: {
                 MainButton("Scan") { model.startScan() }.controlSize(.large)
+            }
+        } else if display == .kinds, let breakdown = model.breakdown {
+            VStack(spacing: 0) {
+                snapshots.padding(.top, 4)
+                StorageKindsView(model: model, breakdown: breakdown) { path in
+                    model.reveal(path)
+                    chosenDisplay = .map
+                }
             }
         } else if let folder = model.folder {
             VStack(spacing: 0) {
@@ -251,7 +264,9 @@ struct DiskUsageTab: View {
         node.kind == .folder && node.isReadable && node.itemCount > 0
     }
 
-    private func percent(_ share: Double) -> String {
+    private func percent(_ share: Double) -> String { Self.percent(share, locale: locale) }
+
+    static func percent(_ share: Double, locale: Locale) -> String {
         // Rounded down to 0% it would read as taking nothing.
         share > 0 && share < 0.005 ? "<1%" : share.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
@@ -320,7 +335,7 @@ struct DiskUsageTab: View {
                 // Thinner than this it is only a line; the list has its items.
                 if let rest = map.rest, min(rest.width, rest.height) >= 14 {
                     Tile(title: Text("\(nodes.count - map.items.count + folder.smallerCount) smaller items"), systemImage: "ellipsis",
-                         amount: CleanupViewModel.formatBytes(map.restBytes), color: .rest, frame: rest) { display = .list }
+                         amount: CleanupViewModel.formatBytes(map.restBytes), color: .rest, frame: rest) { chosenDisplay = .list }
                 }
             }
             .id(model.trail)
@@ -446,7 +461,7 @@ struct DiskUsageTab: View {
                 }
                 if folder.smallerCount > 0 {
                     SideRow(symbol: "ellipsis", name: Text("\(folder.smallerCount) smaller items"), amount: CleanupViewModel.formatBytes(folder.smallerBytes),
-                            percent: percent(folder.share(of: folder.smallerBytes)), isSelected: false) { display = .list }
+                            percent: percent(folder.share(of: folder.smallerBytes)), isSelected: false) { chosenDisplay = .list }
                 }
             }
             .padding(8)
@@ -564,7 +579,7 @@ private struct SideRow: View {
 }
 
 /// How much of its folder an item takes.
-private struct ShareBar: View {
+struct ShareBar: View {
     let share: Double
 
     var body: some View {

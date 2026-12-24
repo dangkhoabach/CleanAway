@@ -202,6 +202,46 @@
         }
       }
     },
+    "%@ · Its feed couldn't be read": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Không đọc được feed"
+          }
+        }
+      }
+    },
+    "%@ · Its feed isn't sent over a secure connection": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Feed không dùng kết nối an toàn"
+          }
+        }
+      }
+    },
+    "%@ · Not checked": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Không kiểm tra"
+          }
+        }
+      }
+    },
+    "%@ · The versions can't be compared": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Không so được phiên bản"
+          }
+        }
+      }
+    },
     "%@, %@": {
       "localizations": {
         "vi": {
@@ -834,6 +874,26 @@
         }
       }
     },
+    "App Data": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu ứng dụng"
+          }
+        }
+      }
+    },
+    "App Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật ứng dụng"
+          }
+        }
+      }
+    },
     "App caches": {
       "extractionState": "manual",
       "localizations": {
@@ -907,6 +967,26 @@
         }
       }
     },
+    "Asking for the newest versions…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hỏi các bản mới nhất…"
+          }
+        }
+      }
+    },
+    "Asks the maker of each app that names a feed, as the app does when it checks by itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi nhà phát hành của từng ứng dụng có ghi feed, như khi ứng dụng đó tự kiểm tra."
+          }
+        }
+      }
+    },
     "Audio": {
       "extractionState": "manual",
       "localizations": {
@@ -968,6 +1048,16 @@
         }
       }
     },
+    "Backups of iPhones and iPads.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu iPhone và iPad."
+          }
+        }
+      }
+    },
     "Both are optional. After you allow Full Disk Access, macOS may ask to quit and reopen CleanAway.": {
       "localizations": {
         "vi": {
@@ -1000,6 +1090,16 @@
         }
       }
     },
+    "Build folders, simulators and documentation of Xcode.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục build, simulator và tài liệu của Xcode."
+          }
+        }
+      }
+    },
     "Cache folders in ~/Library/Application Support, rebuilt on demand": {
       "extractionState": "manual",
       "localizations": {
@@ -1007,6 +1107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các thư mục đệm trong ~/Library/Application Support, tạo lại khi cần"
+          }
+        }
+      }
+    },
+    "Caches and Temporary Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache và tệp tạm"
           }
         }
       }
@@ -1042,6 +1152,16 @@
         }
       }
     },
+    "Categories": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo loại"
+          }
+        }
+      }
+    },
     "Changed %@": {
       "localizations": {
         "vi": {
@@ -1058,6 +1178,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kiểm tra ngay"
+          }
+        }
+      }
+    },
+    "Check This App Again": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra lại ứng dụng này"
           }
         }
       }
@@ -1092,12 +1222,42 @@
         }
       }
     },
-    "Checks updates.dangkhoabach.vn once a day. Turning this off means updates only happen when you ask for them.": {
+    "Check once a day": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiểm tra updates.dangkhoabach.vn mỗi ngày một lần. Tắt đi thì chỉ cập nhật khi bạn yêu cầu."
+            "value": "Kiểm tra mỗi ngày một lần"
+          }
+        }
+      }
+    },
+    "Checked %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã kiểm tra %@"
+          }
+        }
+      }
+    },
+    "Checked just now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa kiểm tra"
+          }
+        }
+      }
+    },
+    "Checks updates.dangkhoabach.vn once a day for a new version of CleanAway. Turning this off means updates only happen when you ask for them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi ngày một lần, hỏi updates.dangkhoabach.vn xem CleanAway có bản mới không. Tắt đi thì chỉ cập nhật khi bạn yêu cầu."
           }
         }
       }
@@ -1193,6 +1353,16 @@
         }
       }
     },
+    "CleanAway can tell you, and take you to each app's own way of updating. It installs nothing. To find out, it goes online:": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway cho bạn biết và đưa bạn tới đúng chỗ cập nhật của từng ứng dụng, không tự cài gì. Để biết, CleanAway cần lên mạng:"
+          }
+        }
+      }
+    },
     "CleanAway can't open its database": {
       "localizations": {
         "vi": {
@@ -1230,6 +1400,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản sao các gói, tải lại khi cần"
+          }
+        }
+      }
+    },
+    "Closed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đóng"
           }
         }
       }
@@ -1283,6 +1463,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vẫn tiếp tục"
+          }
+        }
+      }
+    },
+    "Conversations and their attachments.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc trò chuyện và tệp đính kèm."
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chép"
+          }
+        }
+      }
+    },
+    "Copy Command": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép lệnh"
           }
         }
       }
@@ -1528,6 +1738,16 @@
         }
       }
     },
+    "Developer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhà phát triển"
+          }
+        }
+      }
+    },
     "Developer Tools": {
       "localizations": {
         "vi": {
@@ -1602,6 +1822,16 @@
         }
       }
     },
+    "Don't Check This App": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kiểm tra ứng dụng này"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "vi": {
@@ -1640,6 +1870,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Downloads"
+          }
+        }
+      }
+    },
+    "Downloads of macOS": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung macOS tải về"
+          }
+        }
+      }
+    },
+    "Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. The list of your apps is never sent anywhere.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải danh sách công khai của mọi cask Homebrew từ formulae.brew.sh rồi đối chiếu với ứng dụng của bạn ngay trên máy này. Danh sách ứng dụng của bạn không bao giờ được gửi đi đâu."
           }
         }
       }
@@ -1737,6 +1987,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mọi dự án tìm được đều mới được đụng tới gần hơn mức đó. Hãy chọn khoảng thời gian ngắn hơn."
+          }
+        }
+      }
+    },
+    "Everything Else": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần còn lại"
+          }
+        }
+      }
+    },
+    "Everything Storage Names": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các loại mục Dung lượng nêu tên"
           }
         }
       }
@@ -1921,6 +2191,26 @@
         }
       }
     },
+    "Folders only macOS itself can read: %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục chỉ macOS đọc được: %lld"
+          }
+        }
+      }
+    },
+    "For an app that names its own update feed, it reads that feed from the app's maker, as the app does when it checks by itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng nào ghi feed cập nhật riêng thì đọc feed đó từ nhà phát hành của nó, như khi ứng dụng tự kiểm tra."
+          }
+        }
+      }
+    },
     "Free": {
       "localizations": {
         "vi": {
@@ -1957,6 +2247,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tần suất"
+          }
+        }
+      }
+    },
+    "From the App Store": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ App Store"
+          }
+        }
+      }
+    },
+    "From the app's own feed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ feed của ứng dụng"
           }
         }
       }
@@ -2005,6 +2315,16 @@
         }
       }
     },
+    "Hide the folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn các thư mục"
+          }
+        }
+      }
+    },
     "History": {
       "localizations": {
         "vi": {
@@ -2046,6 +2366,16 @@
         }
       }
     },
+    "Homebrew catalogue": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh mục Homebrew"
+          }
+        }
+      }
+    },
     "Homebrew cleanup": {
       "localizations": {
         "vi": {
@@ -2062,6 +2392,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dự án để yên và thư mục build của chúng"
+          }
+        }
+      }
+    },
+    "Ignore This Version": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua bản này"
+          }
+        }
+      }
+    },
+    "Ignored": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bỏ qua"
           }
         }
       }
@@ -2113,6 +2463,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản ghi của bộ cài, được xoá cùng ứng dụng"
+          }
+        }
+      }
+    },
+    "It downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải danh sách công khai của mọi cask Homebrew từ formulae.brew.sh rồi đối chiếu với ứng dụng của bạn ngay trên máy này."
           }
         }
       }
@@ -2543,12 +2903,32 @@
         }
       }
     },
+    "Logs and Diagnostics": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log và chẩn đoán"
+          }
+        }
+      }
+    },
     "Look before cleaning: touched within the last week, too large to tell, or not checked by git.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xem kỹ trước khi dọn: mới đụng tới trong tuần qua, quá lớn để biết chắc, hoặc chưa được git kiểm tra."
+          }
+        }
+      }
+    },
+    "Look for new versions of other apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm bản mới của các ứng dụng khác"
           }
         }
       }
@@ -2593,6 +2973,36 @@
         }
       }
     },
+    "Made again as they are needed. Junk Files cleans the part that is safe to clean.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được tạo lại khi cần. Trang Tệp rác dọn phần dọn được an toàn."
+          }
+        }
+      }
+    },
+    "Mail": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mail"
+          }
+        }
+      }
+    },
+    "Major version": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản lớn"
+          }
+        }
+      }
+    },
     "Map": {
       "localizations": {
         "vi": {
@@ -2603,12 +3013,52 @@
         }
       }
     },
+    "Matched by name alone, so the newer version may be another app's.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ khớp theo tên, nên bản mới có thể là của ứng dụng khác."
+          }
+        }
+      }
+    },
     "Measuring… %@ so far": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang đo… đến giờ %@"
+          }
+        }
+      }
+    },
+    "Memory macOS moved to the disk. Most of it goes when the Mac restarts.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần bộ nhớ macOS chuyển xuống ổ. Khởi động lại máy thì phần lớn mất đi."
+          }
+        }
+      }
+    },
+    "Messages": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tin nhắn"
+          }
+        }
+      }
+    },
+    "Messages and attachments of the Mail app.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư và tệp đính kèm của ứng dụng Mail."
           }
         }
       }
@@ -2640,6 +3090,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thêm"
+          }
+        }
+      }
+    },
+    "More about %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm về %@"
           }
         }
       }
@@ -2789,6 +3249,16 @@
         }
       }
     },
+    "Music, TV, Books and Podcasts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhạc, TV, Sách và Podcast"
+          }
+        }
+      }
+    },
     "Name": {
       "extractionState": "manual",
       "localizations": {
@@ -2830,12 +3300,32 @@
         }
       }
     },
+    "Neither the catalogue of Homebrew nor any app's feed could be read. Check the network connection and try again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được danh mục Homebrew lẫn feed của ứng dụng nào. Kiểm tra kết nối mạng rồi thử lại."
+          }
+        }
+      }
+    },
     "Never": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không bao giờ"
+          }
+        }
+      }
+    },
+    "No Answer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có câu trả lời"
           }
         }
       }
@@ -2870,12 +3360,32 @@
         }
       }
     },
+    "No Update Source": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có nguồn để kiểm tra"
+          }
+        }
+      }
+    },
     "No app has installed a launch agent or daemon.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chưa ứng dụng nào cài launch agent hay daemon."
+          }
+        }
+      }
+    },
+    "No app with a newer version was found.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thấy ứng dụng nào có bản mới hơn."
           }
         }
       }
@@ -2996,6 +3506,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không có: simulator nào cũng còn runtime."
+          }
+        }
+      }
+    },
+    "Not Accounted For": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đo được"
           }
         }
       }
@@ -3150,6 +3670,16 @@
         }
       }
     },
+    "Notify me about new versions": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo cho tôi khi có bản mới"
+          }
+        }
+      }
+    },
     "Notify me when a removed app leaves files behind": {
       "localizations": {
         "vi": {
@@ -3261,6 +3791,36 @@
         }
       }
     },
+    "Open App": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ứng dụng"
+          }
+        }
+      }
+    },
+    "Open App Store": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở App Store"
+          }
+        }
+      }
+    },
+    "Open Download Page": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang tải"
+          }
+        }
+      }
+    },
     "Open EasyDock": {
       "localizations": {
         "vi": {
@@ -3321,6 +3881,16 @@
         }
       }
     },
+    "Open in Uninstall": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Gỡ ứng dụng"
+          }
+        }
+      }
+    },
     "Opened %@": {
       "localizations": {
         "vi": {
@@ -3338,6 +3908,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khác"
+          }
+        }
+      }
+    },
+    "Other Users and Shared": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Người dùng khác và Dùng chung"
+          }
+        }
+      }
+    },
+    "Other Volumes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume khác"
+          }
+        }
+      }
+    },
+    "Other folders of the disk": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các thư mục khác của ổ"
           }
         }
       }
@@ -3395,12 +3995,32 @@
         }
       }
     },
+    "Photos": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh"
+          }
+        }
+      }
+    },
     "Pick a folder and a size threshold, then press Scan.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chọn một thư mục và ngưỡng dung lượng, rồi bấm Quét."
+          }
+        }
+      }
+    },
+    "Possibly Newer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể có bản mới"
           }
         }
       }
@@ -3454,6 +4074,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đo lại"
+          }
+        }
+      }
+    },
+    "Read the update feeds of apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc feed cập nhật của ứng dụng"
           }
         }
       }
@@ -3758,6 +4388,16 @@
         }
       }
     },
+    "Settings, libraries and offline copies that apps keep. They go with the app, through Uninstall.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt, thư viện và bản ngoại tuyến mà ứng dụng giữ. Chúng đi cùng ứng dụng khi gỡ ở trang Gỡ ứng dụng."
+          }
+        }
+      }
+    },
     "Settings…": {
       "localizations": {
         "vi": {
@@ -3804,6 +4444,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "Show in Map": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem trong bản đồ"
+          }
+        }
+      }
+    },
+    "Show the folders": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện các thư mục"
           }
         }
       }
@@ -3870,6 +4530,16 @@
         }
       }
     },
+    "Sorted by CleanAway's own rules. Apple doesn't publish how Storage in System Settings counts, so its figures differ from these.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp theo quy tắc riêng của CleanAway. Apple không công bố cách mục Dung lượng trong Cài đặt Hệ thống tính, nên số ở đó khác số ở đây."
+          }
+        }
+      }
+    },
     "Sparkle": {
       "shouldTranslate": false
     },
@@ -3883,12 +4553,32 @@
         }
       }
     },
+    "Startup and Recovery": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khởi động và khôi phục"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Dừng"
+          }
+        }
+      }
+    },
+    "Stop Ignoring This Version": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thôi bỏ qua bản này"
           }
         }
       }
@@ -3935,6 +4625,56 @@
         }
       }
     },
+    "System Data": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu hệ thống"
+          }
+        }
+      }
+    },
+    "Takes space until the Trash is emptied.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn chiếm chỗ cho tới khi dọn sạch Thùng rác."
+          }
+        }
+      }
+    },
+    "The App Store updates these by itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store tự cập nhật các ứng dụng này."
+          }
+        }
+      }
+    },
+    "The Music folder, and what TV, Books and Podcasts downloaded.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục Nhạc và những gì TV, Sách, Podcast đã tải về."
+          }
+        }
+      }
+    },
+    "The Pictures folder, with the Photos library in it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục Hình ảnh, gồm cả thư viện Ảnh."
+          }
+        }
+      }
+    },
     "The Trash is emptied for good; everything else goes to the Trash.": {
       "localizations": {
         "vi": {
@@ -3951,6 +4691,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng"
+          }
+        }
+      }
+    },
+    "The app has an updater of its own.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng có trình cập nhật riêng."
           }
         }
       }
@@ -3985,6 +4735,26 @@
         }
       }
     },
+    "The apps in the Applications folders.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng trong các thư mục Ứng dụng."
+          }
+        }
+      }
+    },
+    "The catalogue of Homebrew couldn't be downloaded, so its answers are from an earlier check or missing.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tải được danh mục Homebrew, nên kết quả từ đó là của lần kiểm tra trước hoặc bị thiếu."
+          }
+        }
+      }
+    },
     "The database is at:": {
       "localizations": {
         "vi": {
@@ -4001,6 +4771,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ổ đĩa sắp đầy."
+          }
+        }
+      }
+    },
+    "The first number of the version is higher. It may have to be paid for.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số đầu của phiên bản cao hơn. Có thể phải trả tiền."
+          }
+        }
+      }
+    },
+    "The home folders of other people on this Mac, and the Shared folder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục nhà của người khác trên máy này và thư mục Dùng chung."
           }
         }
       }
@@ -4035,12 +4825,52 @@
         }
       }
     },
+    "The list of your apps is never sent anywhere.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách ứng dụng của bạn không bao giờ được gửi đi đâu."
+          }
+        }
+      }
+    },
+    "The newest version their makers offer for this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới nhất nhà phát hành có cho máy này."
+          }
+        }
+      }
+    },
     "The next build or install makes these folders again, which takes time and may need the network. A Python environment has to be made again by hand.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Lần build hoặc cài đặt tiếp theo sẽ tạo lại các thư mục này, mất thời gian và có thể cần mạng. Môi trường Python thì phải tự tạo lại bằng tay."
+          }
+        }
+      }
+    },
+    "The rest of the Library, tools installed outside Applications, and folders of macOS.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần còn lại của Library, công cụ cài ngoài thư mục Ứng dụng và các thư mục của macOS."
+          }
+        }
+      }
+    },
+    "The system itself. It can't be made smaller.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chính hệ điều hành. Không thu nhỏ được."
           }
         }
       }
@@ -4081,6 +4911,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Các bản này là clone: macOS chỉ lưu nội dung của chúng một lần trên ổ đĩa."
+          }
+        }
+      }
+    },
+    "These name no feed and aren't in the catalogue of Homebrew. Look for updates in the app itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ứng dụng này không ghi feed và không có trong danh mục Homebrew. Hãy tìm bản mới ngay trong ứng dụng."
           }
         }
       }
@@ -4157,6 +4997,16 @@
         }
       }
     },
+    "Turn On and Check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật và kiểm tra"
+          }
+        }
+      }
+    },
     "Turned off": {
       "localizations": {
         "vi": {
@@ -4207,12 +5057,42 @@
         }
       }
     },
+    "Up to Date": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã là bản mới nhất"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cập nhật"
+          }
+        }
+      }
+    },
+    "Updates available: %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có bản mới: %lld"
+          }
+        }
+      }
+    },
+    "Used on the disk, but in no folder that could be measured: folders CleanAway can't read, local snapshots, and what the file system keeps for itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chiếm chỗ trên ổ nhưng không nằm trong thư mục nào đo được: thư mục CleanAway không đọc được, snapshot trên máy và phần hệ thống tệp tự giữ."
           }
         }
       }
@@ -4259,6 +5139,16 @@
         }
       }
     },
+    "Virtual Memory": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ ảo"
+          }
+        }
+      }
+    },
     "Virtual machine": {
       "extractionState": "manual",
       "localizations": {
@@ -4286,6 +5176,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy ảo, và các model do Ollama, LM Studio và Hugging Face lưu."
+          }
+        }
+      }
+    },
+    "Voices, dictionaries, fonts and the models of Apple Intelligence. macOS manages them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giọng đọc, từ điển, phông chữ và mô hình của Apple Intelligence. macOS tự quản lý."
+          }
+        }
+      }
+    },
+    "Volumes on the same disk with a file system of their own.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các volume trên cùng ổ, có hệ thống tệp riêng."
           }
         }
       }
@@ -4330,6 +5240,16 @@
         }
       }
     },
+    "What apps and macOS write down about their work.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì ứng dụng và macOS ghi lại khi chạy."
+          }
+        }
+      }
+    },
     "What apps run in the background, even when they're closed. Your own agents can be turned off here and stay off; the others are switched in System Settings, which apps can't turn back on behind your back.": {
       "localizations": {
         "vi": {
@@ -4340,12 +5260,42 @@
         }
       }
     },
-    "When a scheduled cleanup finishes, and when an app dragged to the Trash left files behind.": {
+    "What iCloud Drive keeps on this Mac.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khi một lần dọn theo lịch xong, và khi một app kéo vào Thùng rác còn để lại file."
+            "value": "Phần iCloud Drive giữ trên máy Mac này."
+          }
+        }
+      }
+    },
+    "What the Mac starts from, macOS Recovery and prepared updates.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần để máy khởi động, macOS Recovery và bản cập nhật đã chuẩn bị."
+          }
+        }
+      }
+    },
+    "When a scheduled cleanup finishes, when an app dragged to the Trash left files behind, and about new versions of apps if you ask for that.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một lần dọn theo lịch xong, khi ứng dụng bị kéo vào Thùng rác còn để lại tệp, và khi có bản mới của ứng dụng nếu bạn bật."
+          }
+        }
+      }
+    },
+    "Which apps have a new version?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng nào có bản mới?"
           }
         }
       }
@@ -4414,6 +5364,36 @@
         }
       }
     },
+    "You can turn it off again in Settings.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể tắt lại trong Cài đặt."
+          }
+        }
+      }
+    },
+    "You chose not to hear about these.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã chọn không nhận tin về các ứng dụng này."
+          }
+        }
+      }
+    },
+    "Your home folder, without its Library and the kinds listed here.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục nhà của bạn, không tính Library và các loại nêu ở đây."
+          }
+        }
+      }
+    },
     "Your own files and apps. A bigger tile takes more space, and nothing goes without you.": {
       "localizations": {
         "vi": {
@@ -4440,6 +5420,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "agent cho mọi người dùng"
+          }
+        }
+      }
+    },
+    "iCloud Drive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive"
+          }
+        }
+      }
+    },
+    "iOS Files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp iOS"
           }
         }
       }
@@ -4504,6 +5504,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản cập nhật iPhone"
+          }
+        }
+      }
+    },
+    "kind.applications": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng"
+          }
+        }
+      }
+    },
+    "kind.documents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài liệu"
+          }
+        }
+      }
+    },
+    "macOS": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS"
+          }
+        }
+      }
+    },
+    "macOS can free %@ of the disk by itself when it needs the space.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS tự giải phóng được %@ khi cần chỗ."
           }
         }
       }

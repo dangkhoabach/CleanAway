@@ -19,14 +19,30 @@ final class DiskUsageModel {
     static let thisMac = ScanRoot(title: "This Mac", path: "/")
     nonisolated static let dataVolume = "/System/Volumes/Data"
 
+    /// The startup disk as APFS tells it, beside what the folders hold.
+    struct Volumes: Sendable {
+        let container: ApfsContainer
+        /// The devices `/` and the data volume are mounted from.
+        let system: String
+        let data: String
+        /// What macOS frees by itself when the space is needed.
+        let purgeable: Int64
+    }
+
     private let homeDirectory: String
+    private let dataVolume: String
+    private let readVolumes: @Sendable () -> Volumes?
     private let trash: @Sendable (URL) throws -> Void
     private let evict: @Sendable (URL) throws -> Void
 
     init(homeDirectory: String = NSHomeDirectory(),
+         dataVolume: String = DiskUsageModel.dataVolume,
+         readVolumes: @escaping @Sendable () -> Volumes? = { DiskUsageModel.readVolumes() },
          trash: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) },
          evict: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.evictUbiquitousItem(at: $0) }) {
         self.homeDirectory = homeDirectory
+        self.dataVolume = dataVolume
+        self.readVolumes = readVolumes
         self.trash = trash
         self.evict = evict
         let fileManager = FileManager.default
@@ -52,6 +68,15 @@ final class DiskUsageModel {
     private(set) var apps: [AppFootprint] = []
     /// Time Machine's snapshots on this Mac, read with a scan of This Mac.
     private(set) var snapshotDates: [Date]?
+    /// This Mac sorted into kinds, from the scan the tree comes from.
+    private(set) var breakdown: StorageBreakdown?
+    private(set) var purgeableBytes: Int64 = 0
+    /// The folders of This Mac the scan couldn't list.
+    private(set) var unreadable: [DiskUsage.UnreadableFolder] = []
+    /// What the folders that decide a kind hold, by their path from `/`.
+    private var marked: [String: Int64] = [:]
+    /// What went from the tree to the Trash since the scan: still on the disk.
+    private var trashedBytes: Int64 = 0
     /// The items of the folder shown that are in iCloud Drive, by path.
     private(set) var inICloud: Set<String> = []
     private var scanTask: Task<Void, Never>?
@@ -67,26 +92,33 @@ final class DiskUsageModel {
         forgetScan()
         isScanning = true
         let isThisMac = rootPath == Self.thisMac.path
-        let walked = isThisMac ? Self.dataVolume : rootPath
-        let homeDirectory = homeDirectory
+        let walked = isThisMac ? dataVolume : rootPath
+        let homeDirectory = homeDirectory, readVolumes = readVolumes
+        let marks = isThisMac ? Set(StorageBreakdown.folders(homeDirectory: homeDirectory).keys.map { walked + $0 }) : []
         let (stream, continuation) = AsyncStream.makeStream(of: Node.self)
-        let walk = Task.detached(priority: .userInitiated) { () -> Node? in
+        let walk = Task.detached(priority: .userInitiated) { () -> DiskUsage.Measurement? in
             defer { continuation.finish() }
             let cloud = Self.cloudFolders(homeDirectory: homeDirectory)
-            return DiskUsage.scan(walked, cloudFolders: isThisMac ? Set(cloud.map { Self.dataVolume + $0 }) : cloud,
-                                  isCancelled: { Task.isCancelled }, onChild: { continuation.yield($0) })
+            return DiskUsage.measure(walked, marks: marks, cloudFolders: isThisMac ? Set(cloud.map { walked + $0 }) : cloud,
+                                     isCancelled: { Task.isCancelled }, onChild: { continuation.yield($0) })
         }
         scanTask = Task { [weak self] in
             await withTaskCancellationHandler {
                 for await child in stream where !Task.isCancelled { self?.measured.append(child) }
                 let found = await walk.value
+                let volumes = isThisMac ? await Task.detached(priority: .userInitiated) { readVolumes() }.value : nil
                 guard !Task.isCancelled, let self else { return }
-                self.tree = found
+                self.tree = found?.tree
+                if isThisMac, let found {
+                    self.marked = Dictionary(uniqueKeysWithValues: found.marked.map { (String($0.key.dropFirst(walked.count)), $0.value) })
+                    self.unreadable = found.unreadable
+                    self.sortIntoKinds(volumes)
+                }
                 self.measured = []
                 self.hasScanned = true
                 self.isScanning = false
                 self.findICloudItems()
-                if walked == Self.dataVolume {
+                if isThisMac {
                     self.snapshotDates = await Task.detached(priority: .utility) { Self.readSnapshotDates() }.value
                 }
                 if self.apps.isEmpty { self.apps = await CleanupViewModel.shared.appFootprints() }
@@ -110,6 +142,58 @@ final class DiskUsageModel {
         trail = []
         snapshotDates = nil
         inICloud = []
+        breakdown = nil
+        purgeableBytes = 0
+        unreadable = []
+        marked = [:]
+        trashedBytes = 0
+    }
+
+    /// Without the figures of APFS there are no kinds: the volumes beside
+    /// the folders would be missing without a word.
+    private func sortIntoKinds(_ volumes: Volumes?) {
+        purgeableBytes = volumes?.purgeable ?? 0
+        breakdown = volumes.flatMap { volumes in
+            tree.map {
+                StorageBreakdown(marked: marked, measured: $0.bytes + trashedBytes, homeDirectory: homeDirectory, container: volumes.container,
+                                 system: volumes.system, data: volumes.data)
+            }
+        }
+    }
+
+    /// After an item left its folder: its kind gets smaller with the tree,
+    /// and the Trash larger when it went there.
+    func takeOutOfKinds(_ path: String, bytes: Int64, toTrash: Bool) async {
+        guard breakdown != nil else { return }
+        func add(_ bytes: Int64, at path: String) {
+            for folder in marked.keys where path == folder || path.hasPrefix(folder + "/") { marked[folder]! += bytes }
+        }
+        add(-bytes, at: path)
+        if toTrash {
+            add(bytes, at: homeDirectory + "/.Trash")
+            trashedBytes += bytes
+        }
+        let readVolumes = readVolumes
+        sortIntoKinds(await Task.detached(priority: .userInitiated) { readVolumes() }.value)
+    }
+
+    /// The names from the root down to `path`, seen from `/`; nil when the
+    /// tree doesn't keep it or it can't be opened.
+    func trail(to path: String) -> [String]? {
+        guard rootPath == Self.thisMac.path, var node = tree else { return nil }
+        let names = path.split(separator: "/").map(String.init)
+        for name in names {
+            guard let next = node.children.first(where: { $0.name == name }), next.kind == .folder, next.isReadable else { return nil }
+            node = next
+        }
+        return names
+    }
+
+    /// Opens a folder of This Mac at once, however deep it is.
+    func reveal(_ path: String) {
+        guard let names = trail(to: path) else { return }
+        trail = names
+        findICloudItems()
     }
 
     func open(_ node: Node) {
@@ -166,6 +250,7 @@ final class DiskUsageModel {
         switch outcome {
         case true?:
             tree = tree?.removing(names)
+            await takeOutOfKinds(path, bytes: node.bytes, toTrash: true)
             let message = String(localized: "Moved \(CleanupViewModel.formatBytes(node.bytes)) to the Trash.", bundle: AppLocale.bundle)
             await CleanupViewModel.shared.report(message, kind: .files, bytes: node.bytes, items: [node.name], left: [])
         case false?:
@@ -193,6 +278,23 @@ final class DiskUsageModel {
     nonisolated static func readSnapshotDates() -> [Date]? {
         DeveloperToolsCleaner.run("/usr/bin/tmutil", ["listlocalsnapshotdates", "/"], timeout: 10)
             .map { DiskUsage.snapshotDates(inListing: $0) }
+    }
+
+    /// Nil when `diskutil` couldn't tell.
+    nonisolated static func readVolumes() -> Volumes? {
+        guard let list = DeveloperToolsCleaner.run("/usr/sbin/diskutil", ["apfs", "list", "-plist"], timeout: 20),
+              let system = device(mountedAt: "/"), let data = device(mountedAt: dataVolume),
+              let container = ApfsContainer(plist: Data(list.utf8), holding: system)
+        else { return nil }
+        let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey])
+        let purgeable = (values?.volumeAvailableCapacityForImportantUsage ?? 0) - Int64(values?.volumeAvailableCapacity ?? 0)
+        return Volumes(container: container, system: system, data: data, purgeable: max(0, purgeable))
+    }
+
+    nonisolated private static func device(mountedAt path: String) -> String? {
+        var info = statfs()
+        guard statfs(path, &info) == 0 else { return nil }
+        return withUnsafeBytes(of: &info.f_mntfromname) { String(cString: $0.assumingMemoryBound(to: CChar.self).baseAddress!) }
     }
 
     /// One resource value an item, read again whenever a folder opens.
@@ -252,6 +354,7 @@ final class DiskUsageModel {
         switch outcome {
         case true?:
             tree = tree?.removing(names)
+            await takeOutOfKinds(path, bytes: node.bytes, toTrash: false)
             CleanupViewModel.shared.statusMessage =
                 String(localized: "Removed the download of \(node.name), \(CleanupViewModel.formatBytes(node.bytes)). It stays in iCloud Drive.", bundle: AppLocale.bundle)
         case false?:

@@ -115,6 +115,8 @@ struct LocalizedAlertText: AlertTextLocalizing {
                 body += " " + String(localized: "Not fully cleared: \(skipped.joined(separator: ", ")).", bundle: bundle)
             }
             return (String(localized: "Scheduled cleanup finished", bundle: bundle), body)
+        case .updatesFound(let apps):
+            return (String(localized: "Updates available: \(apps.count)", bundle: bundle), apps.joined(separator: ", "))
         }
     }
 }

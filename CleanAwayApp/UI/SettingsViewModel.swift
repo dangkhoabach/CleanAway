@@ -64,5 +64,6 @@ final class SettingsViewModel {
     static func startsSendingNotifications(from old: AppSettings, to new: AppSettings) -> Bool {
         (!old.cleanupScheduleEnabled && new.cleanupScheduleEnabled)
             || (!old.removedAppAlerts && new.removedAppAlerts)
+            || (!old.updateAlerts && new.updateAlerts)
     }
 }

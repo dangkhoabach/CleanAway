@@ -33,6 +33,9 @@ are in scope:
 - **Imported data:** reading EasyDock's database doing anything but reading it, or a crafted
   database there making CleanAway clean what the user did not choose.
 - **Updates:** installing an update that is not signed with the release key.
+- **App Updates:** any request before it is turned on, one that says which apps or versions are on
+  the Mac, or one that isn't `https`; a crafted feed or catalogue making CleanAway do anything but
+  show a version, a link to a web page or the text of a Homebrew command.
 
 Out of scope:
 

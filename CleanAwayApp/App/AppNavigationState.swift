@@ -15,7 +15,7 @@ final class AppNavigationState {
 
     /// The routes CleanAway's notifications carry: `/junk` after a
     /// scheduled cleanup, `/uninstall/<bundle ID>` for an app removed with
-    /// files left behind.
+    /// files left behind, `/updates` for newer versions of apps.
     func handleNotificationRoute(_ route: String) {
         let removedApp = "/uninstall/"
         if route.hasPrefix(removedApp) {
@@ -24,5 +24,6 @@ final class AppNavigationState {
             return
         }
         if route == "/junk" { sidebarSelection = .junk }
+        if route == "/updates" { sidebarSelection = .appUpdates }
     }
 }

@@ -218,3 +218,112 @@ import Testing
         #expect(model.folder?.children.map(\.name) == ["big.bin"])
     }
 }
+
+/// This Mac sorted into kinds, on a made-up data volume.
+@MainActor
+@Suite struct StorageKindsTests {
+    private let fileManager = FileManager.default
+    private let megabyte: Int64 = 1_048_576
+
+    /// A data volume with the home folder of a made-up user in it.
+    private func scratchVolume() throws -> URL {
+        let volume = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath().appendingPathComponent("StorageKindsTests-\(UUID().uuidString)")
+        for (path, megabytes) in [("Applications/Sample.app/Contents/binary", 14), ("Users/sample/Documents/film.mov", 20),
+                                  ("Users/sample/Library/Caches/com.example.sample/cache.db", 12), ("Users/sample/.Trash/old.zip", 1),
+                                  ("Users/sample/Library/Application Support/Sample/data.bin", 16), ("private/var/log/system.log", 1)] {
+            let url = volume.appendingPathComponent(path)
+            try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(repeating: 1, count: megabytes * Int(megabyte)).write(to: url)
+        }
+        return volume
+    }
+
+    private func model(_ volume: URL) -> DiskUsageModel {
+        let list = #"""
+        <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Containers</key><array><dict>
+        <key>ContainerReference</key><string>disk3</string><key>CapacityCeiling</key><integer>1000000000</integer>
+        <key>CapacityFree</key><integer>700000000</integer><key>Volumes</key><array>
+        <dict><key>DeviceIdentifier</key><string>disk3s1</string><key>Roles</key><array><string>Data</string></array><key>CapacityInUse</key><integer>150000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk3s3</string><key>Roles</key><array><string>System</string></array><key>CapacityInUse</key><integer>100000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk3s6</string><key>Roles</key><array><string>VM</string></array><key>CapacityInUse</key><integer>30000000</integer></dict>
+        </array></dict></array></dict></plist>
+        """#
+        return DiskUsageModel(homeDirectory: "/Users/sample", dataVolume: volume.path, readVolumes: {
+            ApfsContainer(plist: Data(list.utf8), holding: "/dev/disk3s3s1").map {
+                .init(container: $0, system: "/dev/disk3s3s1", data: "/dev/disk3s1", purgeable: 5_000_000)
+            }
+        })
+    }
+
+    private func scan(_ model: DiskUsageModel, root: String = "/") async throws {
+        model.rootPath = root
+        model.startScan()
+        for _ in 0..<200 where model.isScanning { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(!model.isScanning)
+    }
+
+    @Test func categoriesUseTheSameScanAsTheMap() async throws {
+        let volume = try scratchVolume()
+        defer { try? fileManager.removeItem(at: volume) }
+        let model = model(volume)
+        try await scan(model)
+        let tree = try #require(model.tree), breakdown = try #require(model.breakdown)
+
+        #expect(breakdown.bytes[.applications] == tree.children.first { $0.name == "Applications" }?.bytes)
+        #expect(breakdown.bytes[.caches]! >= 12 * megabyte && breakdown.bytes[.appData]! >= 16 * megabyte)
+        // Too small to be kept in the map, still in their kinds.
+        #expect(breakdown.bytes[.logs]! >= megabyte && breakdown.bytes[.trash]! >= megabyte)
+        #expect(breakdown.bytes.values.reduce(0, +) == tree.bytes + 130_000_000)
+        #expect(breakdown.bytes.values.reduce(0, +) + breakdown.notAccountedFor == breakdown.used)
+        #expect(model.purgeableBytes == 5_000_000)
+    }
+
+    @Test func aCategoryOpensItsPageOrItsFolder() async throws {
+        let volume = try scratchVolume()
+        defer { try? fileManager.removeItem(at: volume) }
+        let model = model(volume)
+        try await scan(model)
+
+        #expect(StorageBreakdown.Kind.caches.page == .junkFiles)
+        #expect(StorageBreakdown.Kind.applications.page == .uninstall)
+        #expect(StorageBreakdown.Kind.iosFiles.page == .deviceBackups)
+        #expect(StorageBreakdown.Kind.systemAssets.page == nil)
+        let caches = try #require(model.breakdown?.folders[.caches]?.first)
+        model.reveal(caches.path)
+        #expect(model.trail == ["Users", "sample", "Library", "Caches"])
+        #expect(model.folder?.bytes == caches.bytes)
+        // Too small for the map: the page stays where it is.
+        #expect(model.trail(to: "/private/var/log") == nil)
+        model.reveal("/private/var/log")
+        #expect(model.trail == ["Users", "sample", "Library", "Caches"])
+        model.reveal("/")
+        #expect(model.trail.isEmpty)
+    }
+
+    @Test func categoriesShowOnlyForThisMac() async throws {
+        let volume = try scratchVolume()
+        defer { try? fileManager.removeItem(at: volume) }
+        let model = model(volume)
+        try await scan(model, root: volume.path + "/Users/sample")
+        #expect(model.tree != nil && model.breakdown == nil && model.unreadable.isEmpty)
+        try await scan(model)
+        #expect(model.breakdown != nil)
+        model.rootPath = volume.path + "/Users/sample"
+        #expect(model.breakdown == nil)
+    }
+
+    /// Moved to the Trash, a file is still on the disk.
+    @Test func whatGoesToTheTrashChangesItsKind() async throws {
+        let volume = try scratchVolume()
+        defer { try? fileManager.removeItem(at: volume) }
+        let model = model(volume)
+        try await scan(model)
+        let before = try #require(model.breakdown)
+        model.reveal("/Users/sample/Documents")
+        let film = try #require(model.folder?.children.first)
+        await model.takeOutOfKinds("/Users/sample/Documents/film.mov", bytes: film.bytes, toTrash: true)
+        let after = try #require(model.breakdown)
+        #expect(after.bytes[.trash] == before.bytes[.trash]! + film.bytes)
+        #expect((before.bytes[.documents] ?? 0) - (after.bytes[.documents] ?? 0) == film.bytes)
+    }
+}

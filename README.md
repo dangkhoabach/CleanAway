@@ -5,7 +5,8 @@
 Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) that finds
 caches, build leftovers, large and duplicate files, iPhone and iPad backups, old downloads and
 what removed apps left behind, measures what fills the disk folder by folder, shows you all of
-it first, and moves only what you tick to the Trash.
+it first, and moves only what you tick to the Trash. It can also tell you which of your apps
+have a newer version.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: 38.9 GB ready to clean, the disk as a bar in four parts, and what is worth a look as tiles"></picture>
 
@@ -48,6 +49,10 @@ it first, and moves only what you tick to the Trash.
   `~/Library` and the system is only shown. A file or folder in iCloud Drive can have its
   download removed once all of it is in iCloud. With the whole Mac, Time Machine's local
   snapshots are listed, which macOS removes by itself when it needs the space.
+- **Disk Usage, by category.** The same measurement of the whole Mac sorted into kinds, to see
+  what "System Data" in System Settings is made of: app data, caches, logs, virtual memory, what
+  macOS starts from and downloads for itself, and the part no folder accounts for. Each kind
+  opens into the folders behind it, with their size, and points to the page that can clean it.
 - **Old Downloads.** What was added to Downloads longer ago than you choose.
 - **Uninstall.** Every app with its size and when it was last opened, removed several at once
   with everything they left: what is named after the app, its helpers or its app groups, its
@@ -55,6 +60,12 @@ it first, and moves only what you tick to the Trash.
   installer records, with your password once. CleanAway notices an app you drag to the Trash,
   even one removed while CleanAway wasn't running, and finds what apps removed long ago left
   behind.
+- **App Updates.** Off until you turn it on. Which of your apps have a newer version, from the
+  update feed an app names or the catalogue of Homebrew, with the way to it: the app's own
+  updater, the command of Homebrew for an app it installed, or the maker's page. It installs
+  nothing itself. A new major version is marked, since it may have to be paid for; an app matched
+  by its name alone is listed apart and not counted. One version or a whole app can be ignored,
+  and a check once a day, with a notification, is a choice of its own.
 - **Background Items.** The launch agents and daemons apps installed, with their app, whether
   they run and their memory; your own can be switched off.
 - **History.** What each of the last hundred cleans took, and what it left and why.
@@ -91,6 +102,10 @@ what is marked to check first. It runs in English and Vietnamese, light and dark
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/disk-usage-apps-dark.webp"><img src="docs/screenshots/disk-usage-apps-light.webp" alt="Disk Usage inside Application Support, as a list: each app's data with a button to uninstall it"></picture></td>
   </tr>
   <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/categories-dark.webp"><img src="docs/screenshots/categories-light.webp" alt="Disk Usage by category: 171.46 GB of System Data taken apart into app data, caches, what macOS downloads and starts from, and the part no folder accounts for"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/app-updates-dark.webp"><img src="docs/screenshots/app-updates-light.webp" alt="App Updates: four apps with a newer version, each with a button to its own way of updating"></picture></td>
+  </tr>
+  <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history-light.webp" alt="History: what each clean took and what it left"></picture></td>
   </tr>
@@ -119,7 +134,7 @@ Every page works without a permission. These are used when you allow them:
 | :--- | :--- | :--- |
 | Full Disk Access | Seeing what is in the Trash and measuring it; listing the iPhone and iPad backups; measuring the folders macOS protects in Disk Usage | Emptying the Trash is asked of Finder instead; backups aren't listed; those folders show as needing it |
 | Automation (Finder) | Emptying the Trash when CleanAway can't read it | Asked the first time; the Trash stays as it is |
-| Notifications | The scheduled cleanup's report, an app removed with files left | Asked when you turn the schedule on, or the first time an app is removed |
+| Notifications | The scheduled cleanup's report, an app removed with files left, new versions of apps if you ask for them | Asked when you turn one of these on, or the first time an app is removed |
 | Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
 
 CleanAway is not sandboxed: reading other apps' caches, logs and leftovers and moving them to the
@@ -140,8 +155,17 @@ Applications.
 
 ## Privacy
 
-- No account, no telemetry, no analytics. The only network request is the update check
-  (Sparkle) to `updates.dangkhoabach.vn`, which can be turned off in Settings.
+- No account, no telemetry, no analytics. CleanAway uses the network for two things, and each
+  can be turned off in Settings:
+  - its own update check (Sparkle) to `updates.dangkhoabach.vn`;
+  - App Updates, once you turn it on. It downloads the public list of all Homebrew casks from
+    `formulae.brew.sh` and compares it with your apps on your Mac. For an app that names its own
+    update feed, it reads that feed from the app's maker, as the app does when it checks by
+    itself. The list of your apps is never sent anywhere.
+- App Updates asks over `https` only, without cookies and without saying which version you have.
+  Reading the feeds has a switch of its own, and an app you exclude isn't asked about. Every
+  request is made in one file,
+  [`UpdateNetwork.swift`](CleanAwayApp/Updates/UpdateNetwork.swift).
 - The history keeps, for the last hundred cleans, the names of what was taken and of what was
   left, in CleanAway's database on your Mac. Looking for copies reads the files it compares;
   nothing of them is kept.
@@ -149,7 +173,8 @@ Applications.
   version, the date, whether the backup is encrypted and whether it is finished; the device's
   identifier only groups its backups and is not kept. What is inside a backup is never opened.
   A backup moved to the Trash goes into the history by its device's name and date.
-- What Disk Usage measured stays in memory until CleanAway quits; it is never saved.
+- What Disk Usage measured stays in memory until CleanAway quits; it is never saved. What App
+  Updates was told, and the versions you ignore, are kept on your Mac.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
   sizes, not the names of your files.
 
@@ -165,6 +190,12 @@ Applications.
   volume, not the read-only system volume. In iCloud Drive, and in Desktop and Documents when
   they are kept there, a file counts in full: iCloud keeps a hidden copy of each file it
   uploads that shares its storage, and lets it go when the download is removed.
+- The categories of Disk Usage follow CleanAway's own rules: Apple doesn't publish how Storage in
+  System Settings counts, so the figures differ. Folders only macOS can read, local snapshots and
+  what the file system keeps for itself have no folder to show and are given as one figure.
+- App Updates knows an app only if it names a feed or is in the catalogue of Homebrew; the rest
+  are listed as having no source. Apps from the App Store are left to the App Store. The
+  catalogue can be some days behind a maker, or list a version offered only to some at first.
 - A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
   what it moved there itself, checked by the file's disk and identity, never something else that
   took the same name.
@@ -173,11 +204,11 @@ Applications.
 
 - **`CleanAwayCore`** (Swift package: Foundation and GRDB): settings, the scheduler, the cleanup
   rules (what each location is, what is protected, what a project may lose, which files are
-  copies of each other, what fills a folder and what each of its items may do), the list of what
-  CleanAway moved to the Trash, the history, and the import from EasyDock. It is tested
-  headless.
+  copies of each other, what fills a folder and what each of its items may do, what kind of data
+  it is), the comparison of app versions, the list of what CleanAway moved to the Trash, the
+  history, and the import from EasyDock. It is tested headless.
 - **`CleanAwayApp`** (SwiftUI and AppKit): the menu bar panel, the main window, and the code that
-  measures, moves to the Trash, uninstalls and reads launch items.
+  measures, moves to the Trash, uninstalls, reads launch items and looks for updates.
 - GRDB and Sparkle are pinned in `Package.resolved`. The names of the cache folders CleanAway
   leaves alone come from [Purge](https://github.com/jithin-sabu/purge-app). Their licenses are
   in Settings › Third-Party Software and in
@@ -205,7 +236,8 @@ xcodebuild test -project CleanAway.xcodeproj -scheme CleanAwayApp -destination '
 ```
 
 Every test that moves or deletes files does so in a temporary folder of its own. As the tests'
-host the app opens a database of its own and starts nothing that cleans.
+host the app opens a database of its own, makes no network request and starts nothing that
+cleans.
 
 `./scripts/render-pages.sh <folder>` draws every page and the menu bar panel to PNG files, in
 English and light and in Vietnamese and dark, from a home folder of sample files it makes for

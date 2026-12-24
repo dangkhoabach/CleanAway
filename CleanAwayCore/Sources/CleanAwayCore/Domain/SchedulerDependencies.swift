@@ -17,3 +17,11 @@ public protocol CleanupRunning: Sendable {
     /// not be fully cleared.
     func clean(_ targets: [JunkTarget]) async -> (bytes: Int64, skipped: [String])
 }
+
+/// Looks for newer versions of the installed apps. Implemented by the app
+/// target, which reads the apps and the network.
+public protocol UpdateChecking: Sendable {
+    /// The apps with a newer version, each with that version; nil when the
+    /// check couldn't be made.
+    func check() async -> [(app: String, version: String)]?
+}

@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 
 /// The work CleanAway does on its own: the scheduled cleanup when it is due,
-/// and deleting for good what it moved to the Trash once that is old enough.
+/// deleting for good what it moved to the Trash once that is old enough, and
+/// the daily look for newer versions of apps when the user turned it on.
 ///
 /// The app calls `tick()` on a fixed interval, at launch and again on wake;
 /// this type owns no loop of its own.
@@ -21,6 +22,9 @@ public actor CleanupScheduler {
     /// scheduler simply never cleans, which is the correct fallback for a
     /// file-deleting job.
     private let cleanupRunner: CleanupRunning?
+    /// Nil in tests that don't exercise it: then nothing is ever checked.
+    private let updateChecker: UpdateChecking?
+    private let updateStore: UpdateStore
 
     /// The scheduled cleanup in progress, if any. Kept out of `tick()`
     /// because measuring and trashing caches can take minutes — see
@@ -28,6 +32,7 @@ public actor CleanupScheduler {
     private var cleanupTask: Task<Void, Never>?
     /// Deleting what CleanAway moved to the Trash, once it is old enough.
     private var purgeTask: Task<Void, Never>?
+    private var updateTask: Task<Void, Never>?
     private var lastPurgeCheck: Date?
     /// Guards `tick()` against re-entering while a previous run is suspended
     /// — see the comment on `tick()` itself.
@@ -37,13 +42,16 @@ public actor CleanupScheduler {
         dbQueue: DatabaseQueue,
         notifier: NotificationSending,
         cleanupRunner: CleanupRunning? = nil,
+        updateChecker: UpdateChecking? = nil,
         alertText: AlertTextLocalizing = EnglishAlertText()
     ) {
         self.settingsRepo = SettingsRepository(dbQueue: dbQueue)
         self.stateStore = SchedulerStateStore(dbQueue: dbQueue)
         self.ledger = TrashLedger(dbQueue: dbQueue)
         self.history = CleanupHistory(dbQueue: dbQueue)
+        self.updateStore = UpdateStore(dbQueue: dbQueue)
         self.notifier = notifier
+        self.updateChecker = updateChecker
         // No production default: cleanup deletes files, so it runs only
         // where a host has explicitly wired it up.
         self.cleanupRunner = cleanupRunner
@@ -51,10 +59,11 @@ public actor CleanupScheduler {
     }
 
     /// Waits for work that `tick()` deliberately hands off rather than
-    /// awaits — today only the scheduled cleanup. Internal, for tests.
+    /// awaits. Internal, for tests.
     func waitForBackgroundWork() async {
         await cleanupTask?.value
         await purgeTask?.value
+        await updateTask?.value
     }
 
     /// Runs one cycle immediately — used both by the app's periodic loop and
@@ -75,6 +84,7 @@ public actor CleanupScheduler {
 
         await maybeRunScheduledCleanup()
         maybePurgeTrash(now: now)
+        maybeCheckForUpdates(now: now)
     }
 
     // MARK: - Scheduled cleanup
@@ -173,6 +183,40 @@ public actor CleanupScheduler {
 
     private func finishPurgeTask() {
         purgeTask = nil
+    }
+
+    // MARK: - App updates
+
+    /// At most once in 24 hours, a check made by hand counted too, and only
+    /// with both switches on.
+    private func maybeCheckForUpdates(now: Date) {
+        guard updateTask == nil, let updateChecker,
+              let settings = try? settingsRepo.load(), settings.updateChecksEnabled, settings.updateChecksDaily
+        else { return }
+        // A date in the future comes from a clock that was set back.
+        for last in [try? updateStore.lastCheck(), try? updateStore.lastAttempt()] {
+            if let last, last <= now, now.timeIntervalSince(last) < 86_400 { return }
+        }
+        // Marked before the work: without a network it is tried again
+        // tomorrow, not every quarter of an hour.
+        try? updateStore.setLastAttempt(now)
+        updateTask = Task { [weak self] in
+            if let found = await updateChecker.check() { await self?.announceUpdates(found, isAsked: settings.updateAlerts) }
+            await self?.finishUpdateTask()
+        }
+    }
+
+    /// Tells about each version once.
+    private func announceUpdates(_ found: [(app: String, version: String)], isAsked: Bool) async {
+        let known = (try? updateStore.announced()) ?? []
+        let fresh = found.filter { !known.contains($0.app + " " + $0.version) }
+        try? updateStore.setAnnounced(Set(found.map { $0.app + " " + $0.version }))
+        guard isAsked, !fresh.isEmpty else { return }
+        await notify(.updatesFound(apps: fresh.map(\.app)), route: "/updates")
+    }
+
+    private func finishUpdateTask() {
+        updateTask = nil
     }
 
     /// The single funnel every alert goes through. There is no in-app switch

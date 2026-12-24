@@ -7,6 +7,8 @@ import Foundation
 public enum AlertMessage: Sendable, Equatable {
     /// `freed` is already formatted (`ByteCountFormatter`).
     case cleanupFinished(freed: String, locations: Int, skipped: [String])
+    /// The apps a daily check found a newer version of, by name.
+    case updatesFound(apps: [String])
 }
 
 /// Turns an alert into the title and body of a notification.
@@ -25,6 +27,8 @@ public struct EnglishAlertText: AlertTextLocalizing {
              "Moved \(freed) to the Trash from \(locations) locations."
                 + (skipped.isEmpty ? "" : " Not fully cleared: \(skipped.joined(separator: ", ")).")
             )
+        case .updatesFound(let apps):
+            (apps.count == 1 ? "An app has a new version" : "\(apps.count) apps have a new version", apps.joined(separator: ", "))
         }
     }
 }
