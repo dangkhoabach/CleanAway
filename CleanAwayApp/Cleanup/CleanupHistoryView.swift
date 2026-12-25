@@ -67,6 +67,7 @@ struct CleanupHistoryView: View {
         case .projects: "Project Build Folders"
         case .tool: "Developer Tools"
         case .deleted: "Deleted for Good"
+        case .updates: "App Updates"
         }
     }
 

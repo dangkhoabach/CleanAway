@@ -72,6 +72,25 @@ import Testing
         #expect(appcast?.items.map(\.hasDownload) == [true, false])
     }
 
+    @Test func readsWhereTheDownloadIsAndItsSignature() {
+        let appcast = feed("""
+        <item><sparkle:version>200</sparkle:version><enclosure url="https://example.com/a.zip" sparkle:edSignature="c2ln"/></item>
+        <item><sparkle:version>100</sparkle:version><enclosure url="https://example.com/a.pkg" sparkle:installationType="package"/></item>
+        """)
+        #expect(appcast?.items.map(\.url) == ["https://example.com/a.zip", "https://example.com/a.pkg"])
+        #expect(appcast?.items.map(\.signature) == ["c2ln", nil] && appcast?.items.map(\.installationType) == [nil, "package"])
+    }
+
+    /// Its maker wants it read about, not installed.
+    @Test func anInformationalUpdateHasNoDownload() {
+        let appcast = feed("""
+        <item><sparkle:version>200</sparkle:version>\(download)<sparkle:informationalUpdate><sparkle:version>150</sparkle:version></sparkle:informationalUpdate></item>
+        <item><sparkle:version>100</sparkle:version>\(download)</item>
+        """)
+        #expect(appcast?.items.map(\.version) == ["200", "100"])
+        #expect(appcast?.items.map(\.url) == [nil, "https://example.com/a.zip"])
+    }
+
     @Test func aPageThatIsNoFeedGivesNothing() {
         #expect(Appcast(Data("<html><body>Not found</body></html>".utf8)) == nil)
         #expect(Appcast(Data("{}".utf8)) == nil)

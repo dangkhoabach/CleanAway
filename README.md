@@ -61,11 +61,14 @@ have a newer version.
   even one removed while CleanAway wasn't running, and finds what apps removed long ago left
   behind.
 - **App Updates.** Off until you turn it on. Which of your apps have a newer version, from the
-  update feed an app names or the catalogue of Homebrew, with the way to it: the app's own
-  updater, the command of Homebrew for an app it installed, or the maker's page. It installs
-  nothing itself. A new major version is marked, since it may have to be paid for; an app matched
-  by its name alone is listed apart and not counted. One version or a whole app can be ignored,
-  and a check once a day, with a notification, is a choice of its own.
+  update feed an app names or the catalogue of Homebrew. **Update…** downloads the new version
+  from its maker, checks it and puts it in place, only after you confirm, and **Update All…**
+  does so for one app after the other, new major versions left out. The version before goes to
+  the Trash, and **Put Back** returns to it while it is there. An app CleanAway can't check or
+  replace has the way to its own update instead: its updater, the command of Homebrew for an app
+  it installed, or the maker's page. A new major version is marked, since it may have to be paid
+  for; an app matched by its name alone is listed apart and not counted. One version or a whole
+  app can be ignored, and a check once a day, with a notification, is a choice of its own.
 - **Background Items.** The launch agents and daemons apps installed, with their app, whether
   they run and their memory; your own can be switched off.
 - **History.** What each of the last hundred cleans took, and what it left and why.
@@ -103,7 +106,7 @@ what is marked to check first. It runs in English and Vietnamese, light and dark
   </tr>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/categories-dark.webp"><img src="docs/screenshots/categories-light.webp" alt="Disk Usage by category: 171.46 GB of System Data taken apart into app data, caches, what macOS downloads and starts from, and the part no folder accounts for"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/app-updates-dark.webp"><img src="docs/screenshots/app-updates-light.webp" alt="App Updates: four apps with a newer version, each with a button to its own way of updating"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/app-updates-dark.webp"><img src="docs/screenshots/app-updates-light.webp" alt="App Updates: apps with a newer version, each with a button to update it or the way to its own update"></picture></td>
   </tr>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
@@ -161,7 +164,8 @@ Applications.
   - App Updates, once you turn it on. It downloads the public list of all Homebrew casks from
     `formulae.brew.sh` and compares it with your apps on your Mac. For an app that names its own
     update feed, it reads that feed from the app's maker, as the app does when it checks by
-    itself. The list of your apps is never sent anywhere.
+    itself. When you update an app from CleanAway, it downloads the new version from the
+    address its maker or that list gives. The list of your apps is never sent anywhere.
 - App Updates asks over `https` only, without cookies and without saying which version you have.
   Reading the feeds has a switch of its own, and an app you exclude isn't asked about. Every
   request is made in one file,
@@ -174,7 +178,8 @@ Applications.
   identifier only groups its backups and is not kept. What is inside a backup is never opened.
   A backup moved to the Trash goes into the history by its device's name and date.
 - What Disk Usage measured stays in memory until CleanAway quits; it is never saved. What App
-  Updates was told, and the versions you ignore, are kept on your Mac.
+  Updates was told, the versions you ignore, and which apps you updated from which version, are
+  kept on your Mac.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
   sizes, not the names of your files.
 
@@ -196,6 +201,16 @@ Applications.
 - App Updates knows an app only if it names a feed or is in the catalogue of Homebrew; the rest
   are listed as having no source. Apps from the App Store are left to the App Store. The
   catalogue can be some days behind a maker, or list a version offered only to some at first.
+- CleanAway replaces an app only when it can tell that the new version is the maker's. All of
+  this must hold, or the app stays as it is: the file has the maker's EdDSA signature or the
+  SHA-256 in the catalogue of Homebrew; it holds the same app in the version offered; the new
+  version is signed by the same team and meets what the installed one asks of its updates; and
+  Gatekeeper accepts it, unless it doesn't accept the installed one either and the maker's own
+  signature vouches for the file. So it never replaces an app signed without a team, one that
+  comes as an installer package, one only an administrator can move, one Homebrew installed, or
+  one that is open: CleanAway doesn't quit your apps.
+- Updating other apps was tried on macOS 27 with Apple silicon. An earlier version of macOS may
+  ask you to allow CleanAway in System Settings › Privacy & Security › App Management first.
 - A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
   what it moved there itself, checked by the file's disk and identity, never something else that
   took the same name.
@@ -208,7 +223,8 @@ Applications.
   it is), the comparison of app versions, the list of what CleanAway moved to the Trash, the
   history, and the import from EasyDock. It is tested headless.
 - **`CleanAwayApp`** (SwiftUI and AppKit): the menu bar panel, the main window, and the code that
-  measures, moves to the Trash, uninstalls, reads launch items and looks for updates.
+  measures, moves to the Trash, uninstalls, reads launch items, and looks for updates and
+  installs them.
 - GRDB and Sparkle are pinned in `Package.resolved`. The names of the cache folders CleanAway
   leaves alone come from [Purge](https://github.com/jithin-sabu/purge-app). Their licenses are
   in Settings › Third-Party Software and in

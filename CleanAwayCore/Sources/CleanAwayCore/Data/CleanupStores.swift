@@ -142,6 +142,8 @@ public struct CleanupHistory: Sendable {
             case tool
             /// What CleanAway had moved to the Trash, deleted for good.
             case deleted
+            /// Apps updated, or put back to the version before.
+            case updates
         }
 
         public var id: Int64

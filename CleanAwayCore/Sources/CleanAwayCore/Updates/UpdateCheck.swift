@@ -16,12 +16,19 @@ public struct InstalledAppInfo: Sendable, Equatable, Identifiable {
     public var isFromAppStore: Bool
     /// Its name in Homebrew, when Homebrew installed it.
     public var homebrewToken: String?
+    /// The key its maker signs updates with, from its Info.plist.
+    public var publicKey: String?
+    /// The team whose certificate signed it; nil when nobody can be told by it.
+    public var teamID: String?
+    /// The user can move it without an administrator's password.
+    public var isMovable: Bool
 
     public var id: String { path }
     public var shownVersion: String { shortVersion.isEmpty ? build : shortVersion }
 
     public init(path: String, name: String, bundleID: String, shortVersion: String, build: String, feedURL: String? = nil,
-                hasSparkle: Bool = false, isFromAppStore: Bool = false, homebrewToken: String? = nil) {
+                hasSparkle: Bool = false, isFromAppStore: Bool = false, homebrewToken: String? = nil,
+                publicKey: String? = nil, teamID: String? = nil, isMovable: Bool = false) {
         self.path = path
         self.name = name
         self.bundleID = bundleID
@@ -31,6 +38,9 @@ public struct InstalledAppInfo: Sendable, Equatable, Identifiable {
         self.hasSparkle = hasSparkle
         self.isFromAppStore = isFromAppStore
         self.homebrewToken = homebrewToken
+        self.publicKey = publicKey
+        self.teamID = teamID
+        self.isMovable = isMovable
     }
 
     /// The feed, when it can be read safely: over `https` only.
@@ -52,6 +62,8 @@ public enum UpdateCheck {
         /// False when the app was matched by its name alone.
         public var isCertain: Bool
         public var action: Action
+        /// What CleanAway can install itself; nil leaves only the action.
+        public var download: UpdateDownload?
     }
 
     public enum Action: Sendable, Equatable {
@@ -116,7 +128,8 @@ public enum UpdateCheck {
         // The maker's own word goes first.
         if case .newest(let item) = feed {
             guard isNewer(item.version, app.build.isEmpty ? app.shortVersion : app.build) else { return .current }
-            return offer(item.shortVersion, from: .feed, page: item.link ?? match?.cask.homepage, isCertain: true, for: app, cask: match?.cask, choice: choice)
+            return offer(item.shortVersion, from: .feed, page: item.link ?? match?.cask.homepage, isCertain: true, for: app, cask: match?.cask,
+                         download: UpdateDownload(item, for: app), choice: choice)
         }
         guard let match else {
             if feed == .unreadable { return .unknown(.feedUnreadable) }
@@ -128,16 +141,18 @@ public enum UpdateCheck {
         case .newer:
             // One this Mac can't run is not an update for it.
             if let minimum = match.cask.minimumSystem, AppVersion(system).compared(to: AppVersion(minimum)) == .older { return .current }
-            return offer(match.cask.shownVersion, from: .homebrew, page: match.cask.homepage, isCertain: match.isCertain, for: app, cask: match.cask, choice: choice)
+            return offer(match.cask.shownVersion, from: .homebrew, page: match.cask.homepage, isCertain: match.isCertain, for: app, cask: match.cask,
+                         download: match.isCertain ? UpdateDownload(match.cask, for: app) : nil, choice: choice)
         }
     }
 
     private static func offer(
-        _ version: String, from source: Source, page: String?, isCertain: Bool, for app: InstalledAppInfo, cask: Cask?, choice: Choice
+        _ version: String, from source: Source, page: String?, isCertain: Bool, for app: InstalledAppInfo, cask: Cask?,
+        download: UpdateDownload?, choice: Choice
     ) -> Verdict {
         let installed = AppVersion(app.shownVersion).major, offered = AppVersion(version).major
         let offer = Offer(version: version, source: source, isMajor: installed != nil && offered != nil && offered! > installed!,
-                          isCertain: isCertain, action: action(for: app, cask: cask, page: page))
+                          isCertain: isCertain, action: action(for: app, cask: cask, page: page), download: download)
         if let ignored = choice.ignoredVersion, AppVersion(version).compared(to: AppVersion(ignored)) != .newer { return .ignored(offer) }
         return .update(offer)
     }

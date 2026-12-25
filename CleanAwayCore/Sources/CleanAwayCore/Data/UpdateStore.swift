@@ -60,6 +60,32 @@ public struct UpdateStore: Sendable {
         }
     }
 
+    // MARK: - Updated apps
+
+    /// The apps updated here whose version before is still in the Trash: the
+    /// ledger has it, and it is the same item.
+    public func replacedApps() throws -> [ReplacedApp] {
+        let present = Set(TrashLedger.present(try TrashLedger(dbQueue: dbQueue).entries()).map(\.trashPath))
+        return try dbQueue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM replaced_apps ORDER BY name").map {
+                ReplacedApp(path: $0["path"], name: $0["name"], oldVersion: $0["old_version"], newVersion: $0["new_version"], trashPath: $0["trash_path"])
+            }
+        }
+        .filter { present.contains($0.trashPath) }
+    }
+
+    /// Takes the place of an earlier update of the same app.
+    public func setReplaced(_ app: ReplacedApp) throws {
+        try dbQueue.write { db in
+            try db.execute(sql: "INSERT OR REPLACE INTO replaced_apps (path, name, old_version, new_version, trash_path) VALUES (?, ?, ?, ?, ?)",
+                           arguments: [app.path, app.name, app.oldVersion, app.newVersion, app.trashPath])
+        }
+    }
+
+    public func removeReplaced(_ path: String) throws {
+        try dbQueue.write { db in try db.execute(sql: "DELETE FROM replaced_apps WHERE path = ?", arguments: [path]) }
+    }
+
     // MARK: - The last check
 
     /// The last check that got an answer.

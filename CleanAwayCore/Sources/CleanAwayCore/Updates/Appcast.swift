@@ -15,6 +15,12 @@ public struct Appcast: Sendable {
         public var channel: String?
         public var hardware: String?
         public var hasDownload = false
+        /// The address of the download, as the feed writes it.
+        public var url: String?
+        /// The maker's EdDSA signature of the download.
+        public var signature: String?
+        /// `package` when the download is an installer; an app otherwise.
+        public var installationType: String?
 
         public init() {}
     }
@@ -53,19 +59,25 @@ public struct Appcast: Sendable {
         private var item: Item?
         private var text = ""
         /// The downloads in `sparkle:deltas` bring an older version up to
-        /// date; they say nothing of their own.
-        private var isInDeltas = false
+        /// date, and the versions in `sparkle:informationalUpdate` are those
+        /// that can only read about this one: neither says anything of the
+        /// item's own.
+        private var isAside = false
+        private var isOnlyRead = false
 
         func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
             text = ""
             switch name {
             case "rss": isFeed = true
             case "item": item = Item()
-            case "sparkle:deltas": isInDeltas = true
-            case "enclosure" where !isInDeltas:
+            case "sparkle:deltas", "sparkle:informationalUpdate": isAside = true
+            case "enclosure" where !isAside:
                 // One feed can serve Windows too.
                 if let system = attributes["sparkle:os"], system != "macos", system != "osx" { return }
                 item?.hasDownload = attributes["url"] != nil
+                item?.url = attributes["url"]
+                item?.signature = attributes["sparkle:edSignature"]
+                item?.installationType = attributes["sparkle:installationType"]
                 if let version = attributes["sparkle:version"] { item?.version = version }
                 if let version = attributes["sparkle:shortVersionString"] { item?.shortVersion = version }
             default: break
@@ -78,13 +90,19 @@ public struct Appcast: Sendable {
         func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             text = ""
-            if name == "sparkle:deltas" { isInDeltas = false }
+            if name == "sparkle:deltas" { isAside = false }
+            if name == "sparkle:informationalUpdate" {
+                isAside = false
+                isOnlyRead = true
+            }
             if name == "item", var done = item {
                 if done.shortVersion.isEmpty { done.shortVersion = done.version }
+                if isOnlyRead { done.url = nil }
+                isOnlyRead = false
                 items.append(done)
                 item = nil
             }
-            guard !value.isEmpty, !isInDeltas else { return }
+            guard !value.isEmpty, !isAside else { return }
             switch name {
             case "sparkle:version": item?.version = value
             case "sparkle:shortVersionString": item?.shortVersion = value

@@ -1,5 +1,6 @@
 import AppKit
 import CleanAwayCore
+import GRDB
 import SwiftUI
 import Testing
 @testable import CleanAway
@@ -139,6 +140,15 @@ struct RenderTests {
         SettingsViewModel.shared.settings.updateChecksEnabled = true
         let waiting = try sampleUpdates(isAnswering: true, after: .seconds(60))
         await updates.check()
+        // One on its way, one waiting, one that failed, and one done earlier.
+        let working = try sampleUpdates(isAnswering: true, isInstalling: true)
+        await working.check()
+        working.install(try #require(working.updates.first { $0.app.name.hasPrefix("Photo") }))
+        await working.waitForInstall()
+        working.installAll(working.updatable)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(working.waiting.count == 1)
+        defer { working.stopInstalling() }
         await silent.check()
 
         for (language, appearance) in [("en", NSAppearance.Name.aqua), ("vi", .darkAqua), ("vi", .aqua), ("en", .darkAqua)] {
@@ -153,6 +163,7 @@ struct RenderTests {
             try await draw("updates-off", height: 640, AppUpdatesTab(model: updates))
             SettingsViewModel.shared.settings.updateChecksEnabled = true
             try await draw("updates-list", height: 760, AppUpdatesTab(model: updates, opened: Set(AppUpdatesTab.Group.allCases)))
+            try await draw("updates-installing", height: 620, AppUpdatesTab(model: working))
             try await draw("updates-noanswer", height: 480, AppUpdatesTab(model: silent))
             try await draw("updates-checking", height: 480, AppUpdatesTab(model: waiting))
         }
@@ -183,10 +194,11 @@ struct RenderTests {
                                 system: "/dev/disk3s3s1", data: "/dev/disk3s1")
     }
 
-    private func sampleUpdates(isAnswering: Bool, after delay: Duration = .zero) throws -> AppUpdatesModel {
+    private func sampleUpdates(isAnswering: Bool, after delay: Duration = .zero, isInstalling: Bool = false) throws -> AppUpdatesModel {
         func app(_ name: String, _ version: String, feed: String? = nil, store: Bool = false, homebrew: String? = nil) -> InstalledAppInfo {
             InstalledAppInfo(path: "/Applications/\(name).app", name: name, bundleID: "com.example.\(name)", shortVersion: version, build: version,
-                             feedURL: feed, hasSparkle: feed != nil, isFromAppStore: store, homebrewToken: homebrew)
+                             feedURL: feed, hasSparkle: feed != nil, isFromAppStore: store, homebrewToken: homebrew,
+                             publicKey: "key", teamID: "TEAM123456", isMovable: true)
         }
         let apps = [
             app("Garden Planner", "3.4.1", feed: "https://planner.example/feed.xml"), app("Notes Plus", "4.0", store: true),
@@ -195,20 +207,36 @@ struct RenderTests {
         ]
         func cask(_ token: String, _ name: String, _ version: String, quits: String?) -> String {
             let quit = quits.map { ",{\"uninstall\":[{\"quit\":\"\($0)\"}]}" } ?? ""
-            return "{\"token\":\"\(token)\",\"version\":\"\(version)\",\"homepage\":\"https://\(token).example/\",\"artifacts\":[{\"app\":[\"\(name).app\"]}\(quit)]}"
+            return "{\"token\":\"\(token)\",\"version\":\"\(version)\",\"homepage\":\"https://\(token).example/\",\"url\":\"https://\(token).example/new.zip\",\"sha256\":\"\(String(repeating: "ab", count: 32))\",\"artifacts\":[{\"app\":[\"\(name).app\"]}\(quit)]}"
         }
         let catalogue = Data(("[" + [
             cask("photo-workshop", "Photo Workshop Professional Edition", "12.0", quits: "com.example.Photo Workshop Professional Edition"),
             cask("reader", "Reader", "1.4", quits: nil), cask("sketchbook", "Sketchbook", "8.2", quits: "com.example.Sketchbook"),
             cask("star-chart", "Star Chart", "5.2", quits: "com.example.Star Chart"),
+            cask("weather-station", "Weather Station", "1.1", quits: "com.example.Weather Station"),
         ].joined(separator: ",") + "]").utf8)
         let feed = Data("""
         <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><item>
-        <enclosure url="https://planner.example/35.zip" sparkle:version="3.5" sparkle:shortVersionString="3.5"/></item></channel></rss>
+        <enclosure url="https://planner.example/35.zip" sparkle:version="3.5" sparkle:shortVersionString="3.5" sparkle:edSignature="c2ln"/></item></channel></rss>
         """.utf8)
         var settings = AppSettings.defaults
         settings.updateChecksEnabled = true
         let isOn = settings
+        var store: UpdateStore?
+        if isInstalling {
+            let queue = try AppDatabase(inMemory: DatabaseQueue()).dbQueue
+            let trashed = FileManager.default.temporaryDirectory.appendingPathComponent("render-\(UUID().uuidString)")
+            try Data().write(to: trashed)
+            try TrashLedger(dbQueue: queue).record([.init(trashPath: trashed.path, bytes: 1, movedAt: Date(), identity: #require(TrashLedger.identity(of: trashed.path)))])
+            store = UpdateStore(dbQueue: queue)
+            try store?.setReplaced(.init(path: "/Applications/Star Chart.app", name: "Star Chart", oldVersion: "5.1", newVersion: "5.2", trashPath: trashed.path))
+        }
+        // Nothing is downloaded: one stops at once, the other waits at 42 %.
+        let installer = AppInstaller(tools: .init(download: { url, _, progress in
+            guard url.host() == "planner.example" else { throw URLError(.networkConnectionLost) }
+            progress(0.42)
+            try await Task.sleep(for: .seconds(600))
+        }))
         return AppUpdatesModel(sources: .init(
             apps: { apps },
             catalogue: { _ in
@@ -217,7 +245,7 @@ struct RenderTests {
                 return .new(catalogue, tag: nil)
             },
             feed: { _ in isAnswering ? feed : nil }
-        ), store: nil, catalogueFile: FileManager.default.temporaryDirectory.appendingPathComponent("render-\(UUID().uuidString).json"),
-           settings: { isOn })
+        ), store: store, catalogueFile: FileManager.default.temporaryDirectory.appendingPathComponent("render-\(UUID().uuidString).json"),
+           settings: { isOn }, installer: installer)
     }
 }

@@ -264,7 +264,7 @@ struct SettingsView: View {
     private var appUpdatesSection: some View {
         Section("App Updates") {
             Toggle("Look for new versions of other apps", isOn: $viewModel.settings.updateChecksEnabled)
-            Text("Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. The list of your apps is never sent anywhere.")
+            Text("Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. A new version is downloaded from its maker, only when you ask for it. The list of your apps is never sent anywhere.")
                 .font(.caption).foregroundStyle(Theme.secondaryText)
             if viewModel.settings.updateChecksEnabled {
                 Toggle("Read the update feeds of apps", isOn: $viewModel.settings.updateFeedsEnabled)

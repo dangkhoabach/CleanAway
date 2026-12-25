@@ -15,9 +15,13 @@ public struct Cask: Codable, Sendable, Equatable {
     /// The app has an updater of its own.
     public var updatesItself: Bool
     public var minimumSystem: String?
+    /// The maker's download and the SHA-256 it must have. Nil when Homebrew
+    /// can't vouch for the file, or when it takes more than unpacking one app.
+    public var url: String?
+    public var sha256: String?
 
     public init(token: String, version: String, appNames: [String], bundleIDs: [String] = [], homepage: String = "",
-                updatesItself: Bool = false, minimumSystem: String? = nil) {
+                updatesItself: Bool = false, minimumSystem: String? = nil, url: String? = nil, sha256: String? = nil) {
         self.token = token
         self.version = version
         self.appNames = appNames
@@ -25,6 +29,8 @@ public struct Cask: Codable, Sendable, Equatable {
         self.homepage = homepage
         self.updatesItself = updatesItself
         self.minimumSystem = minimumSystem
+        self.url = url
+        self.sha256 = sha256
     }
 
     /// The version people see.
@@ -41,7 +47,13 @@ public struct Cask: Codable, Sendable, Equatable {
         // after it ("3.37.750" is build 750 of 3.37), or behind a comma. A
         // build of one or two digits is too common to settle anything.
         if offered == build || AppVersion(offered).compared(to: AppVersion(short + "." + build)) == .same { return .same }
-        return build.count > 2 && fields.dropFirst().contains(build) ? .same : .newer
+        if build.count > 2, fields.dropFirst().contains(build) { return .same }
+        // "10.0.0.4893" is 10.0.0 for an app that writes no build: said to be
+        // newer, it would stay so after every update.
+        let parts = offered.split(separator: "."), last = parts.last ?? ""
+        let isOnlyInCatalogue = parts.count == 4 && last.count > 2 && last.allSatisfy(\.isNumber) && AppVersion(build) == AppVersion(short)
+        return isOnlyInCatalogue && short.split(separator: ".").count == 3
+            && AppVersion(parts.dropLast().joined(separator: ".")).compared(to: AppVersion(short)) == .same ? .same : .newer
     }
 }
 
@@ -92,6 +104,10 @@ private struct RawCask: Decodable {
     let token: String
     let version: String?
     let homepage: String?
+    let url: String?
+    let url_specs: Specs?
+    let sha256: String?
+    let container: Container?
     let auto_updates: Bool?
     let disabled: Bool?
     let deprecated: Bool?
@@ -102,6 +118,9 @@ private struct RawCask: Decodable {
     /// What is different on one chip and one macOS.
     struct Variation: Decodable {
         let version: String?
+        let url: String?
+        let url_specs: Specs?
+        let sha256: String?
         let auto_updates: Bool?
         let disabled: Bool?
         let artifacts: [Artifact]?
@@ -114,16 +133,28 @@ private struct RawCask: Decodable {
         let arch: [Chip]?
     }
 
+    /// What the maker's server wants with the request, such as a referrer:
+    /// then it is not for a plain download.
+    struct Specs: Decodable {
+        let isPlain: Bool
+        init(from decoder: Decoder) throws {
+            isPlain = try decoder.container(keyedBy: Key.self).allKeys.allSatisfy { $0.stringValue == "verified" }
+        }
+    }
+
+    /// An archive inside the archive.
+    struct Container: Decodable {}
+
+    private struct Key: CodingKey {
+        let stringValue: String
+        var intValue: Int? { nil }
+        init(_ name: String) { stringValue = name }
+        init?(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
     enum Artifact: Decodable {
         case app(String), package, identifiers(quit: [String], paths: [String]), other
-
-        private struct Key: CodingKey {
-            let stringValue: String
-            var intValue: Int? { nil }
-            init(_ name: String) { stringValue = name }
-            init?(stringValue: String) { self.stringValue = stringValue }
-            init?(intValue: Int) { nil }
-        }
 
         /// `["Sample.app", { "target": "Other Name.app" }]`
         private struct AppName: Decodable {
@@ -186,9 +217,13 @@ private struct RawCask: Decodable {
         }
         guard !names.isEmpty || isPackage else { return nil }
         var seen: Set<String> = []
+        let sha256 = variation?.sha256 ?? sha256
+        let isPlain = !isPackage && container == nil && (variation?.url_specs ?? url_specs)?.isPlain != false
+            && sha256?.count == 64
         return Cask(token: token, version: version, appNames: names, bundleIDs: identifiers.filter { seen.insert($0.lowercased()).inserted },
                     homepage: homepage ?? "", updatesItself: (variation?.auto_updates ?? auto_updates) == true,
-                    minimumSystem: requirement?.macos?[">="]?.first)
+                    minimumSystem: requirement?.macos?[">="]?.first,
+                    url: isPlain ? variation?.url ?? url : nil, sha256: isPlain ? sha256 : nil)
     }
 
     /// The folders of the Library where apps name their files by identifier.

@@ -1,5 +1,6 @@
 import CleanAwayCore
 import Foundation
+import Security
 
 /// Reads what App Updates compares from the apps in Applications: their
 /// versions, the feed they name, and who installed them.
@@ -14,7 +15,7 @@ enum UpdateAppReader {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    private static func app(at path: String, managed: [String: String]) -> InstalledAppInfo? {
+    static func app(at path: String, managed: [String: String] = [:]) -> InstalledAppInfo? {
         guard let info = NSDictionary(contentsOfFile: path + "/Contents/Info.plist"),
               let bundleID = info["CFBundleIdentifier"] as? String
         else { return nil }
@@ -27,8 +28,19 @@ enum UpdateAppReader {
             feedURL: text("SUFeedURL").isEmpty ? nil : text("SUFeedURL"),
             hasSparkle: exists("/Contents/Frameworks/Sparkle.framework"),
             isFromAppStore: exists("/Contents/_MASReceipt/receipt"),
-            homebrewToken: managed[fileName]
+            homebrewToken: managed[fileName],
+            publicKey: text("SUPublicEDKey").isEmpty ? nil : text("SUPublicEDKey"),
+            teamID: teamID(at: path), isMovable: !AppUninstaller.needsAdministrator(toMove: path)
         )
+    }
+
+    /// The team named in an app's signature, read without checking it.
+    static func teamID(at path: String) -> String? {
+        var code: SecStaticCode?, info: CFDictionary?
+        guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess, let code,
+              SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess
+        else { return nil }
+        return (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
     }
 
     /// File name of an app to the cask it came with: Homebrew leaves a link

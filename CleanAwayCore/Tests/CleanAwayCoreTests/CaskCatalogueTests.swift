@@ -120,4 +120,35 @@ import Testing
     @Test func theLatestKeywordGivesNoVerdict() {
         #expect(order("latest", "1.0", "1") == .unknown)
     }
+
+    /// The catalogue adds a build number the app itself doesn't write.
+    @Test func aBuildOnlyTheCatalogueWritesIsNoUpdate() {
+        #expect(order("10.0.0.4893", "10.0.0", "10.0.0") == .same)
+        #expect(order("10.0.0.4893", "9.1.0", "9.1.0") == .newer)
+        // The app writes its build: that one tells.
+        #expect(order("10.0.0.4893", "10.0.0", "4800") == .newer)
+        // A short number is a fix of its own, and two parts are too few to know.
+        #expect(order("1.5.10.4", "1.5.10", "1.5.10") == .newer)
+        #expect(order("26.12.190", "26.12", "26.12") == .newer)
+    }
+
+    /// A download is kept only when Homebrew vouches for the file and one
+    /// app comes out of it.
+    @Test func onlyAPlainDownloadWithAChecksumIsKept() throws {
+        let hash = String(repeating: "ab", count: 32), other = String(repeating: "cd", count: 32)
+        func cask(_ fields: String, artifacts: String = #"{"app": ["A.app"]}"#) throws -> Cask? {
+            let json = #"[{"token": "a", "version": "1", "url": "https://example.com/a.zip", "artifacts": ["# + artifacts + "], " + fields + "}]"
+            return try CaskCatalogue(json: Data(json.utf8), isAppleSilicon: true, system: 27).casks.first
+        }
+        let plain = try cask(#""sha256": "\#(hash)", "url_specs": {"verified": "example.com/"}, "container": null"#)
+        #expect(plain?.url == "https://example.com/a.zip" && plain?.sha256 == hash)
+        for fields in [#""sha256": "no_check""#, #""sha256": null"#, #""sha256": "\#(hash)", "url_specs": {"referer": "https://example.com"}"#,
+                       #""sha256": "\#(hash)", "container": {"nested": "a.dmg"}"#] {
+            let cask = try cask(fields)
+            #expect(cask != nil && cask?.url == nil && cask?.sha256 == nil, "\(fields)")
+        }
+        #expect(try cask(#""sha256": "\#(hash)""#, artifacts: #"{"app": ["A.app"]}, {"pkg": ["a.pkg"]}"#)?.url == nil)
+        let varied = try cask(#""sha256": "\#(hash)", "variations": {"arm64_golden_gate": {"url": "https://example.com/arm.zip", "sha256": "\#(other)"}}"#)
+        #expect(varied?.url == "https://example.com/arm.zip" && varied?.sha256 == other)
+    }
 }

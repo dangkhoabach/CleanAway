@@ -35,7 +35,11 @@ are in scope:
 - **Updates:** installing an update that is not signed with the release key.
 - **App Updates:** any request before it is turned on, one that says which apps or versions are on
   the Mac, or one that isn't `https`; a crafted feed or catalogue making CleanAway do anything but
-  show a version, a link to a web page or the text of a Homebrew command.
+  show a version, a link to a web page or the text of a Homebrew command, or offer a download.
+- **Updating other apps:** an app replaced without being asked for, or by one that lacks the maker's
+  EdDSA signature or the SHA-256 of the catalogue, is signed by another team, or is another app or
+  version than the one offered; a crafted archive writing or running anything outside the temporary
+  folder it is unpacked in; an app left broken or lost when a check or a move fails.
 
 Out of scope:
 

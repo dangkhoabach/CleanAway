@@ -242,6 +242,16 @@
         }
       }
     },
+    "%@ → %@ · Version %@ is in the Trash": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ → %2$@ · Bản %3$@ đang ở Thùng rác"
+          }
+        }
+      }
+    },
     "%@, %@": {
       "localizations": {
         "vi": {
@@ -1252,6 +1262,16 @@
         }
       }
     },
+    "Checking…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra…"
+          }
+        }
+      }
+    },
     "Checks updates.dangkhoabach.vn once a day for a new version of CleanAway. Turning this off means updates only happen when you ask for them.": {
       "localizations": {
         "vi": {
@@ -1353,12 +1373,12 @@
         }
       }
     },
-    "CleanAway can tell you, and take you to each app's own way of updating. It installs nothing. To find out, it goes online:": {
+    "CleanAway can tell you, and update many of them when you ask, one at a time. The others it takes to their own way of updating. To find out, it goes online:": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "CleanAway cho bạn biết và đưa bạn tới đúng chỗ cập nhật của từng ứng dụng, không tự cài gì. Để biết, CleanAway cần lên mạng:"
+            "value": "CleanAway cho bạn biết, và cập nhật được nhiều ứng dụng trong số đó khi bạn yêu cầu, từng ứng dụng một. Những ứng dụng còn lại thì đưa bạn tới cách cập nhật riêng của chúng. Để biết có bản mới, CleanAway cần lên mạng:"
           }
         }
       }
@@ -1369,6 +1389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CleanAway không mở được cơ sở dữ liệu"
+          }
+        }
+      }
+    },
+    "CleanAway downloads it from %@, checks that it comes from the maker of the app you have, and puts it in its place. Version %@ goes to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway tải bản mới từ %1$@, kiểm tra đúng là của nhà phát hành ứng dụng bạn đang dùng, rồi thay vào chỗ cũ. Bản %2$@ vào Thùng rác."
           }
         }
       }
@@ -1863,6 +1893,16 @@
         }
       }
     },
+    "Downloading…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải…"
+          }
+        }
+      }
+    },
     "Downloads": {
       "extractionState": "manual",
       "localizations": {
@@ -1884,12 +1924,12 @@
         }
       }
     },
-    "Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. The list of your apps is never sent anywhere.": {
+    "Downloads the public list of all Homebrew casks from formulae.brew.sh and compares it with your apps on this Mac. A new version is downloaded from its maker, only when you ask for it. The list of your apps is never sent anywhere.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tải danh sách công khai của mọi cask Homebrew từ formulae.brew.sh rồi đối chiếu với ứng dụng của bạn ngay trên máy này. Danh sách ứng dụng của bạn không bao giờ được gửi đi đâu."
+            "value": "Tải danh sách công khai của mọi cask Homebrew từ formulae.brew.sh rồi đối chiếu với ứng dụng của bạn ngay trên máy này. Bản mới của một ứng dụng được tải từ nhà phát hành, chỉ khi bạn yêu cầu. Danh sách ứng dụng của bạn không bao giờ được gửi đi đâu."
           }
         }
       }
@@ -3320,6 +3360,16 @@
         }
       }
     },
+    "New major versions aren't included, as they may have to be paid for.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không gồm các bản nâng cấp lớn, vì có thể bạn phải trả tiền để dùng."
+          }
+        }
+      }
+    },
     "No Answer": {
       "localizations": {
         "vi": {
@@ -3600,6 +3650,96 @@
         }
       }
     },
+    "Not updated: macOS doesn't accept the new version.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: macOS không chấp nhận bản mới."
+          }
+        }
+      }
+    },
+    "Not updated: something else took the app's place. Your version is in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: có thứ khác đã chiếm chỗ của ứng dụng. Bản của bạn đang ở Thùng rác."
+          }
+        }
+      }
+    },
+    "Not updated: the app changed in the meantime. Check again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: ứng dụng đã thay đổi trong lúc đó. Hãy kiểm tra lại."
+          }
+        }
+      }
+    },
+    "Not updated: the download couldn't be opened.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: không mở được tệp tải về."
+          }
+        }
+      }
+    },
+    "Not updated: the download didn't finish.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: tải về không xong."
+          }
+        }
+      }
+    },
+    "Not updated: the download doesn't hold this app in the version offered.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: trong tệp tải về không có ứng dụng này ở đúng phiên bản đã báo."
+          }
+        }
+      }
+    },
+    "Not updated: the download isn't the file its maker published.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: tệp tải về không phải tệp nhà phát hành đã công bố."
+          }
+        }
+      }
+    },
+    "Not updated: the new version doesn't run on this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: bản mới không chạy được trên máy Mac này."
+          }
+        }
+      }
+    },
+    "Not updated: the new version isn't signed by the maker of the one you have.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cập nhật: bản mới không do nhà phát hành của bản bạn đang dùng ký."
+          }
+        }
+      }
+    },
     "Nothing Left Behind": {
       "localizations": {
         "vi": {
@@ -3747,6 +3887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cũ nhất"
+          }
+        }
+      }
+    },
+    "One after the other, CleanAway downloads each from its maker, checks it and puts it in place. The versions before go to the Trash. An app that is open is left as it is, so quit those first.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway lần lượt tải từng ứng dụng từ nhà phát hành, kiểm tra rồi thay vào chỗ cũ. Các bản trước vào Thùng rác. Ứng dụng đang mở sẽ được giữ nguyên, nên hãy thoát chúng trước."
           }
         }
       }
@@ -4048,6 +4198,26 @@
     "Purge": {
       "shouldTranslate": false
     },
+    "Put Back %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt lại bản %@"
+          }
+        }
+      }
+    },
+    "Put back %@ %@. The newer version is in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đặt lại %1$@ %2$@. Bản mới hơn đang ở Thùng rác."
+          }
+        }
+      }
+    },
     "Quit %@": {
       "localizations": {
         "vi": {
@@ -4164,6 +4334,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã gỡ · %@"
+          }
+        }
+      }
+    },
+    "Replacing…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang thay…"
           }
         }
       }
@@ -4705,6 +4885,16 @@
         }
       }
     },
+    "The app is open. Quit it, then try again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng đang mở. Hãy thoát ứng dụng rồi thử lại."
+          }
+        }
+      }
+    },
     "The app's folder": {
       "localizations": {
         "vi": {
@@ -4895,6 +5085,16 @@
         }
       }
     },
+    "The version before is no longer in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản trước không còn trong Thùng rác."
+          }
+        }
+      }
+    },
     "Theme": {
       "localizations": {
         "vi": {
@@ -4962,6 +5162,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy Mac này"
+          }
+        }
+      }
+    },
+    "This is a new major version. It may have to be paid for.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là bản nâng cấp lớn. Có thể bạn phải trả tiền để dùng."
           }
         }
       }
@@ -5067,6 +5277,76 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật"
+          }
+        }
+      }
+    },
+    "Update %@ to %@?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật %1$@ lên %2$@?"
+          }
+        }
+      }
+    },
+    "Update %lld apps?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật %lld ứng dụng?"
+          }
+        }
+      }
+    },
+    "Update All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật tất cả"
+          }
+        }
+      }
+    },
+    "Update All…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật tất cả…"
+          }
+        }
+      }
+    },
+    "Updated %@ to %@. The version before is in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã cập nhật %1$@ lên %2$@. Bản trước đang ở Thùng rác."
+          }
+        }
+      }
+    },
+    "Updated by CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway đã cập nhật"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "vi": {
@@ -5083,6 +5363,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Có bản mới: %lld"
+          }
+        }
+      }
+    },
+    "Update…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật…"
           }
         }
       }
@@ -5210,6 +5500,16 @@
         }
       }
     },
+    "Waiting…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ…"
+          }
+        }
+      }
+    },
     "Website": {
       "localizations": {
         "vi": {
@@ -5286,6 +5586,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi một lần dọn theo lịch xong, khi ứng dụng bị kéo vào Thùng rác còn để lại tệp, và khi có bản mới của ứng dụng nếu bạn bật."
+          }
+        }
+      }
+    },
+    "When you press Update, it downloads that app's new version from its maker.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi bạn bấm Cập nhật, CleanAway tải bản mới của ứng dụng đó từ nhà phát hành."
           }
         }
       }
@@ -5566,6 +5876,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "macOS didn't let CleanAway replace the app, which is as it was. You can allow it in System Settings › Privacy & Security › App Management.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho CleanAway thay ứng dụng, ứng dụng vẫn như cũ. Bạn có thể cho phép trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Quản lý ứng dụng."
           }
         }
       }

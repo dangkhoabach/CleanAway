@@ -168,7 +168,7 @@ final class OverviewModel {
     /// nothing on the Mac.
     var certainOrphans: [AppUninstaller.OrphanGroup] { (orphanGroups ?? []).filter(\.isCertain) }
 
-    var lastClean: CleanupHistory.Run? { cleanup.historyRuns.first { $0.kind != .deleted } }
+    var lastClean: CleanupHistory.Run? { cleanup.historyRuns.first { ![.deleted, .updates].contains($0.kind) } }
 
     func readDisk() {
         let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]

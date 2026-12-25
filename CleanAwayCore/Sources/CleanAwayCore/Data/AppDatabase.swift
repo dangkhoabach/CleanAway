@@ -67,6 +67,18 @@ public struct AppDatabase: Sendable {
                 );
                 """)
         }
+        migrator.registerMigration("v3") { db in
+            // The apps CleanAway updated, and where the version before is.
+            try db.execute(sql: """
+                CREATE TABLE replaced_apps (
+                    path TEXT PRIMARY KEY NOT NULL,
+                    name TEXT NOT NULL,
+                    old_version TEXT NOT NULL,
+                    new_version TEXT NOT NULL,
+                    trash_path TEXT NOT NULL
+                );
+                """)
+        }
         return migrator
     }
 }
