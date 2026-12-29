@@ -49,10 +49,10 @@ struct IntelReportExporter {
                 var outlook = row.outlook
                 if case .thing(_, true, _) = row { outlook = app }
                 return row.things.map { item in
-                    let notes = (outlook?.advice ?? []).map(words.advice)
-                        + (item.printers.isEmpty ? [] : [words("Printer \(item.printers.joined(separator: ", ")) uses it")])
-                        + (model.facts.running.contains(item.id) ? [words("Running now through Rosetta")] : [])
-                        + [words.count(item)].compactMap { $0 }
+                    var notes = (outlook?.advice ?? []).map(words.advice)
+                    if !item.printers.isEmpty { notes.append(words("Printer \(item.printers.joined(separator: ", ")) uses it")) }
+                    if model.facts.running.contains(item.id) { notes.append(words("Running now through Rosetta")) }
+                    if let count = words.count(item) { notes.append(count) }
                     return .init(item: item, isKept: section.group == .kept, lastOpened: model.facts.lastOpened[item.path],
                                  newerVersion: outlook?.advice.lazy.compactMap(\.version).first, note: notes.joined(separator: "; "))
                 }

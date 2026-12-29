@@ -357,14 +357,20 @@ public struct IntelScan: Sendable {
         let cellar = full(IntelPlace.intelHomebrew)
         var packages = 0
         for package in names(in: cellar) {
-            let versions = cellar + "/" + package
-            let files = names(in: versions).lazy.map { versions + "/" + $0 }.flatMap { version in
-                ["bin", "sbin", "lib"].flatMap { folder in Self.names(in: version + "/" + folder).map { version + "/" + folder + "/" + $0 } }
-            }
-            if files.contains(where: { header(at: $0)?.code == .intelOnly }) { packages += 1 }
+            if isForIntel(package: cellar + "/" + package) { packages += 1 }
         }
         guard packages > 0 else { return nil }
         return IntelItem(path: cellar, name: "Homebrew", role: .runtime, certainty: .stops, reason: .intelOnly, count: packages)
+    }
+
+    private mutating func isForIntel(package: String) -> Bool {
+        for version in names(in: package) {
+            for folder in ["bin", "sbin", "lib"] {
+                let path = "\(package)/\(version)/\(folder)"
+                for name in names(in: path) where header(at: path + "/" + name)?.code == .intelOnly { return true }
+            }
+        }
+        return false
     }
 
     // MARK: Installers

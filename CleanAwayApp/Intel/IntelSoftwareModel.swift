@@ -314,8 +314,10 @@ final class IntelSoftwareModel {
 
         places = places.map { $0.role == .runtime && $0.count == nil ? scan.countingModules(of: $0) { Task.isCancelled } : $0 }
         facts.partlyLookedAt = insides.filter { !$1.isComplete }.keys.sorted()
-        let all = await scan.adding(history, to: mains.compactMap(\.item) + (isGlance ? parts : [])
-            + insides.values.flatMap(\.items) + places)
+        var found = mains.compactMap(\.item)
+        if isGlance { found += parts }
+        for inside in insides.values { found += inside.items }
+        let all = await scan.adding(history, to: found + places)
         let (items, running) = scan.adding(running: sources.running(), to: all)
         facts.running = running
         guard !Task.isCancelled else { return }
