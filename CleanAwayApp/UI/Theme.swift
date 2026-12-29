@@ -97,6 +97,9 @@ struct MainButton: View {
     var fillsWidth = false
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
+    /// macOS takes the accent away behind another window, and what is
+    /// written on the accent can't be read on the grey left.
+    @Environment(\.controlActiveState) private var activeState
 
     init(_ title: LocalizedStringKey, systemImage: String? = nil, fillsWidth: Bool = false, action: @escaping () -> Void) {
         self.title = title
@@ -120,7 +123,7 @@ struct MainButton: View {
                 Text(title)
             }
             .fontWeight(.semibold)
-            .foregroundStyle(isEnabled ? Theme.onAccent : Theme.secondaryText)
+            .foregroundStyle(!isEnabled ? Theme.secondaryText : activeState == .inactive ? Theme.text : Theme.onAccent)
             .frame(maxWidth: fillsWidth ? .infinity : nil)
         }
     }

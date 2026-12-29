@@ -28,6 +28,8 @@ struct ContentView: View {
                 SidebarSettingsRow(isSelected: navigationState.sidebarSelection == .settings) {
                     navigationState.sidebarSelection = .settings
                 }
+                // In a small window the list scrolls under it.
+                .background(Theme.sidebar)
             }
             .background(Theme.sidebar)
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
