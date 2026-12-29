@@ -57,11 +57,41 @@ public struct Cask: Codable, Sendable, Equatable {
     }
 }
 
+/// What Homebrew says of a cask besides its version, for an app that has
+/// code only for Intel.
+public struct CaskNote: Codable, Sendable, Equatable {
+    /// Why its maker's version is the last one, in Homebrew's words.
+    public enum Ending: String, Codable, Sendable {
+        case discontinued, unmaintained
+        case noLongerAvailable = "no_longer_available"
+    }
+
+    /// The newest version still needs Rosetta.
+    public var needsRosetta = false
+    /// The maker has a download of its own for Apple silicon.
+    public var hasAppleSiliconBuild = false
+    public var ending: Ending?
+    /// The day Homebrew wrote that down: "2024-05-10".
+    public var endedOn: String?
+    /// The cask Homebrew names in its place.
+    public var replacement: String?
+}
+
 /// The casks that install an app, as this Mac would get them.
 public struct CaskCatalogue: Codable, Sendable, Equatable {
     public let casks: [Cask]
+    /// The casks Homebrew no longer looks after that have a note. They are
+    /// kept apart: their version is no update.
+    public let retired: [Cask]?
+    /// By token. Nil in a copy kept by a version of CleanAway that didn't
+    /// read them.
+    public let notes: [String: CaskNote]?
 
-    public init(casks: [Cask]) { self.casks = casks }
+    public init(casks: [Cask], retired: [Cask] = [], notes: [String: CaskNote] = [:]) {
+        self.casks = casks
+        self.retired = retired
+        self.notes = notes
+    }
 
     /// The names Homebrew gives the versions of macOS, by their first number.
     private static let systems = [11: "big_sur", 12: "monterey", 13: "ventura", 14: "sonoma", 15: "sequoia", 26: "tahoe", 27: "golden_gate"]
@@ -74,7 +104,22 @@ public struct CaskCatalogue: Codable, Sendable, Equatable {
         // names known here, the newest one is the closest.
         let name = Self.systems[min(system, Self.systems.keys.max()!)] ?? ""
         let key = (isAppleSilicon ? "arm64_" : "") + name
-        casks = try JSONDecoder().decode([RawCask].self, from: json).compactMap { $0.cask(variation: key, isAppleSilicon: isAppleSilicon) }
+        let all = try JSONDecoder().decode([RawCask].self, from: json)
+        let casks = all.compactMap { $0.cask(variation: key, isAppleSilicon: isAppleSilicon) }
+        var notes: [String: CaskNote] = [:]
+        for cask in all { notes[cask.token] = cask.note(appleSilicon: "arm64_" + name, intel: name) }
+        let retired = all.filter { notes[$0.token] != nil }
+            .compactMap { $0.cask(variation: key, isAppleSilicon: isAppleSilicon, isRetired: true) }
+        let tokens = Set((casks + retired).map(\.token))
+        self.init(casks: casks, retired: retired, notes: notes.filter { tokens.contains($0.key) })
+    }
+
+    /// What Homebrew says of an installed app, also when it no longer looks
+    /// after its cask.
+    public func note(fileName: String, bundleID: String) -> (match: Match, note: CaskNote)? {
+        let match = match(fileName: fileName, bundleID: bundleID)
+            ?? CaskCatalogue(casks: retired ?? []).match(fileName: fileName, bundleID: bundleID)
+        return match.flatMap { match in notes?[match.cask.token].map { (match, $0) } }
     }
 
     public struct Match: Sendable, Equatable {
@@ -111,6 +156,13 @@ private struct RawCask: Decodable {
     let auto_updates: Bool?
     let disabled: Bool?
     let deprecated: Bool?
+    let caveats_rosetta: Bool?
+    let deprecation_date: String?
+    let deprecation_reason: String?
+    let deprecation_replacement_cask: String?
+    let disable_date: String?
+    let disable_reason: String?
+    let disable_replacement_cask: String?
     let artifacts: [Artifact]
     let depends_on: Requirement?
     let variations: [String: Variation]?
@@ -123,6 +175,7 @@ private struct RawCask: Decodable {
         let sha256: String?
         let auto_updates: Bool?
         let disabled: Bool?
+        let caveats_rosetta: Bool?
         let artifacts: [Artifact]?
         let depends_on: Requirement?
     }
@@ -198,10 +251,24 @@ private struct RawCask: Decodable {
         }
     }
 
-    func cask(variation key: String, isAppleSilicon: Bool) -> Cask? {
+    /// Nil when there is nothing to say.
+    func note(appleSilicon: String, intel: String) -> CaskNote? {
+        let onAppleSilicon = variations?[appleSilicon]
+        var note = CaskNote()
+        note.needsRosetta = (onAppleSilicon?.caveats_rosetta ?? caveats_rosetta) == true
+        let chips = (onAppleSilicon?.depends_on ?? depends_on)?.arch
+        note.hasAppleSiliconBuild = !note.needsRosetta
+            && (chips.map { $0.allSatisfy { $0.type == "arm" } } ?? ((onAppleSilicon?.url ?? url) != (variations?[intel]?.url ?? url)))
+        note.ending = (disable_reason ?? deprecation_reason).flatMap(CaskNote.Ending.init)
+        if note.ending != nil { note.endedOn = deprecation_date ?? disable_date }
+        note.replacement = deprecation_replacement_cask ?? disable_replacement_cask
+        return note == CaskNote() ? nil : note
+    }
+
+    func cask(variation key: String, isAppleSilicon: Bool, isRetired: Bool = false) -> Cask? {
         let variation = variations?[key]
         let requirement = variation?.depends_on ?? depends_on
-        guard !token.contains("@"), deprecated != true, (variation?.disabled ?? disabled) != true,
+        guard !token.contains("@"), (deprecated == true || (variation?.disabled ?? disabled) == true) == isRetired,
               let version = variation?.version ?? version
         else { return nil }
         if let chips = requirement?.arch, !chips.contains(where: { $0.type == (isAppleSilicon ? "arm" : "intel") }) { return nil }

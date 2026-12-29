@@ -169,6 +169,101 @@ struct RenderTests {
         }
     }
 
+    /// Intel Software in each of its states, with a disk made up for it, at
+    /// the width a page has in the smallest window and in a wide one.
+    @Test func renderIntelSoftware() async throws {
+        let folder = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["CLEANAWAY_RENDER_DIR"]))
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let mac = try SampleIntelMac(), sources = try sampleIntelSoftware(on: mac)
+        let full = IntelSoftwareModel(sources: sources, store: mac.store)
+        full.scan()
+        await full.waitForScan()
+        await full.setKept(true, try #require(full.sections.flatMap(\.rows).first { $0.things.first?.name == "Paper Grain" }?.things))
+
+        var bare = sources
+        bare.isRosettaInstalled = { false }
+        let missing = IntelSoftwareModel(sources: bare, store: nil)
+        missing.scan()
+        await missing.waitForScan()
+        var clean = mac.sources([try mac.app("Meadow", chip: SampleIntelMac.arm)])
+        clean.scan = IntelScan(home: mac.home, root: mac.home)
+        let nothing = IntelSoftwareModel(sources: clean, store: nil)
+        nothing.scan()
+        await nothing.waitForScan()
+        let known = try SampleIntelMac(), kept = known.model([try known.app("Kitebird Video", chip: SampleIntelMac.intel, version: "4.2")])
+        kept.scan()
+        await kept.waitForScan()
+        await kept.setKept(true, kept.sections.flatMap(\.rows).flatMap(\.things))
+        // The page starts its look as it appears; these two never end it.
+        var slow = sources
+        slow.history = {
+            Thread.sleep(forTimeInterval: 30)
+            return RosettaHistory(json: Data())
+        }
+        let scanning = IntelSoftwareModel(sources: slow, store: nil)
+        slow.apps = {
+            Thread.sleep(forTimeInterval: 30)
+            return .init(paths: [])
+        }
+
+        for (language, appearance) in [("en", NSAppearance.Name.aqua), ("vi", .darkAqua), ("vi", .aqua), ("en", .darkAqua)] {
+            func draw(_ name: String, width: CGFloat = 540, height: CGFloat, _ page: some View) async throws {
+                let look = appearance == .aqua ? "light" : "dark"
+                try await render(page.themed().environment(\.locale, Locale(identifier: language)).background(Theme.window),
+                           size: NSSize(width: width, height: height), appearance: appearance,
+                           to: folder.appendingPathComponent("\(name)-\(language)-\(look).png"))
+            }
+            try await draw("intel-list", height: 1500, IntelSoftwareTab(model: full, closed: [], isFooterOpen: true))
+            try await draw("intel-wide", width: 860, height: 1080, IntelSoftwareTab(model: full))
+            try await draw("intel-norosetta", height: 440, IntelSoftwareTab(model: missing))
+            try await draw("intel-nothing", height: 440, IntelSoftwareTab(model: nothing))
+            try await draw("intel-kept", height: 440, IntelSoftwareTab(model: kept, closed: []))
+            try await draw("intel-scanning", height: 440, IntelSoftwareTab(model: scanning))
+            try await draw("intel-waiting", height: 440, IntelSoftwareTab(model: IntelSoftwareModel(sources: slow, store: nil)))
+        }
+    }
+
+    private func sampleIntelSoftware(on mac: SampleIntelMac) throws -> IntelSoftwareModel.Sources {
+        let intel = SampleIntelMac.intel, arm = SampleIntelMac.arm, library = mac.root + "/Library"
+        let sketch = try mac.app("Sketchbook", chip: arm, version: "7.1")
+        try mac.file(sketch + "/Contents/Helpers/sketch-export", chip: intel)
+        try mac.bundle(sketch + "/Contents/Library/LoginItems/Sketch Updater.app", chip: intel, version: "7.0")
+        let quill = try mac.app("Quill Notes", chip: arm, version: "3.2")
+        for number in 0..<12 { try mac.file(quill + "/Contents/Resources/modules/\(number).node", chip: intel, isLibrary: true) }
+        let reader = try mac.app("Reader", chip: arm, version: "5.0")
+        for chip in [("x86_64", intel), ("arm64", arm)] { try mac.file(reader + "/Contents/Resources/\(chip.0)/pdftool", chip: chip.1) }
+        try mac.file(try mac.app("Cellar Door", chip: arm, version: "2.0") + "/Contents/SharedSupport/wine/bin/wine64", chip: intel)
+        let kite = try mac.app("Kitebird Video", chip: intel, version: "4.2")
+        let apps = [sketch, quill, reader, kite, mac.root + "/Applications/Cellar Door.app",
+                    try mac.app("Oakleaf Ledger Professional Edition 2018", chip: intel, version: "2.8.1"),
+                    try mac.app("Lantern Run", chip: intel, version: "1.0.6", isGame: true)]
+        for (folder, name) in [("Audio/Plug-Ins/Components/Tideline Reverb.component", "Tideline Reverb"), ("Audio/Plug-Ins/VST3/Tideline Reverb.vst3", "Tideline Reverb"),
+                               ("ColorPickers/Paper Grain.colorPicker", "Paper Grain")] {
+            try mac.bundle(library + "/" + folder, chip: intel, version: "1.4")
+            try mac.file(library + "/" + folder + "/Contents/MacOS/" + name, chip: intel, isLibrary: true)
+        }
+        let filter = try mac.file(library + "/Printers/Northwind/Filters/northwind-lx", chip: intel)
+        try FileManager.default.createDirectory(atPath: mac.root + "/etc/cups/ppd", withIntermediateDirectories: true)
+        try Data("*cupsFilter: \"application/vnd.cups-raster 0 \(filter)\"\n".utf8).write(to: URL(fileURLWithPath: mac.root + "/etc/cups/ppd/Studio_LX.ppd"))
+        try mac.bundle(library + "/Extensions/Old Dock.kext", chip: intel)
+        try mac.file(mac.root + "/usr/local/bin/convert-notes", chip: intel)
+        // Written in March 2020, whenever the pictures are drawn.
+        let made = Date(timeIntervalSince1970: 1_584_000_000)
+        for case let path as String in try #require(FileManager.default.enumerator(atPath: mac.root)) where path.contains("/MacOS/") || path.contains("/bin/") {
+            try FileManager.default.setAttributes([.modificationDate: made], ofItemAtPath: mac.root + "/" + path)
+        }
+        var sources = mac.sources(apps)
+        sources.runsLinux = { _ in true }
+        sources.running = { [sketch + "/Contents/Library/LoginItems/Sketch Updater.app/Contents/MacOS/Sketch Updater"] }
+        sources.history = {
+            RosettaHistory(json: Data("""
+            {"SPLegacySoftwareDataType": [{"process_identity": {"identity_path": "\(kite)/Contents/MacOS/Kitebird Video"}, "responsible_identity": {},
+             "number_of_times_launched": 21, "previously_launched_date": "2026-12-14T08:00:00Z", "reason": "reason_x86_only"}]}
+            """.utf8))
+        }
+        return sources
+    }
+
     private func sampleBreakdown() throws -> StorageBreakdown {
         let gigabyte: Int64 = 1_000_000_000
         let list = """

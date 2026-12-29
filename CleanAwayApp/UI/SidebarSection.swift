@@ -3,16 +3,17 @@ import SwiftUI
 /// The sidebar: the Overview on top, the cleaning pages in two groups, the history, and Settings
 /// pinned at the bottom, which the app menu (⌘,) and the menu bar also open.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case overview, junk, projects, largeFiles, diskUsage, oldDownloads, uninstall, appUpdates, backgroundItems, history, settings
+    case overview, junk, projects, largeFiles, diskUsage, oldDownloads, uninstall, appUpdates, intelSoftware, backgroundItems, history, settings
 
     var id: Self { self }
 
     /// The sidebar's groups, in order, the Overview's without a title;
-    /// Settings is pinned under them.
+    /// Settings is pinned under them. A Mac with an Intel chip needs no
+    /// Rosetta.
     static var groups: [(title: LocalizedStringKey?, sections: [SidebarSection])] { [
         (nil, [.overview]),
         ("Clean", [.junk, .projects, .largeFiles, .diskUsage, .oldDownloads]),
-        ("Apps", [.uninstall, .appUpdates, .backgroundItems]),
+        ("Apps", [.uninstall, .appUpdates] + (AppUpdatesModel.isAppleSilicon ? [.intelSoftware] : []) + [.backgroundItems]),
         ("Activity", [.history]),
     ] }
 
@@ -27,6 +28,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .oldDownloads: .oldDownloads
         case .uninstall: .uninstall
         case .appUpdates: .appUpdates
+        case .intelSoftware: .intelSoftware
         case .backgroundItems: .backgroundItems
         case .history, .settings: nil
         }
@@ -44,6 +46,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .oldDownloads: "Old Downloads"
         case .uninstall: "Uninstall"
         case .appUpdates: "App Updates"
+        case .intelSoftware: "Intel Software"
         case .backgroundItems: "Background Items"
         case .history: "History"
         case .settings: "Settings"
@@ -60,6 +63,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .oldDownloads: "arrow.down.circle"
         case .uninstall: "xmark.app"
         case .appUpdates: "arrow.triangle.2.circlepath"
+        case .intelSoftware: "cpu"
         case .backgroundItems: "gearshape.2"
         case .history: "clock.arrow.circlepath"
         case .settings: "gearshape"

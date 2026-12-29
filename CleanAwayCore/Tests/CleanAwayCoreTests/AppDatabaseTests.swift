@@ -6,7 +6,8 @@ import Testing
 @Suite struct AppDatabaseTests {
     @Test func aFreshDatabaseHasEveryTable() throws {
         let db = try AppDatabase(inMemory: DatabaseQueue())
-        for table in ["app_settings", "trash_ledger", "known_apps", "cleanup_runs", "update_choices", "update_feeds", "replaced_apps"] {
+        for table in ["app_settings", "trash_ledger", "known_apps", "cleanup_runs", "update_choices", "update_feeds", "replaced_apps",
+                      "intel_scan", "intel_choice"] {
             let exists = try db.dbQueue.read { try $0.tableExists(table) }
             #expect(exists, "\(table)")
         }
@@ -18,7 +19,7 @@ import Testing
         _ = try AppDatabase(path: path)
         let reopened = try AppDatabase(path: path)
         let applied = try reopened.dbQueue.read { try AppDatabase.migrator.appliedMigrations($0) }
-        #expect(applied == ["v1", "v2", "v3"])
+        #expect(applied == ["v1", "v2", "v3", "v4"])
     }
 
     /// A database of a version before App Updates keeps every row.
@@ -39,6 +40,23 @@ import Testing
         }
         let settings = try SettingsRepository(dbQueue: app.dbQueue).load()
         #expect(settings.trashPurgeDays == 30 && !settings.updateChecksEnabled)
+    }
+
+    /// So does one of the version before the Intel Software page.
+    @Test func upgradingFromTheThirdVersionLosesNothing() throws {
+        let queue = try DatabaseQueue()
+        try AppDatabase.migrator.migrate(queue, upTo: "v3")
+        try queue.write { db in
+            try db.execute(sql: """
+                INSERT INTO update_choices VALUES ('com.example.sample', '2.0', 0);
+                INSERT INTO update_feeds VALUES ('https://example.com/feed.xml', NULL);
+                INSERT INTO replaced_apps VALUES ('/Applications/Sample.app', 'Sample', '1.0', '2.0', '/Users/sample/.Trash/Sample.app');
+                """)
+        }
+        let app = try AppDatabase(inMemory: queue)
+        for table in ["update_choices", "update_feeds", "replaced_apps"] {
+            #expect(try app.dbQueue.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM \(table)") } == 1, "\(table)")
+        }
     }
 
     @Test func settingsFallBackToTheDefaultAndOverwrite() throws {

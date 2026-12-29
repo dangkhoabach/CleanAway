@@ -370,9 +370,12 @@ private struct StoredCatalogue: Codable {
     var catalogue: CaskCatalogue
 
     static func read(_ file: URL, isAppleSilicon: Bool, system: Int) -> StoredCatalogue? {
-        guard let data = try? Data(contentsOf: file), let stored = try? JSONDecoder().decode(Self.self, from: data),
+        guard let data = try? Data(contentsOf: file), var stored = try? JSONDecoder().decode(Self.self, from: data),
               stored.isAppleSilicon == isAppleSilicon, stored.system == system
         else { return nil }
+        // A copy without the notes is used until the next check, which then
+        // asks for the whole list.
+        if stored.catalogue.notes == nil { stored.etag = nil }
         return stored
     }
 

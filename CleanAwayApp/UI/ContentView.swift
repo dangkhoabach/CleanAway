@@ -8,6 +8,7 @@ struct ContentView: View {
     @FocusState private var sidebarFocused: Bool
     private let overview = OverviewModel.shared
     private let updates = AppUpdatesModel.shared
+    private let intel = IntelSoftwareModel.shared
 
     var body: some View {
         NavigationSplitView {
@@ -94,7 +95,8 @@ struct ContentView: View {
     }
 
     /// What the last look found: what Junk Files can clean at once, the
-    /// apps not opened for months, and those with a newer version.
+    /// apps not opened for months, those with a newer version, and what
+    /// needs Rosetta.
     @ViewBuilder
     private func figure(_ section: SidebarSection) -> some View {
         switch section {
@@ -115,6 +117,12 @@ struct ContentView: View {
                 .monospacedDigit()
                 .foregroundStyle(Theme.secondaryText)
                 .accessibilityLabel(Text("Updates available: \(updates.updates.count)"))
+        case .intelSoftware where intel.needed > 0:
+            Text(intel.needed, format: .number)
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(Theme.secondaryText)
+                .accessibilityLabel(Text("Intel software that needs Rosetta: \(intel.needed)"))
         default:
             EmptyView()
         }

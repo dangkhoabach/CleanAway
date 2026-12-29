@@ -328,12 +328,68 @@
         }
       }
     },
+    "%lld apps, their parts, plug-ins, printers, background items and command-line tools were looked at.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld app, its parts, plug-ins, printers, background items and command-line tools were looked at."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld apps, their parts, plug-ins, printers, background items and command-line tools were looked at."
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xem %lld ứng dụng, các phần bên trong, plug-in, máy in, mục chạy nền và công cụ dòng lệnh."
+          }
+        }
+      }
+    },
     "%lld backups · %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld bản sao lưu · %2$@"
+          }
+        }
+      }
+    },
+    "%lld binary modules to install again with it": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld binary module to install again with it"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld binary modules to install again with it"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld module nhị phân phải cài lại cùng nó"
           }
         }
       }
@@ -466,12 +522,68 @@
         }
       }
     },
+    "%lld libraries for Intel, which an app for Apple silicon can't load": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld library for Intel, which an app for Apple silicon can't load"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld libraries for Intel, which an app for Apple silicon can't load"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld thư viện Intel mà ứng dụng cho Apple silicon không nạp được"
+          }
+        }
+      }
+    },
     "%lld not opened for 3 months": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld app chưa mở 3 tháng"
+          }
+        }
+      }
+    },
+    "%lld packages": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld package"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld packages"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gói"
           }
         }
       }
@@ -638,6 +750,16 @@
         }
       }
     },
+    "32-bit or PowerPC code, which macOS no longer runs": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã 32 bit hoặc PowerPC, macOS không còn chạy"
+          }
+        }
+      }
+    },
     "50 MB": {
       "localizations": {
         "vi": {
@@ -714,6 +836,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy ảo chứa cả một hệ điều hành và các file bên trong: không gì tạo lại được. Model thì phải tải lại. Chúng vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
+          }
+        }
+      }
+    },
+    "AAX": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AAX"
           }
         }
       }
@@ -868,6 +1000,16 @@
         }
       }
     },
+    "App": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng"
+          }
+        }
+      }
+    },
     "App %@, in your Library %@": {
       "localizations": {
         "en": {
@@ -921,6 +1063,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giao diện"
+          }
+        }
+      }
+    },
+    "Apple says older games keep running in macOS 28, without saying which.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple nói game cũ vẫn chạy trên macOS 28, nhưng không nói game nào."
+          }
+        }
+      }
+    },
+    "Apple silicon, with %lld Intel parts": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apple silicon, with %lld Intel part"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apple silicon, with %lld Intel parts"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple silicon, có %lld phần chỉ chạy Intel"
           }
         }
       }
@@ -1008,6 +1188,26 @@
         }
       }
     },
+    "Audio Unit": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Unit"
+          }
+        }
+      }
+    },
+    "Audio driver": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Driver âm thanh"
+          }
+        }
+      }
+    },
     "Backed up %@": {
       "localizations": {
         "vi": {
@@ -1019,6 +1219,16 @@
       }
     },
     "Background Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục chạy nền"
+          }
+        }
+      }
+    },
+    "Background item": {
       "localizations": {
         "vi": {
           "stringUnit": {
@@ -1110,6 +1320,16 @@
         }
       }
     },
+    "CLAP": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CLAP"
+          }
+        }
+      }
+    },
     "Cache folders in ~/Library/Application Support, rebuilt on demand": {
       "extractionState": "manual",
       "localizations": {
@@ -1137,6 +1357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ đệm, nhật ký và file build. App và công cụ sẽ tạo lại khi cần."
+          }
+        }
+      }
+    },
+    "Camera": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
           }
         }
       }
@@ -1393,6 +1623,16 @@
         }
       }
     },
+    "CleanAway can't tell whether macOS 28 ends these.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CleanAway không biết chắc macOS 28 có ngừng chạy những thứ này không."
+          }
+        }
+      }
+    },
     "CleanAway downloads it from %@, checks that it comes from the maker of the app you have, and puts it in its place. Version %@ goes to the Trash.": {
       "localizations": {
         "vi": {
@@ -1451,6 +1691,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ đệm CocoaPods"
+          }
+        }
+      }
+    },
+    "Color picker": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ chọn màu"
+          }
+        }
+      }
+    },
+    "Command-line tool": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ dòng lệnh"
           }
         }
       }
@@ -2241,6 +2501,26 @@
         }
       }
     },
+    "For Adobe apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho ứng dụng Adobe"
+          }
+        }
+      }
+    },
+    "For Intel Macs: the same for Apple silicon lies beside it": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dành cho máy Mac Intel: bản cho Apple silicon nằm ngay cạnh"
+          }
+        }
+      }
+    },
     "For an app that names its own update feed, it reads that feed from the app's maker, as the app does when it checks by itself.": {
       "localizations": {
         "vi": {
@@ -2324,6 +2604,26 @@
     "GRDB.swift": {
       "shouldTranslate": false
     },
+    "Game": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game"
+          }
+        }
+      }
+    },
+    "Games: may keep working": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game: có thể vẫn chạy"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "vi": {
@@ -2341,6 +2641,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bộ nhớ đệm Gradle"
+          }
+        }
+      }
+    },
+    "Has Apple silicon code, but asks to run as Intel": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có mã Apple silicon nhưng xin chạy dạng Intel"
+          }
+        }
+      }
+    },
+    "Has started Intel code that it unpacks when it runs": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từng mở mã Intel mà nó giải nén ra lúc chạy"
+          }
+        }
+      }
+    },
+    "Helper": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trợ giúp"
           }
         }
       }
@@ -2467,6 +2797,16 @@
         }
       }
     },
+    "In Downloads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong thư mục Tải về"
+          }
+        }
+      }
+    },
     "In iCloud Drive": {
       "localizations": {
         "vi": {
@@ -2487,6 +2827,16 @@
         }
       }
     },
+    "Input method": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ gõ"
+          }
+        }
+      }
+    },
     "Installed for all users": {
       "localizations": {
         "vi": {
@@ -2497,12 +2847,62 @@
         }
       }
     },
+    "Installer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ cài"
+          }
+        }
+      }
+    },
     "Installer record, forgotten with the app": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bản ghi của bộ cài, được xoá cùng ứng dụng"
+          }
+        }
+      }
+    },
+    "Intel Software": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần mềm Intel"
+          }
+        }
+      }
+    },
+    "Intel only": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ có mã Intel"
+          }
+        }
+      }
+    },
+    "Intel only, and Rosetta doesn't run kernel extensions": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ có mã Intel, mà Rosetta không chạy phần mở rộng nhân"
+          }
+        }
+      }
+    },
+    "Intel software that needs Rosetta: %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần mềm Intel cần Rosetta: %lld"
           }
         }
       }
@@ -2577,12 +2977,42 @@
         }
       }
     },
+    "Keep for Now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ lại lúc này"
+          }
+        }
+      }
+    },
     "Kept by macOS or by apps. It is only shown here: remove things from the app that made them.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Do macOS hoặc ứng dụng giữ. Ở đây chỉ để xem: hãy xoá từ ứng dụng đã tạo ra chúng."
+          }
+        }
+      }
+    },
+    "Kept for now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ lại lúc này"
+          }
+        }
+      }
+    },
+    "Kernel extension": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần mở rộng nhân"
           }
         }
       }
@@ -2851,6 +3281,16 @@
         }
       }
     },
+    "Libraries": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư viện"
+          }
+        }
+      }
+    },
     "Library": {
       "extractionState": "manual",
       "localizations": {
@@ -2868,6 +3308,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sáng"
+          }
+        }
+      }
+    },
+    "Linux containers and virtual machines aren't affected: macOS 27 translates Intel code for them by itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Container và máy ảo Linux không bị ảnh hưởng: macOS 27 tự dịch mã Intel cho chúng."
           }
         }
       }
@@ -3009,6 +3459,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tìm dự án…"
+          }
+        }
+      }
+    },
+    "Looking inside apps: %lld of %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang xem bên trong ứng dụng: %1$lld trên %2$lld"
+          }
+        }
+      }
+    },
+    "MAS": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAS"
           }
         }
       }
@@ -3490,6 +3960,16 @@
         }
       }
     },
+    "No longer of use": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn tác dụng"
+          }
+        }
+      }
+    },
     "No project with build folders was found under that folder.": {
       "localizations": {
         "vi": {
@@ -3750,6 +4230,16 @@
         }
       }
     },
+    "Nothing else on this Mac needs Rosetta": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn gì khác trên máy Mac này cần Rosetta"
+          }
+        }
+      }
+    },
     "Nothing in that folder is above the size threshold. Try a lower one.": {
       "localizations": {
         "vi": {
@@ -3770,12 +4260,32 @@
         }
       }
     },
+    "Nothing on this Mac needs Rosetta": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì trên máy Mac này cần Rosetta"
+          }
+        }
+      }
+    },
     "Nothing on this Mac was left by an app that is gone.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không có gì trên máy Mac này do một ứng dụng đã gỡ để lại."
+          }
+        }
+      }
+    },
+    "Nothing so far": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa thấy gì"
           }
         }
       }
@@ -3887,6 +4397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cũ nhất"
+          }
+        }
+      }
+    },
+    "On the Desktop": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên màn hình nền"
           }
         }
       }
@@ -4041,6 +4561,16 @@
         }
       }
     },
+    "OpenFX": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenFX"
+          }
+        }
+      }
+    },
     "Opened %@": {
       "localizations": {
         "vi": {
@@ -4099,6 +4629,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tổng quan"
+          }
+        }
+      }
+    },
+    "Part of %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thuộc %@"
           }
         }
       }
@@ -4165,12 +4705,52 @@
         }
       }
     },
+    "Plug-in": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug-in"
+          }
+        }
+      }
+    },
+    "Plug-ins that need Rosetta to load": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug-in cần Rosetta mới nạp được"
+          }
+        }
+      }
+    },
     "Possibly Newer": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Có thể có bản mới"
+          }
+        }
+      }
+    },
+    "Printer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy in"
+          }
+        }
+      }
+    },
+    "Printer %@ uses it": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy in %@ dùng nó"
           }
         }
       }
@@ -4218,6 +4798,16 @@
         }
       }
     },
+    "Quick Look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Look"
+          }
+        }
+      }
+    },
     "Quit %@": {
       "localizations": {
         "vi": {
@@ -4234,6 +4824,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thoát CleanAway"
+          }
+        }
+      }
+    },
+    "Ran through Rosetta %lld times": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ran through Rosetta %lld time"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ran through Rosetta %lld times"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chạy qua Rosetta %lld lần"
+          }
+        }
+      }
+    },
+    "Ran through Rosetta %lld times, last on %@": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ran through Rosetta %1$lld time, last on %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ran through Rosetta %1$lld times, last on %2$@"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chạy qua Rosetta %1$lld lần, lần cuối %2$@"
           }
         }
       }
@@ -4378,6 +5024,26 @@
         }
       }
     },
+    "Rosetta is installed on this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này đang có Rosetta."
+          }
+        }
+      }
+    },
+    "Rosetta isn't installed: nothing below can run until it is. macOS offers to install it when an Intel app is opened.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chưa cài Rosetta: những thứ dưới đây chưa chạy được cho tới khi cài. macOS sẽ đề nghị cài khi bạn mở một ứng dụng Intel."
+          }
+        }
+      }
+    },
     "Run Homebrew cleanup?": {
       "localizations": {
         "vi": {
@@ -4398,12 +5064,42 @@
         }
       }
     },
+    "Running now through Rosetta": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy qua Rosetta"
+          }
+        }
+      }
+    },
     "Running · %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đang chạy · %@"
+          }
+        }
+      }
+    },
+    "Runs Windows programs through Rosetta. Ask its maker.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy chương trình Windows qua Rosetta. Hãy hỏi nhà phát hành."
+          }
+        }
+      }
+    },
+    "Runtime": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Môi trường chạy"
           }
         }
       }
@@ -4424,6 +5120,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quét lại"
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy quét"
           }
         }
       }
@@ -4484,6 +5190,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dọn dẹp theo lịch: hàng tuần"
+          }
+        }
+      }
+    },
+    "Screen saver": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình bảo vệ màn hình"
           }
         }
       }
@@ -4564,6 +5280,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không lưu được cài đặt cho tới khi lỗi này được khắc phục."
+          }
+        }
+      }
+    },
+    "Settings pane": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục cài đặt"
           }
         }
       }
@@ -4700,6 +5426,16 @@
         }
       }
     },
+    "So large that only a part of their files was looked at: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá lớn nên chỉ xem được một phần tệp: %@"
+          }
+        }
+      }
+    },
     "Sort by": {
       "localizations": {
         "vi": {
@@ -4722,6 +5458,26 @@
     },
     "Sparkle": {
       "shouldTranslate": false
+    },
+    "Spotlight": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight"
+          }
+        }
+      }
+    },
+    "Spotlight named no app: it is turned off or still indexing. Only apps in the Applications folders were looked at.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight không đưa ra ứng dụng nào: nó đang tắt hoặc còn lập chỉ mục. Chỉ ứng dụng trong các thư mục Ứng dụng được xem."
+          }
+        }
+      }
     },
     "Started at login, CleanAway waits in the menu bar to run the scheduled cleanup and to notice apps removed with files left behind. Right-click its icon for a short menu.": {
       "localizations": {
@@ -4759,6 +5515,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thôi bỏ qua bản này"
+          }
+        }
+      }
+    },
+    "Stop Keeping": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thôi giữ lại"
+          }
+        }
+      }
+    },
+    "Stopped before the look was finished.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dừng trước khi xem xong."
+          }
+        }
+      }
+    },
+    "Stops working with macOS 28": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngừng chạy từ macOS 28"
           }
         }
       }
@@ -4995,6 +5781,16 @@
         }
       }
     },
+    "The installer says it is for Intel.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ cài ghi là dành cho Intel."
+          }
+        }
+      }
+    },
     "The largest files found are of other kinds. Choose another kind, or all of them.": {
       "localizations": {
         "vi": {
@@ -5166,6 +5962,16 @@
         }
       }
     },
+    "This Mac doesn't use these, with Rosetta or without.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này không dùng tới những thứ này, dù có Rosetta hay không."
+          }
+        }
+      }
+    },
     "This is a new major version. It may have to be paid for.": {
       "localizations": {
         "vi": {
@@ -5192,6 +5998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ảnh chụp nhanh cục bộ của Time Machine: không có"
+          }
+        }
+      }
+    },
+    "To check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần xem lại"
           }
         }
       }
@@ -5398,6 +6214,26 @@
         }
       }
     },
+    "VST": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VST"
+          }
+        }
+      }
+    },
+    "VST3": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VST3"
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "vi": {
@@ -5580,6 +6416,16 @@
         }
       }
     },
+    "What this page doesn't look at": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì trang này không xem"
+          }
+        }
+      }
+    },
     "When a scheduled cleanup finishes, when an app dragged to the Trash left files behind, and about new versions of apps if you ask for that.": {
       "localizations": {
         "vi": {
@@ -5606,6 +6452,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng nào có bản mới?"
+          }
+        }
+      }
+    },
+    "Windows engine": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine Windows"
           }
         }
       }
@@ -5690,6 +6546,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bạn đã chọn không nhận tin về các ứng dụng này."
+          }
+        }
+      }
+    },
+    "You chose to keep these for now, so they aren't counted.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã chọn giữ lại những thứ này nên chúng không được đếm."
           }
         }
       }
@@ -5787,6 +6653,16 @@
         }
       }
     },
+    "iPhone and iPad apps, Windows programs, what belongs to macOS itself, disk images, what is inside installer packages, other disks, the Trash, apps in Documents, Desktop, Downloads and iCloud Drive, and what is inside virtual machines.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng iPhone và iPad, chương trình Windows, phần thuộc về macOS, ảnh đĩa, phần ruột của bộ cài, các ổ đĩa khác, Thùng rác, ứng dụng để trong Tài liệu, Màn hình nền, Tải về và iCloud Drive, và những gì nằm trong máy ảo."
+          }
+        }
+      }
+    },
     "iPhone and iPad backups on this Mac": {
       "localizations": {
         "vi": {
@@ -5860,6 +6736,26 @@
         }
       }
     },
+    "macOS 28, the next major version of macOS, will no longer run it. Apple has not said when it arrives; it is expected in autumn 2027.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 28, bản lớn kế tiếp của macOS, sẽ không chạy nó nữa. Apple chưa nói khi nào ra; dự kiến vào mùa thu 2027."
+          }
+        }
+      }
+    },
+    "macOS 28, the next major version of macOS, will no longer run them. Apple has not said when it arrives; it is expected in autumn 2027.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 28, bản lớn kế tiếp của macOS, sẽ không chạy chúng nữa. Apple chưa nói khi nào ra; dự kiến vào mùa thu 2027."
+          }
+        }
+      }
+    },
     "macOS can free %@ of the disk by itself when it needs the space.": {
       "localizations": {
         "vi": {
@@ -5876,6 +6772,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS không nhận thay đổi này."
+          }
+        }
+      }
+    },
+    "macOS didn't let CleanAway look for installers in: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho CleanAway tìm bộ cài trong: %@"
           }
         }
       }
@@ -5969,6 +6875,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "daemon hệ thống do ứng dụng đăng ký"
+          }
+        }
+      }
+    },
+    "thing on this Mac needs Rosetta": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thứ trên máy Mac này cần Rosetta"
+          }
+        }
+      }
+    },
+    "things on this Mac need Rosetta": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thứ trên máy Mac này cần Rosetta"
           }
         }
       }

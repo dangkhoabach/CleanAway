@@ -52,6 +52,59 @@ import Testing
         #expect(try catalogue().casks[1].appNames == ["Reader.app"])
     }
 
+    // MARK: - Notes
+
+    private static let noted = Data(#"""
+    [
+      {"token": "atlas", "version": "4.0", "url": "https://example.com/atlas-arm.dmg", "caveats_rosetta": null, "disabled": false, "deprecated": false,
+       "depends_on": {}, "variations": {"golden_gate": {"url": "https://example.com/atlas-intel.dmg"}, "arm64_big_sur": {"caveats_rosetta": true}},
+       "artifacts": [{"app": ["Atlas.app"]}, {"uninstall": [{"quit": "com.example.atlas"}]}]},
+      {"token": "bramble", "version": "2.0", "url": "https://example.com/bramble.dmg", "caveats_rosetta": true, "disabled": false, "deprecated": false,
+       "depends_on": {}, "variations": {}, "artifacts": [{"app": ["Bramble.app"]}, {"uninstall": [{"quit": "com.example.bramble"}]}]},
+      {"token": "clover", "version": "1.8", "url": "https://example.com/clover.dmg", "caveats_rosetta": true, "disabled": true, "deprecated": false,
+       "deprecation_date": "2024-05-10", "deprecation_reason": "discontinued", "deprecation_replacement_cask": "atlas",
+       "disable_date": "2025-05-10", "disable_reason": "discontinued", "disable_replacement_cask": "atlas",
+       "depends_on": {}, "variations": {}, "artifacts": [{"app": ["Clover.app"]}, {"uninstall": [{"quit": "com.example.clover"}]}]},
+      {"token": "dune", "version": "3", "url": "https://example.com/dune.dmg", "disabled": true, "deprecated": false, "disable_date": "2026-09-01",
+       "disable_reason": "fails_gatekeeper_check", "depends_on": {}, "variations": {}, "artifacts": [{"app": ["Dune.app"]}]},
+      {"token": "elm", "version": "1", "url": "https://example.com/elm.dmg", "disabled": false, "deprecated": false,
+       "depends_on": {"arch": [{"type": "arm", "bits": 64}]}, "variations": {}, "artifacts": [{"app": ["Elm.app"]}]},
+      {"token": "fern", "version": "1", "url": "https://example.com/fern.dmg", "disabled": false, "deprecated": false,
+       "depends_on": {}, "variations": {}, "artifacts": [{"app": ["Fern.app"]}]}
+    ]
+    """#.utf8)
+
+    @Test func notesSayWhatHomebrewKnowsOfRosettaAndOfTheMaker() throws {
+        let catalogue = try CaskCatalogue(json: Self.noted, isAppleSilicon: true, system: 27)
+        func note(_ name: String) -> CaskNote? { catalogue.note(fileName: name + ".app", bundleID: "com.example." + name.lowercased())?.note }
+        #expect(note("Atlas") == CaskNote(hasAppleSiliconBuild: true))
+        #expect(note("Bramble") == CaskNote(needsRosetta: true))
+        #expect(note("Clover") == CaskNote(needsRosetta: true, ending: .discontinued, endedOn: "2024-05-10", replacement: "atlas"))
+        #expect(note("Elm") == CaskNote(hasAppleSiliconBuild: true))
+        // Why Homebrew stopped is not always about the maker.
+        #expect(note("Dune") == nil)
+        #expect(note("Fern") == nil)
+        // On an older macOS the newest version for it still needs Rosetta.
+        #expect(try CaskCatalogue(json: Self.noted, isAppleSilicon: true, system: 11).notes?["atlas"]?.needsRosetta == true)
+    }
+
+    /// App Updates offers none of the casks Homebrew stopped looking after.
+    @Test func aRetiredCaskIsNoUpdate() throws {
+        let catalogue = try CaskCatalogue(json: Self.noted, isAppleSilicon: true, system: 27)
+        #expect(catalogue.casks.map(\.token) == ["atlas", "bramble", "elm", "fern"])
+        #expect(catalogue.retired?.map(\.token) == ["clover"])
+        #expect(catalogue.match(fileName: "Clover.app", bundleID: "com.example.clover") == nil)
+    }
+
+    @Test func aCopyKeptBeforeThereWereNotesIsStillRead() throws {
+        let old = Data(#"{"casks": [{"token": "atlas", "version": "4.0", "appNames": ["Atlas.app"], "bundleIDs": [], "homepage": "", "updatesItself": false}]}"#.utf8)
+        let catalogue = try JSONDecoder().decode(CaskCatalogue.self, from: old)
+        #expect(catalogue.casks.map(\.token) == ["atlas"] && catalogue.notes == nil && catalogue.retired == nil)
+        #expect(catalogue.note(fileName: "Atlas.app", bundleID: "com.example.atlas") == nil)
+        let new = try CaskCatalogue(json: Self.noted, isAppleSilicon: true, system: 27)
+        #expect(try JSONDecoder().decode(CaskCatalogue.self, from: JSONEncoder().encode(new)) == new)
+    }
+
     @Test func aCaskIsMatchedByBundleIdentifierNotByNameAlone() throws {
         let catalogue = try catalogue()
         let match = try #require(catalogue.match(fileName: "sketchbook.app", bundleID: "com.example.sketchbook"))

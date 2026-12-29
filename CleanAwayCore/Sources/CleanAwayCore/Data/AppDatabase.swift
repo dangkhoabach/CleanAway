@@ -79,6 +79,23 @@ public struct AppDatabase: Sendable {
                 );
                 """)
         }
+        migrator.registerMigration("v4") { db in
+            // Intel Software: what was found inside each app, as JSON, with
+            // the stamp that tells whether the app changed since; and the
+            // items the user keeps for now.
+            try db.execute(sql: """
+                CREATE TABLE intel_scan (
+                    path TEXT PRIMARY KEY NOT NULL,
+                    stamp TEXT NOT NULL,
+                    found TEXT NOT NULL,
+                    scanned_at REAL NOT NULL
+                );
+                CREATE TABLE intel_choice (
+                    path TEXT PRIMARY KEY NOT NULL,
+                    kept_at REAL NOT NULL
+                );
+                """)
+        }
         return migrator
     }
 }

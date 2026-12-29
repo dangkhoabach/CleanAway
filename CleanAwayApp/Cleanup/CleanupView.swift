@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The cleaning pages: the Overview, known junk locations, project build folders, a
 /// size-ranked large-file scan, what fills each folder, old downloads, the
-/// uninstaller, the updates of apps and the background items. The sidebar picks which one is shown.
+/// uninstaller, the updates of apps, the software for Intel and the background items. The sidebar picks which one is shown.
 ///
 /// Every page deletes only through the Trash (the Trash target itself aside)
 /// and puts a confirmation dialog in front of every deletion — these pages
@@ -18,6 +18,7 @@ struct CleanupView: View {
         case oldDownloads = "Old Downloads"
         case uninstall = "Uninstall"
         case appUpdates = "App Updates"
+        case intelSoftware = "Intel Software"
         case backgroundItems = "Background Items"
         var id: Self { self }
     }
@@ -44,6 +45,7 @@ struct CleanupView: View {
                 case .oldDownloads: OldDownloadsTab()
                 case .uninstall: UninstallTab()
                 case .appUpdates: AppUpdatesTab()
+                case .intelSoftware: IntelSoftwareTab()
                 case .backgroundItems: BackgroundItemsTab()
                 }
             }
