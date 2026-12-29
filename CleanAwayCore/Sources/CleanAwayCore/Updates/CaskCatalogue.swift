@@ -87,7 +87,7 @@ public struct CaskCatalogue: Codable, Sendable, Equatable {
     /// read them.
     public let notes: [String: CaskNote]?
 
-    public init(casks: [Cask], retired: [Cask] = [], notes: [String: CaskNote] = [:]) {
+    public init(casks: [Cask], retired: [Cask] = [], notes: [String: CaskNote]? = [:]) {
         self.casks = casks
         self.retired = retired
         self.notes = notes
@@ -120,6 +120,16 @@ public struct CaskCatalogue: Codable, Sendable, Equatable {
         let match = match(fileName: fileName, bundleID: bundleID)
             ?? CaskCatalogue(casks: retired ?? []).match(fileName: fileName, bundleID: bundleID)
         return match.flatMap { match in notes?[match.cask.token].map { (match, $0) } }
+    }
+
+    /// Only what `match` and `note` need for these apps: looking through
+    /// thousands of casks for each app would take far longer.
+    func only(for apps: [InstalledAppInfo]) -> CaskCatalogue {
+        let ids = Set(apps.map { $0.bundleID.lowercased() }), names = Set(apps.map { ($0.path as NSString).lastPathComponent.lowercased() })
+        func concerns(_ cask: Cask) -> Bool {
+            cask.appNames.contains { names.contains($0.lowercased()) } || cask.bundleIDs.contains { ids.contains($0.lowercased()) }
+        }
+        return CaskCatalogue(casks: casks.filter(concerns), retired: (retired ?? []).filter(concerns), notes: notes)
     }
 
     public struct Match: Sendable, Equatable {

@@ -6,7 +6,7 @@ Free up space on your Mac, safely. A native macOS menu bar app (Swift, SwiftUI) 
 caches, build leftovers, large and duplicate files, iPhone and iPad backups, old downloads and
 what removed apps left behind, measures what fills the disk folder by folder, shows you all of
 it first, and moves only what you tick to the Trash. It can also tell you which of your apps
-have a newer version.
+have a newer version, and what on your Mac still needs Rosetta.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp"><img src="docs/screenshots/overview-light.webp" alt="Overview: 38.9 GB ready to clean, the disk as a bar in four parts, and what is worth a look as tiles"></picture>
 
@@ -17,8 +17,8 @@ have a newer version.
   after you confirm), and what is worth a look: idle projects, iPhone and iPad backups, virtual
   machines and models, old downloads, apps not opened for three months, what removed apps left
   and the Trash. What was found there shows as tiles, a bigger one for what takes more. Nothing
-  in them is picked for you; each opens its own page with what was found, and a link under the
-  disk opens Disk Usage.
+  in them is picked for you; each opens its own page with what was found. Links under the disk
+  open Disk Usage and, when something needs Rosetta, Intel Software.
 - **Junk Files.** Caches, browser and Electron apps' caches, logs, iPhone updates and build
   leftovers. Each location opens to show what is in it, app by app, and one entry can be picked
   without the rest. An open app's caches are left until it quits, and a build cache while a
@@ -69,6 +69,17 @@ have a newer version.
   it installed, or the maker's page. A new major version is marked, since it may have to be paid
   for; an app matched by its name alone is listed apart and not counted. One version or a whole
   app can be ignored, and a check once a day, with a notification, is a choice of its own.
+- **Intel Software.** What on this Mac still needs Rosetta, which macOS 28 will no longer have
+  for most software: apps, and the helpers inside apps made for Apple silicon, plug-ins, printer
+  and scanner drivers, background items, command-line tools and installers. It is sorted by how
+  sure CleanAway is: what stops with macOS 28, plug-ins that need Rosetta to load, older games
+  Apple says may keep working, what is to check, and what this Mac doesn't use any more. Each
+  line says why it is there, whether macOS counted it running through Rosetta and, from what App
+  Updates last read, whether there is a newer version. From there you can go to App Updates,
+  uninstall the app, move one of your own plug-ins to the Trash after you confirm, or keep
+  something for now, which leaves it out of the count. **Export…** writes the list as a table
+  (CSV) or as text (Markdown). CleanAway reads the files; it never starts one to find out. The
+  page is there on Macs with Apple silicon.
 - **Background Items.** The launch agents and daemons apps installed, with their app, whether
   they run and their memory; your own can be switched off.
 - **History.** What each of the last hundred cleans took, and what it left and why.
@@ -111,6 +122,9 @@ what is marked to check first. It runs in English and Vietnamese, light and dark
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/uninstall-dark.webp"><img src="docs/screenshots/uninstall-light.webp" alt="Uninstall: every app with its size and when it was last opened"></picture></td>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history-light.webp" alt="History: what each clean took and what it left"></picture></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/intel-software-dark.webp"><img src="docs/screenshots/intel-software-light.webp" width="50%" alt="Intel Software: seven things that need Rosetta, sorted by how sure it is that macOS 28 ends them, each with what is known and what can be done"></picture></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.webp"><img src="docs/screenshots/menubar-light.webp" width="360" alt="The menu bar panel: free disk space, 38.9 GB ready to clean and the junk found, location by location"></picture></td>
@@ -180,6 +194,9 @@ Applications.
 - What Disk Usage measured stays in memory until CleanAway quits; it is never saved. What App
   Updates was told, the versions you ignore, and which apps you updated from which version, are
   kept on your Mac.
+- Intel Software makes no network request. What it found inside each app, and what you chose to
+  keep for now, are kept in CleanAway's database on your Mac, so that the next look is short. An
+  exported list holds names and paths from your Mac, and is only where you save it.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.cleanaway"'`) carry counts and
   sizes, not the names of your files.
 
@@ -211,6 +228,12 @@ Applications.
   one that is open: CleanAway doesn't quit your apps.
 - Updating other apps was tried on macOS 27 with Apple silicon. An earlier version of macOS may
   ask you to allow CleanAway in System Settings › Privacy & Security › App Management first.
+- Intel Software doesn't look into disk images, the contents of installer packages, other disks,
+  virtual machines, or apps kept in Documents, Desktop, Downloads or iCloud Drive; the page says
+  so too. Apple hasn't said which games keep working, so none is promised. A plug-in is listed
+  because an app would need Rosetta to load it, not because one loads it now.
+- Printer and scanner drivers, plug-ins and kernel extensions for Intel were only tried with
+  made-up files so far.
 - A file deleted for good from the Trash can't be brought back by CleanAway. It deletes only
   what it moved there itself, checked by the file's disk and identity, never something else that
   took the same name.
@@ -220,7 +243,8 @@ Applications.
 - **`CleanAwayCore`** (Swift package: Foundation and GRDB): settings, the scheduler, the cleanup
   rules (what each location is, what is protected, what a project may lose, which files are
   copies of each other, what fills a folder and what each of its items may do, what kind of data
-  it is), the comparison of app versions, the list of what CleanAway moved to the Trash, the
+  it is), the comparison of app versions, the reading of what a program file runs on and the
+  rules of what needs Rosetta, the list of what CleanAway moved to the Trash, the
   history, and the import from EasyDock. It is tested headless.
 - **`CleanAwayApp`** (SwiftUI and AppKit): the menu bar panel, the main window, and the code that
   measures, moves to the Trash, uninstalls, reads launch items, and looks for updates and

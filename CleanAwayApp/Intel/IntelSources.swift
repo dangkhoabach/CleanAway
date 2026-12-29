@@ -58,6 +58,10 @@ enum IntelSources {
         })
     }
 
+    static func lastOpened(_ app: String) -> Date? {
+        NSMetadataItem(url: URL(fileURLWithPath: app))?.value(forAttribute: NSMetadataItemLastUsedDateKey) as? Date
+    }
+
     static func isRosettaInstalled() -> Bool {
         FileManager.default.fileExists(atPath: "/Library/Apple/usr/libexec/oah/libRosettaRuntime")
     }

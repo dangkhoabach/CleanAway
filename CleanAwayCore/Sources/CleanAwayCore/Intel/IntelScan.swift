@@ -197,6 +197,17 @@ public struct IntelScan: Sendable {
         return fields.map(String.init).joined(separator: ".")
     }
 
+    /// Still what it was when it was found: not updated since, not gone,
+    /// and no link in its place.
+    public static func isAsFound(_ item: IntelItem) -> Bool {
+        var info = stat()
+        guard lstat(item.path, &info) == 0, info.st_mode & S_IFMT != S_IFLNK else { return false }
+        for program in Bundle(at: item.path)?.programs ?? [item.path] where stat(program, &info) == 0 {
+            return item.modified == Date(timeIntervalSince1970: Double(info.st_mtimespec.tv_sec))
+        }
+        return false
+    }
+
     /// Whether the same file with code for Apple silicon lies beside this
     /// one, under a name or in a folder that names the chip: `x86_64/tool`
     /// and `arm64/tool`, `tool-x64` and `tool`.

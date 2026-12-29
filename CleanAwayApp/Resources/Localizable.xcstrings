@@ -660,6 +660,62 @@
         }
       }
     },
+    "%lld things for Intel no longer run": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thing for Intel no longer runs"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things for Intel no longer run"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld thứ dành cho Intel không còn chạy"
+          }
+        }
+      }
+    },
+    "%lld things need Rosetta, which macOS 28 ends": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thing needs Rosetta, which macOS 28 ends"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld things need Rosetta, which macOS 28 ends"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld thứ cần Rosetta, mà macOS 28 sẽ bỏ"
+          }
+        }
+      }
+    },
     "%lld to check": {
       "localizations": {
         "vi": {
@@ -976,6 +1032,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cho phép…"
+          }
+        }
+      }
+    },
+    "An Apple silicon build exists (Homebrew). Install it again from its maker.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có bản cho Apple silicon (theo Homebrew). Cài lại từ nhà phát hành."
           }
         }
       }
@@ -1777,6 +1843,26 @@
         }
       }
     },
+    "Copied the list.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chép danh sách."
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép"
+          }
+        }
+      }
+    },
     "Copy Command": {
       "localizations": {
         "vi": {
@@ -1853,6 +1939,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không xoá được bản tải về của %@."
+          }
+        }
+      }
+    },
+    "Could not save %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được %@."
           }
         }
       }
@@ -2055,6 +2151,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản sao lưu thiết bị"
+          }
+        }
+      }
+    },
+    "Discontinued by its maker (%@).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhà phát hành đã ngừng (theo %@)."
           }
         }
       }
@@ -2357,6 +2463,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mọi mục đã chọn sẽ được chuyển vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Export the list": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuất danh sách"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuất…"
           }
         }
       }
@@ -2756,6 +2882,16 @@
         }
       }
     },
+    "Homebrew names %@ in its place.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew nêu %@ để thay thế."
+          }
+        }
+      }
+    },
     "Idle projects and their build folders": {
       "localizations": {
         "vi": {
@@ -2927,12 +3063,32 @@
         }
       }
     },
+    "It names the software found and where on this Mac it is. It stays where you put it: CleanAway sends it nowhere.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danh sách ghi tên phần mềm tìm thấy và chỗ của nó trên máy này. Nó chỉ nằm ở nơi bạn lưu: CleanAway không gửi đi đâu."
+          }
+        }
+      }
+    },
     "Its apps are open: left alone": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Các ứng dụng của mục này đang mở: được chừa lại"
+          }
+        }
+      }
+    },
+    "Its newest version still needs Rosetta (Homebrew).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới nhất vẫn cần Rosetta (theo Homebrew)."
           }
         }
       }
@@ -3368,6 +3524,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang tải"
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vị trí"
           }
         }
       }
@@ -3960,12 +4126,42 @@
         }
       }
     },
+    "No longer maintained (%@).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn được chăm sóc (theo %@)."
+          }
+        }
+      }
+    },
     "No longer of use": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không còn tác dụng"
+          }
+        }
+      }
+    },
+    "No longer offered by its maker (%@).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhà phát hành không còn cho tải (theo %@)."
+          }
+        }
+      }
+    },
+    "No longer runs": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn chạy"
           }
         }
       }
@@ -4507,6 +4703,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở Mục đăng nhập…"
+          }
+        }
+      }
+    },
+    "Open Maker's Page": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang nhà phát hành"
           }
         }
       }
@@ -5104,6 +5310,26 @@
         }
       }
     },
+    "Save as Text (Markdown)…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu dạng văn bản (Markdown)…"
+          }
+        }
+      }
+    },
+    "Save as a Table (CSV)…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu dạng bảng (CSV)…"
+          }
+        }
+      }
+    },
     "Scan": {
       "localizations": {
         "vi": {
@@ -5210,6 +5436,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tìm ứng dụng"
+          }
+        }
+      }
+    },
+    "See in App Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem ở Cập nhật ứng dụng"
           }
         }
       }
@@ -5982,6 +6218,16 @@
         }
       }
     },
+    "This version of macOS no longer runs most Intel software. What is listed here is still on this Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản macOS này không còn chạy phần lớn phần mềm Intel. Những gì liệt kê ở đây vẫn còn trên máy."
+          }
+        }
+      }
+    },
     "Time Machine local snapshots: %lld, the oldest from %@. macOS removes them by itself when it needs the space.": {
       "localizations": {
         "vi": {
@@ -6029,6 +6275,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bật và kiểm tra"
+          }
+        }
+      }
+    },
+    "Turn on App Updates to see which of these have a newer version": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật Cập nhật ứng dụng để biết thứ nào đã có bản mới"
           }
         }
       }
@@ -6163,6 +6419,16 @@
         }
       }
     },
+    "Updated by the App Store.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store tự cập nhật."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "vi": {
@@ -6240,6 +6506,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phiên bản %@"
+          }
+        }
+      }
+    },
+    "Version %@ exists (its update feed).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có bản %@ (theo nguồn cập nhật của ứng dụng)."
+          }
+        }
+      }
+    },
+    "Version %@ exists; Homebrew doesn't mark it as needing Rosetta.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có bản %@; Homebrew không ghi là cần Rosetta."
+          }
+        }
+      }
+    },
+    "Version %@ is for Apple silicon (its update feed).": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản %@ dành cho Apple silicon (theo nguồn cập nhật của ứng dụng)."
           }
         }
       }
@@ -6402,6 +6698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phần iCloud Drive giữ trên máy Mac này."
+          }
+        }
+      }
+    },
+    "What is known": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều đã biết"
           }
         }
       }

@@ -83,7 +83,8 @@ final class OverviewModel {
         async let apps: Void = cleanup.loadInstalledApps()
         async let heavy: Void = cleanup.lookAtHeavyAndBackups()
         async let orphans: Void = lookAtOrphans()
-        _ = await (junk, downloads, apps, heavy, orphans)
+        async let intel: Void = lookAtIntelSoftware()
+        _ = await (junk, downloads, apps, heavy, orphans, intel)
         readDisk()
         isScanning = false
         hasScanned = true
@@ -92,6 +93,11 @@ final class OverviewModel {
 
     private func scanDownloadsIfIdle() async {
         if !cleanup.isScanningDownloads { await cleanup.scanDownloads() }
+    }
+
+    /// A Mac with an Intel chip needs no Rosetta.
+    private func lookAtIntelSoftware() async {
+        if AppUpdatesModel.isAppleSilicon { await IntelSoftwareModel.shared.glance() }
     }
 
     private func lookAtOrphans() async {

@@ -123,12 +123,20 @@ final class AppUpdatesModel {
 
     private func judge() {
         let system = "\(system.majorVersion).\(system.minorVersion).\(system.patchVersion)"
-        let readsFeeds = settings().updateFeedsEnabled
         rows = apps.map { app in
-            let feed = readsFeeds ? app.secureFeed.flatMap { feeds[$0.absoluteString] } ?? .notRead : .notRead
-            return Row(app: app, verdict: UpdateCheck.verdict(for: app, feed: feed, catalogue: catalogue, choice: choices[app.bundleID] ?? .init(),
-                                                              system: system, isNewer: Self.isNewer))
+            Row(app: app, verdict: UpdateCheck.verdict(for: app, feed: feed(of: app), catalogue: catalogue, choice: choices[app.bundleID] ?? .init(),
+                                                       system: system, isNewer: Self.isNewer))
         }
+    }
+
+    private func feed(of app: InstalledAppInfo) -> UpdateCheck.Feed {
+        settings().updateFeedsEnabled ? app.secureFeed.flatMap { feeds[$0.absoluteString] } ?? .notRead : .notRead
+    }
+
+    /// What is known here, for Intel Software. Nil while this is turned off.
+    var advisor: IntelAdvisor? {
+        guard isEnabled else { return nil }
+        return IntelAdvisor(answers: rows.map { .init(app: $0.app, feed: feed(of: $0.app), verdict: $0.verdict) }, catalogue: catalogue)
     }
 
     /// Sparkle's own comparison of two `CFBundleVersion`s.

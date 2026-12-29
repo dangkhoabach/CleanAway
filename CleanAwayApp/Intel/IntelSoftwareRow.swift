@@ -8,13 +8,16 @@ import UniformTypeIdentifiers
 /// tell that each is a single view, and then only those in sight.
 struct IntelSoftwareRow<Actions: View>: View {
     let row: IntelSoftwareModel.Row
-    let group: IntelSoftwareModel.Group
-    let isRunning: Bool
-    let show: () -> Void
+    /// What VoiceOver says of how sure it is.
+    let certainty: String
+    let facts: IntelSoftwareModel.Facts
+    let button: LocalizedStringKey
+    let press: () -> Void
     @ViewBuilder let menu: Actions
     @Environment(\.locale) private var locale
 
     var body: some View {
+        let words = IntelWords(locale: locale)
         HStack(alignment: .top, spacing: 10) {
             Group {
                 switch icon {
@@ -27,15 +30,22 @@ struct IntelSoftwareRow<Actions: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(verbatim: row.name).fontWeight(.semibold).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.middle)
-                    Text(kind).badge(in: Theme.secondaryText).fixedSize()
+                    Text(verbatim: words.kind(row)).badge(in: Theme.secondaryText).fixedSize()
                 }
-                caption.font(.caption).foregroundStyle(Theme.secondaryText).fixedSize(horizontal: false, vertical: true)
+                Group {
+                    Text(verbatim: words.caption(row, facts: facts)).foregroundStyle(Theme.secondaryText)
+                    ForEach(row.outlook?.advice ?? [], id: \.self) { advice in
+                        Text(verbatim: words.advice(advice)).foregroundStyle(advice.isWarning ? Theme.warning : Theme.info)
+                    }
+                }
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .help(Text(verbatim: row.paths.joined(separator: "\n")))
             .accessibilityElement(children: .combine)
-            .accessibilityValue(Text(IntelSoftwareTab.title(of: group)))
+            .accessibilityValue(Text(verbatim: certainty))
             Spacer(minLength: 8)
-            Button("Show in Finder", action: show).controlSize(.small).fixedSize()
+            Button(button, action: press).controlSize(.small).fixedSize()
             Menu {
                 menu
             } label: {
@@ -50,89 +60,15 @@ struct IntelSoftwareRow<Actions: View>: View {
         .padding(.leading, isUnderApp ? 38 : 0)
     }
 
-    private var isUnderApp: Bool { if case .thing(_, true) = row { true } else { false } }
+    private var isUnderApp: Bool { if case .thing(_, true, _) = row { true } else { false } }
 
     private var icon: Picture {
         switch row {
-        case .thing(let things, _): things[0].picture
-        case .app(let path, _, _): .app(path)
+        case .thing(let things, _, _): things[0].picture
+        case .app(let path, _, _, _): .app(path)
         }
     }
 
-    private var kind: LocalizedStringKey { row.things.first?.role.title ?? "App" }
-
-    // MARK: - What it says
-
-    private var caption: Text {
-        switch row {
-        case .thing(let things, _): caption(things)
-        case .app(_, let version, let parts): Self.joined([Text("Apple silicon, with \(parts) Intel parts"), version.map { Text(verbatim: $0) }])
-        }
-    }
-
-    private static func joined(_ texts: [Text?]) -> Text {
-        let texts = texts.compactMap { $0 }
-        return texts.dropFirst().reduce(texts.first ?? Text(verbatim: "")) { $0 + Text(verbatim: " · ") + $1 }
-    }
-
-    private func caption(_ things: [IntelItem]) -> Text {
-        let item = things[0]
-        return Self.joined([
-            kinds(of: things),
-            item.role == .part || item.role == .engine ? item.owner.map { Text("Part of \(IntelSoftwareModel.name(of: $0))") } : nil,
-            item.role == .installer ? place(of: item) : nil,
-            reason(item),
-            count(item),
-            item.version.map { Text(verbatim: $0) },
-            item.role == .installer ? nil : item.modified.map { Text($0, format: .dateTime.day().month().year()) },
-            item.printers.isEmpty ? nil : Text("Printer \(item.printers.joined(separator: ", ")) uses it"),
-            isRunning ? Text("Running now through Rosetta") : use(things),
-        ])
-    }
-
-    /// "Audio Unit, VST3": what the plug-in is for.
-    private func kinds(of things: [IntelItem]) -> Text? {
-        let kinds = things.compactMap { if case .plugin(let kind) = $0.role { kind } else { nil } }
-        guard let first = kinds.first else { return nil }
-        return Set(kinds).subtracting([first]).sorted { $0.rawValue < $1.rawValue }
-            .reduce(Text(first.title)) { $0 + Text(verbatim: ", ") + Text($1.title) }
-    }
-
-    private func place(of installer: IntelItem) -> Text {
-        installer.path.contains("/Desktop/") ? Text("On the Desktop") : Text("In Downloads")
-    }
-
-    private func reason(_ item: IntelItem) -> Text? {
-        if item.role == .engine, item.reason == .intelOnly { return Text("Runs Windows programs through Rosetta. Ask its maker.") }
-        return switch item.reason {
-        case .intelOnly: Text("Intel only")
-        case .prefersIntel: Text("Has Apple silicon code, but asks to run as Intel")
-        case .hasAppleSiliconTwin: Text("For Intel Macs: the same for Apple silicon lies beside it")
-        case .legacyCode: Text("32-bit or PowerPC code, which macOS no longer runs")
-        case .kernelExtension: Text("Intel only, and Rosetta doesn't run kernel extensions")
-        case .neverLoaded: nil
-        case .saysIntel: Text("The installer says it is for Intel.")
-        case .startedIntel: Text("Has started Intel code that it unpacks when it runs")
-        }
-    }
-
-    private func count(_ item: IntelItem) -> Text? {
-        guard let count = item.count else { return nil }
-        return switch item.role {
-        case .libraries: Text("\(count) libraries for Intel, which an app for Apple silicon can't load")
-        case _ where item.name == "Homebrew": Text("\(count) packages")
-        case _ where count == 0: nil
-        default: Text("\(count) binary modules to install again with it")
-        }
-    }
-
-    private func use(_ things: [IntelItem]) -> Text? {
-        let uses = things.compactMap(\.use)
-        let launches = uses.reduce(0) { $0 + $1.launches }
-        guard launches > 0 else { return nil }
-        guard let last = uses.compactMap(\.last).max() else { return Text("Ran through Rosetta \(launches) times") }
-        return Text("Ran through Rosetta \(launches) times, last on \(last.formatted(.dateTime.day().month().year().locale(locale)))")
-    }
 }
 
 /// The icon of an app, read off the main thread: macOS can take tens of
@@ -205,7 +141,7 @@ extension IntelItem.Role {
         }
     }
 
-    var title: LocalizedStringKey {
+    var title: String.LocalizationValue {
         switch self {
         case .app, .starter: "App"
         case .game: "Game"
@@ -224,8 +160,17 @@ extension IntelItem.Role {
     }
 }
 
+private extension IntelAdvice {
+    var isWarning: Bool {
+        switch self {
+        case .newestNeedsRosetta, .ended: true
+        default: false
+        }
+    }
+}
+
 extension IntelItem.PluginKind {
-    var title: LocalizedStringKey {
+    var title: String.LocalizationValue {
         switch self {
         case .audioUnit: "Audio Unit"
         case .vst: "VST"

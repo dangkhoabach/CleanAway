@@ -7,7 +7,8 @@ import Observation
 /// places where other software for Intel lies, then every file inside the
 /// apps, four apps at a time. It looks only while the page is open, and
 /// skips the insides of apps that haven't changed since they were last
-/// looked through, unless the user asks for a new scan.
+/// looked through, unless the user asks for a new scan. The Overview asks
+/// for the first two steps alone.
 @MainActor
 @Observable
 final class IntelSoftwareModel {
@@ -19,6 +20,14 @@ final class IntelSoftwareModel {
         var running: @Sendable () -> Set<String> = { IntelSources.running() }
         var isRosettaInstalled: @Sendable () -> Bool = { IntelSources.isRosettaInstalled() }
         var runsLinux: @Sendable ([String]) -> Bool = { IntelSources.runsLinux(apps: $0) }
+        /// When the user last opened an app, as Spotlight recorded it.
+        var lastOpened: @Sendable (String) -> Date? = { IntelSources.lastOpened($0) }
+        /// What App Updates knows; nil while it is turned off.
+        var advisor: @MainActor @Sendable () -> IntelAdvisor? = { AppUpdatesModel.shared.advisor }
+        var trash: @Sendable (URL) throws -> URL? = JunkCleanerService.moveToTrash
+        var home = NSHomeDirectory()
+        /// The first number of the version of macOS.
+        var system = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
         var scan = IntelScan()
     }
 
@@ -40,16 +49,30 @@ final class IntelSoftwareModel {
         var running: Set<String> = []
         /// By path of the app.
         var versions: [String: String] = [:]
+        /// By path of the app, of those for Intel only.
+        var lastOpened: [String: Date] = [:]
     }
 
-    static let shared = IntelSoftwareModel(sources: Sources(), store: AppDatabase.shared.map { IntelStore(dbQueue: $0.dbQueue) })
+    static let shared = IntelSoftwareModel(
+        sources: Sources(),
+        store: AppDatabase.shared.map { IntelStore(dbQueue: $0.dbQueue) },
+        ledger: AppDatabase.shared.map { TrashLedger(dbQueue: $0.dbQueue) },
+        report: { await CleanupViewModel.shared.report($0, kind: .files, bytes: $1, items: $2, left: $3) }
+    )
 
     private let sources: Sources
     private let store: IntelStore?
+    private let ledger: TrashLedger?
+    /// Tells what was done, the bytes that went to the Trash, their names
+    /// and those of what stayed, for the history.
+    private let report: @MainActor (String, Int64, [String], [String]) async -> Void
 
-    init(sources: Sources, store: IntelStore?) {
+    init(sources: Sources, store: IntelStore?, ledger: TrashLedger? = nil,
+         report: @escaping @MainActor (String, Int64, [String], [String]) async -> Void = { _, _, _, _ in }) {
         self.sources = sources
         self.store = store
+        self.ledger = ledger
+        self.report = report
     }
 
     private(set) var sections: [Section] = []
@@ -59,10 +82,18 @@ final class IntelSoftwareModel {
     private(set) var lookedAt: Date?
     /// The user stopped the last look.
     private(set) var wasStopped = false
+    /// App Updates is turned off, so nothing is said of newer versions.
+    private(set) var updatesAreOff = false
+    private(set) var isMoving = false
     private var items: [IntelItem.ID: IntelItem] = [:]
     /// Nil until read; from then on the model knows best.
     private var kept: Set<IntelItem.ID>?
+    private var advisor: IntelAdvisor?
+    /// Moved to the Trash while a look went on, which may have seen it before.
+    private var moved: Set<IntelItem.ID> = []
     private var task: Task<Void, Never>?
+    /// The look in progress is the short one of the Overview.
+    private var isGlancing = false
     private var arrangement = 0
 
     /// How many things need Rosetta, but those kept for now.
@@ -73,6 +104,9 @@ final class IntelSoftwareModel {
         sections.contains { $0.group == .kept && $0.rows.contains { $0.things.contains(where: \.certainty.isCounted) } }
     }
 
+    /// macOS 28 or later, where most of this no longer runs.
+    var isPast: Bool { sources.system >= 28 }
+
     /// Nothing to show yet, not even that there is nothing.
     var awaitsFigures: Bool { sections.isEmpty && !facts.hasLookedAtPlaces }
 
@@ -82,19 +116,44 @@ final class IntelSoftwareModel {
     func appear() {
         // The tests' host shows this page too, and must not look at the
         // user's own software.
-        guard self !== Self.shared || !AppDatabaseLocation.isTestHost else { return }
+        guard !isIdle else { return }
         scan()
     }
+
+    private var isIdle: Bool { self === Self.shared && AppDatabaseLocation.isTestHost }
 
     /// What was found before stays until the look ends. `isFresh` looks
     /// into every app again, also those that seem unchanged.
     func scan(isFresh: Bool = false) {
         guard !isScanning else { return }
+        // The whole look does all of the short one.
+        task?.cancel()
+        isGlancing = false
         isScanning = true
         wasStopped = false
-        let sources = sources, store = store, findings = Findings()
+        start(isFresh: isFresh)
+    }
+
+    /// The short look of the Overview: no app is looked into again, what
+    /// was found inside before counts, and the folders macOS asks about
+    /// aren't opened.
+    func glance() async {
+        guard !isIdle, !isScanning, !isGlancing else { return }
+        isGlancing = true
+        start(isFresh: false)
+        await waitForScan()
+        isGlancing = false
+    }
+
+    private func start(isFresh: Bool) {
+        moved = []
+        let sources = sources, store = store, findings = Findings(), isGlance = isGlancing, known = sources.advisor()
+        updatesAreOff = known == nil
         task = Task {
-            let work = Task.detached(priority: .utility) { await Self.look(sources, store: store, isFresh: isFresh, findings: findings) }
+            let narrowed = await Task.detached { known?.narrowed() }.value
+            guard !Task.isCancelled else { return }
+            advisor = narrowed
+            let work = Task.detached(priority: .utility) { await Self.look(sources, store: store, isFresh: isFresh, isGlance: isGlance, findings: findings) }
             await withTaskCancellationHandler {
                 while !Task.isCancelled, await !take(from: findings) { try? await Task.sleep(for: Self.interval) }
             } onCancel: {
@@ -134,6 +193,7 @@ final class IntelSoftwareModel {
         }
         if isOver || !new.isEmpty { await arrange() }
         guard isOver, !Task.isCancelled else { return isOver }
+        guard !isGlancing else { return true }
         lookedAt = Date()
         isScanning = false
         return true
@@ -142,9 +202,10 @@ final class IntelSoftwareModel {
     /// Off the main thread: sorting a long list takes longer than a frame.
     private func arrange() async {
         arrangement += 1
-        let turn = arrangement, items = Array(items.values), kept = kept ?? [], versions = facts.versions, old = sections
+        let turn = arrangement, items = items.values.filter { !moved.contains($0.id) }, kept = kept ?? [], versions = facts.versions, old = sections
+        let advisor = advisor
         let new = await Task.detached(priority: .userInitiated) {
-            let new = Self.sections(of: items, kept: kept, versions: versions)
+            let new = Self.sections(of: items, kept: kept, versions: versions, advisor: advisor)
             return new == old ? nil : new
         }.value
         // One that started later knows more.
@@ -187,7 +248,7 @@ final class IntelSoftwareModel {
         func setKept(_ kept: Set<String>) { lock.withLock { keptForNow = kept } }
     }
 
-    nonisolated private static func look(_ sources: Sources, store: IntelStore?, isFresh: Bool, findings: Findings) async {
+    nonisolated private static func look(_ sources: Sources, store: IntelStore?, isFresh: Bool, isGlance: Bool, findings: Findings) async {
         findings.setKept((try? store?.keptForNow()) ?? [])
         // It takes a moment, and the rest doesn't need it at first.
         async let history = sources.history()
@@ -204,6 +265,7 @@ final class IntelSoftwareModel {
         }
         facts.apps = mains.count
         facts.versions = mains.reduce(into: [:]) { $0[$1.app] = $1.version }
+        for main in mains where main.item?.reason == .intelOnly { facts.lastOpened[main.app] = sources.lastOpened(main.app) }
         findings.add(mains.compactMap(\.item), facts)
 
         // Read before the look, so that a change during it is seen next time.
@@ -217,16 +279,18 @@ final class IntelSoftwareModel {
         }
         var places = scan.places(apps: Set(apps.paths)) { Task.isCancelled }
         guard !Task.isCancelled else { return }
-        let installers = scan.installers()
-        places += installers.items
-        facts.unread = installers.unread
+        if !isGlance {
+            let installers = scan.installers()
+            places += installers.items
+            facts.unread = installers.unread
+        }
         facts.appsDone = mains.count - waiting.count
         facts.hasLookedAtPlaces = true
         findings.add(insides.values.flatMap(\.items) + parts + places, facts)
 
         var new: [String: IntelStore.Kept] = [:]
         await withTaskGroup(of: (app: String, inside: IntelScan.Inside?).self) { group in
-            var next = waiting[...]
+            var next = isGlance ? [] : waiting[...]
             func start() {
                 guard let main = next.popFirst() else { return }
                 group.addTask {
@@ -245,12 +309,13 @@ final class IntelSoftwareModel {
             }
         }
         // Also when stopped: what was looked through needn't be again.
-        try? store?.setInsides(new, apps: Set(apps.paths), at: Date())
+        if !isGlance { try? store?.setInsides(new, apps: Set(apps.paths), at: Date()) }
         guard !Task.isCancelled else { return }
 
         places = places.map { $0.role == .runtime && $0.count == nil ? scan.countingModules(of: $0) { Task.isCancelled } : $0 }
         facts.partlyLookedAt = insides.filter { !$1.isComplete }.keys.sorted()
-        let all = await scan.adding(history, to: mains.compactMap(\.item) + insides.values.flatMap(\.items) + places)
+        let all = await scan.adding(history, to: mains.compactMap(\.item) + (isGlance ? parts : [])
+            + insides.values.flatMap(\.items) + places)
         let (items, running) = scan.adding(running: sources.running(), to: all)
         facts.running = running
         guard !Task.isCancelled else { return }
@@ -268,6 +333,54 @@ final class IntelSoftwareModel {
         for id in ids { try? store?.setKeptForNow(isKept, id, at: Date()) }
         kept = isKept ? kept?.union(ids) ?? ids : kept?.subtracting(ids)
         await arrange()
+    }
+
+    // MARK: - Removing
+
+    /// What a row leads to; the first is its button, all are in its menu.
+    enum Deed: Hashable, Sendable { case seeUpdate, uninstall, moveToTrash, showInFinder }
+
+    func deeds(for row: Row) -> [Deed] {
+        let ways = Set(row.things.map { IntelRules.removal(of: $0, home: sources.home) })
+        let removal: Deed? = switch ways.count == 1 ? ways.first! : nil {
+        case .uninstall: .uninstall
+        case .moveToTrash: .moveToTrash
+        case nil: nil
+        }
+        let update: Deed? = row.outlook?.hasUpdate == true ? .seeUpdate : nil
+        // Once it doesn't run any more, removing it comes first.
+        return (isPast ? [removal, update] : [update, removal]).compactMap { $0 } + [.showInFinder]
+    }
+
+    /// Called only after the view's confirmation dialog is accepted. What
+    /// changed since the look stays where it is: it may have been updated.
+    func moveToTrash(_ things: [IntelItem]) async {
+        guard !isMoving else { return }
+        isMoving = true
+        defer { isMoving = false }
+        let trash = sources.trash
+        let results = await Task.detached(priority: .userInitiated) {
+            things.map { item -> (id: IntelItem.ID, bytes: Int64, trashed: String?, isChanged: Bool) in
+                guard IntelScan.isAsFound(item) else { return (item.id, 0, nil, true) }
+                let bytes = AppUninstaller.size(of: item.path)
+                guard let url = try? trash(URL(fileURLWithPath: item.path)) else { return (item.id, 0, nil, false) }
+                return (item.id, bytes, url.path, false)
+            }
+        }.value
+        let done = results.filter { $0.trashed != nil }, stayed = results.filter { $0.trashed == nil }
+        let bytes = done.reduce(0) { $0 + $1.bytes }, name = things[0].name
+        try? ledger?.record(done.compactMap { result in
+            TrashLedger.identity(of: result.trashed!).map { .init(trashPath: result.trashed!, bytes: result.bytes, movedAt: Date(), identity: $0) }
+        })
+        moved.formUnion(done.map(\.id))
+        for result in done { items[result.id] = nil }
+        await arrange()
+        let message = stayed.isEmpty
+            ? String(localized: "Moved \(CleanupViewModel.formatBytes(bytes)) to the Trash.", bundle: AppLocale.bundle)
+            : stayed.contains(where: \.isChanged)
+            ? String(localized: "Not moved, they changed since the scan: \(name).", bundle: AppLocale.bundle)
+            : String(localized: "Could not move \(name) to the Trash.", bundle: AppLocale.bundle)
+        await report(message, bytes, done.isEmpty ? [] : [name], stayed.isEmpty ? [] : [name])
     }
 }
 
@@ -293,32 +406,40 @@ extension IntelSoftwareModel {
 
     enum Row: Identifiable, Equatable, Sendable {
         /// One thing; a plug-in in several formats is one too.
-        case thing([IntelItem], isUnderApp: Bool)
+        case thing([IntelItem], isUnderApp: Bool, outlook: IntelOutlook? = nil)
         /// An app that needs no Rosetta itself, above its parts that do.
-        case app(path: String, version: String?, parts: Int)
+        case app(path: String, version: String?, parts: Int, outlook: IntelOutlook? = nil)
 
         /// A list measures a row once: one that gets longer is another row.
         var id: String {
             switch self {
-            case .thing(let items, let isUnderApp): "\(items[0].id)|\(items.count)|\(isUnderApp)|\(items[0].use != nil)"
-            case .app(let path, _, _): path + "|app"
+            case .thing(let items, let isUnderApp, let outlook):
+                "\(items[0].id)|\(items.count)|\(isUnderApp)|\(items[0].use != nil)|\(outlook?.advice.count ?? 0)"
+            case .app(let path, _, _, let outlook): "\(path)|app|\(outlook?.advice.count ?? 0)"
             }
         }
 
-        var things: [IntelItem] { if case .thing(let items, _) = self { items } else { [] } }
+        /// Nil where App Updates knows nothing.
+        var outlook: IntelOutlook? {
+            switch self {
+            case .thing(_, _, let outlook), .app(_, _, _, let outlook): outlook
+            }
+        }
+
+        var things: [IntelItem] { if case .thing(let items, _, _) = self { items } else { [] } }
 
         var name: String {
             switch self {
-            case .thing(let items, _): items[0].name
-            case .app(let path, _, _): IntelSoftwareModel.name(of: path)
+            case .thing(let items, _, _): items[0].name
+            case .app(let path, _, _, _): IntelSoftwareModel.name(of: path)
             }
         }
 
         /// What Show in Finder selects.
         var paths: [String] {
             switch self {
-            case .thing(let items, _): items.map(\.path)
-            case .app(let path, _, _): [path]
+            case .thing(let items, _, _): items.map(\.path)
+            case .app(let path, _, _, _): [path]
             }
         }
     }
@@ -331,20 +452,21 @@ extension IntelSoftwareModel {
         var count: Int { rows.count { !$0.things.isEmpty } }
     }
 
-    nonisolated static func sections(of items: [IntelItem], kept: Set<IntelItem.ID>, versions: [String: String]) -> [Section] {
+    nonisolated static func sections(of items: [IntelItem], kept: Set<IntelItem.ID>, versions: [String: String], advisor: IntelAdvisor? = nil) -> [Section] {
         let groups = Dictionary(grouping: items) { kept.contains($0.id) ? .kept : Group($0.certainty) }
         return Group.allCases.compactMap { group in
-            groups[group].map { Section(group: group, rows: rows(of: $0, isByApp: group == .stops || group == .noLongerOfUse, versions: versions)) }
+            groups[group].map { Section(group: group, rows: rows(of: $0, isByApp: group == .stops || group == .noLongerOfUse, versions: versions, advisor: advisor)) }
         }
     }
 
-    nonisolated private static func rows(of items: [IntelItem], isByApp: Bool, versions: [String: String]) -> [Row] {
+    nonisolated private static func rows(of items: [IntelItem], isByApp: Bool, versions: [String: String], advisor: IntelAdvisor?) -> [Row] {
         var entries: [(name: String, rows: [Row])] = [], listed: Set<IntelItem.ID> = []
         if isByApp {
             let parts = Dictionary(grouping: items.filter { $0.role == .part || $0.role == .libraries }) { $0.owner ?? "" }
             for (app, parts) in parts where !app.isEmpty && parts.contains(where: { $0.role == .part }) {
                 let sorted = parts.sorted { ($0.role == .libraries ? 1 : 0, $0.name, $0.path) < ($1.role == .libraries ? 1 : 0, $1.name, $1.path) }
-                entries.append((name(of: app), [.app(path: app, version: versions[app], parts: parts.count)] + sorted.map { .thing([$0], isUnderApp: true) }))
+                let outlook = advisor?.outlook(ofAppAt: app, isForIntel: false)
+                entries.append((name(of: app), [.app(path: app, version: versions[app], parts: parts.count, outlook: outlook)] + sorted.map { .thing([$0], isUnderApp: true) }))
                 listed.formUnion(parts.map(\.id))
             }
         }
@@ -354,7 +476,9 @@ extension IntelSoftwareModel {
         }
         entries += things.values.map { things in
             let things = things.sorted { $0.path < $1.path }
-            return (things[0].name, [.thing(things, isUnderApp: false)])
+            let isForIntel = [.intelOnly, .legacyCode].contains(things[0].reason)
+            let outlook = [.app, .game, .starter].contains(things[0].role) ? advisor?.outlook(ofAppAt: things[0].path, isForIntel: isForIntel) : nil
+            return (things[0].name, [.thing(things, isUnderApp: false, outlook: outlook)])
         }
         return entries.sorted { a, b in
             let order = a.name.localizedStandardCompare(b.name)

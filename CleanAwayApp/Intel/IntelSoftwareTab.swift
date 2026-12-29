@@ -14,7 +14,12 @@ struct IntelSoftwareTab: View {
     @State private var isFooterOpen: Bool
     @State private var selection: Row.ID?
     @State private var isNarrow = false
+    /// The things about to go to the Trash.
+    @State private var confirming: Row?
+    @State private var isExporting = false
     @Environment(\.locale) private var locale
+
+    private var words: IntelWords { IntelWords(locale: locale) }
 
     init(model: IntelSoftwareModel = .shared, closed: Set<Group> = [.noLongerOfUse, .kept], isFooterOpen: Bool = false) {
         self.model = model
@@ -33,6 +38,26 @@ struct IntelSoftwareTab: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: Bool.self) { $0.size.width < 640 } action: { isNarrow = $0 }
         .toolbar { controls }
+        .confirmationDialog(
+            "Move \(confirming?.name ?? "") to the Trash?",
+            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
+            titleVisibility: .visible,
+            presenting: confirming
+        ) { row in
+            Button("Move to Trash", role: .destructive) { Task { await model.moveToTrash(row.things) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { row in
+            Text(verbatim: row.paths.map { ($0 as NSString).abbreviatingWithTildeInPath }.joined(separator: "\n") + "\n\n")
+                + Text("They stay recoverable from the Trash until you empty it.")
+        }
+        .confirmationDialog("Export the list", isPresented: $isExporting, titleVisibility: .visible) {
+            Button("Save as a Table (CSV)…") { exporter.save(.csv) }
+            Button("Save as Text (Markdown)…") { exporter.save(.markdown) }
+            Button("Copy") { exporter.copy() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It names the software found and where on this Mac it is. It stays where you put it: CleanAway sends it nowhere.")
+        }
         .onAppear { model.appear() }
         // Nothing runs for a list nobody looks at.
         .onDisappear { model.stop() }
@@ -48,6 +73,13 @@ struct IntelSoftwareTab: View {
             } else {
                 button("Scan Again", systemImage: "arrow.clockwise") { model.scan(isFresh: true) }.keyboardShortcut("r")
             }
+        }
+        PlainToolbarItem(placement: .primaryAction) {
+            MainButton("Export…", systemImage: "square.and.arrow.up") { isExporting = true }
+                .controlSize(.large)
+                .keyboardShortcut("e")
+                // Half a list would pass for the whole.
+                .disabled(model.sections.isEmpty || model.isScanning)
         }
     }
 
@@ -82,6 +114,8 @@ struct IntelSoftwareTab: View {
         }
     }
 
+    private var exporter: IntelReportExporter { IntelReportExporter(model: model, words: words) }
+
     // MARK: - Above the list
 
     private var waiting: some View {
@@ -104,11 +138,17 @@ struct IntelSoftwareTab: View {
         VStack(alignment: .leading, spacing: 9) {
             figure(model.needed)
             due(model.needed)
-            if model.facts.isRosettaInstalled {
-                note(Text("Rosetta is installed on this Mac."), systemImage: "checkmark", color: Theme.good)
-            } else {
-                note(Text("Rosetta isn't installed: nothing below can run until it is. macOS offers to install it when an Intel app is opened."),
-                     systemImage: "exclamationmark.triangle.fill", color: Theme.warning)
+            if let rosetta = words.rosetta(model.facts, isPast: model.isPast) {
+                note(Text(verbatim: rosetta), systemImage: model.facts.isRosettaInstalled ? "checkmark" : "exclamationmark.triangle.fill",
+                     color: model.facts.isRosettaInstalled ? Theme.good : Theme.warning)
+            }
+            if model.updatesAreOff {
+                HStack(alignment: .firstTextBaseline, spacing: 7) {
+                    Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(Theme.accentText).accessibilityHidden(true)
+                    Button("Turn on App Updates to see which of these have a newer version") { AppNavigationState.shared.sidebarSelection = .appUpdates }
+                        .linkButton()
+                }
+                .font(.caption)
             }
             progress
         }
@@ -131,9 +171,7 @@ struct IntelSoftwareTab: View {
     }
 
     private func due(_ count: Int) -> some View {
-        Text(count == 1
-            ? "macOS 28, the next major version of macOS, will no longer run it. Apple has not said when it arrives; it is expected in autumn 2027."
-            : "macOS 28, the next major version of macOS, will no longer run them. Apple has not said when it arrives; it is expected in autumn 2027.")
+        Text(verbatim: words.due(count, isPast: model.isPast))
             .font(.callout)
             .foregroundStyle(Theme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
@@ -195,7 +233,7 @@ struct IntelSoftwareTab: View {
         .contextMenu(forSelectionType: Row.ID.self) { ids in
             if let row = row(ids) { menu(row) }
         } primaryAction: { ids in
-            if let row = row(ids) { show(row) }
+            if let row = row(ids) { perform(.showInFinder, row) }
         }
     }
 
@@ -207,25 +245,26 @@ struct IntelSoftwareTab: View {
         let isOpen = !closed.contains(section.group)
         return SwiftUI.Section {
             if isOpen {
-                if let detail = Self.detail(of: section.group) {
-                    Text(detail).font(.caption).foregroundStyle(Theme.secondaryText).selectionDisabled()
+                if let detail = words.detail(of: section.group) {
+                    Text(verbatim: detail).font(.caption).foregroundStyle(Theme.secondaryText).selectionDisabled()
                 }
                 ForEach(section.rows) { row in
-                    IntelSoftwareRow(row: row, group: section.group, isRunning: row.things.contains { model.facts.running.contains($0.id) },
-                                     show: { show(row) }, menu: { menu(row) })
+                    let deed = model.deeds(for: row)[0]
+                    IntelSoftwareRow(row: row, certainty: words.title(of: section.group, isPast: model.isPast), facts: model.facts, button: Self.title(of: deed),
+                                     press: { perform(deed, row) }, menu: { menu(row) })
                         .selectionBackground(selection == row.id)
                 }
             }
         } header: {
-            header(Self.title(of: section.group), count: section.count, isOpen: isOpen) { closed.formSymmetricDifference([section.group]) }
+            header(words.title(of: section.group, isPast: model.isPast), count: section.count, isOpen: isOpen) { closed.formSymmetricDifference([section.group]) }
         }
     }
 
-    private func header(_ title: LocalizedStringKey, count: Int?, isOpen: Bool, toggle: @escaping () -> Void) -> some View {
+    private func header(_ title: String, count: Int?, isOpen: Bool, toggle: @escaping () -> Void) -> some View {
         Button(action: toggle) {
             HStack(spacing: 6) {
                 Image(systemName: isOpen ? "chevron.down" : "chevron.right").font(.caption2).frame(width: 10)
-                Text(title)
+                Text(verbatim: title)
                 if let count { Text(count, format: .number).monospacedDigit().foregroundStyle(Theme.secondaryText) }
                 Spacer(minLength: 0)
             }
@@ -234,27 +273,6 @@ struct IntelSoftwareTab: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(.isHeader)
         .accessibilityValue(Text(isOpen ? "Open" : "Closed"))
-    }
-
-    static func title(of group: Group) -> LocalizedStringKey {
-        switch group {
-        case .stops: "Stops working with macOS 28"
-        case .needsRosettaToLoad: "Plug-ins that need Rosetta to load"
-        case .mayKeepWorking: "Games: may keep working"
-        case .check: "To check"
-        case .noLongerOfUse: "No longer of use"
-        case .kept: "Kept for now"
-        }
-    }
-
-    static func detail(of group: Group) -> LocalizedStringKey? {
-        switch group {
-        case .stops, .needsRosettaToLoad: nil
-        case .mayKeepWorking: "Apple says older games keep running in macOS 28, without saying which."
-        case .check: "CleanAway can't tell whether macOS 28 ends these."
-        case .noLongerOfUse: "This Mac doesn't use these, with Rosetta or without."
-        case .kept: "You chose to keep these for now, so they aren't counted."
-        }
     }
 
     @ViewBuilder
@@ -266,11 +284,30 @@ struct IntelSoftwareTab: View {
                 Button("Keep for Now") { Task { await model.setKept(true, row.things) } }
             }
         }
-        Button("Show in Finder") { show(row) }
+        if let page = row.outlook?.page { Button("Open Maker's Page") { NSWorkspace.shared.open(page) } }
+        ForEach(model.deeds(for: row), id: \.self) { deed in
+            Button(Self.title(of: deed)) { perform(deed, row) }.disabled(deed == .moveToTrash && model.isMoving)
+        }
     }
 
-    private func show(_ row: Row) {
-        NSWorkspace.shared.activateFileViewerSelecting(row.paths.map { URL(fileURLWithPath: $0) })
+    static func title(of deed: IntelSoftwareModel.Deed) -> LocalizedStringKey {
+        switch deed {
+        case .seeUpdate: "See in App Updates"
+        case .uninstall: "Uninstall…"
+        case .moveToTrash: "Move to Trash…"
+        case .showInFinder: "Show in Finder"
+        }
+    }
+
+    private func perform(_ deed: IntelSoftwareModel.Deed, _ row: Row) {
+        switch deed {
+        case .seeUpdate: AppNavigationState.shared.sidebarSelection = .appUpdates
+        case .uninstall:
+            AppNavigationState.shared.sidebarSelection = .uninstall
+            Task { await CleanupViewModel.shared.prepareUninstall(URL(fileURLWithPath: row.paths[0])) }
+        case .moveToTrash: confirming = row
+        case .showInFinder: NSWorkspace.shared.activateFileViewerSelecting(row.paths.map { URL(fileURLWithPath: $0) })
+        }
     }
 
     // MARK: - Below the list
@@ -279,19 +316,7 @@ struct IntelSoftwareTab: View {
         SwiftUI.Section {
             if isFooterOpen {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("iPhone and iPad apps, Windows programs, what belongs to macOS itself, disk images, what is inside installer packages, other disks, the Trash, apps in Documents, Desktop, Downloads and iCloud Drive, and what is inside virtual machines.")
-                    if model.facts.runsLinux {
-                        Text("Linux containers and virtual machines aren't affected: macOS 27 translates Intel code for them by itself.")
-                    }
-                    if model.facts.isSpotlightMissing {
-                        Text("Spotlight named no app: it is turned off or still indexing. Only apps in the Applications folders were looked at.")
-                    }
-                    if !model.facts.unread.isEmpty {
-                        Text("macOS didn't let CleanAway look for installers in: \(model.facts.unread.map { ($0 as NSString).lastPathComponent }.joined(separator: ", "))")
-                    }
-                    if !model.facts.partlyLookedAt.isEmpty {
-                        Text("So large that only a part of their files was looked at: \(model.facts.partlyLookedAt.map(IntelSoftwareModel.name).joined(separator: ", "))")
-                    }
+                    ForEach(words.notLookedAt(model.facts), id: \.self) { Text(verbatim: $0) }
                 }
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
@@ -299,7 +324,7 @@ struct IntelSoftwareTab: View {
                 .selectionDisabled()
             }
         } header: {
-            header("What this page doesn't look at", count: nil, isOpen: isFooterOpen) { isFooterOpen.toggle() }
+            header(words("What this page doesn't look at"), count: nil, isOpen: isFooterOpen) { isFooterOpen.toggle() }
         }
     }
 }

@@ -10,10 +10,13 @@ struct OverviewTab: View {
     @Bindable private var cleanup = CleanupViewModel.shared
     @Bindable private var projects = ProjectCleanupModel.shared
     @Bindable private var settings = SettingsViewModel.shared
+    private let intel: IntelSoftwareModel
     @State private var isConfirmingClean = false
     @State private var isNarrow = false
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(intel: IntelSoftwareModel = .shared) { self.intel = intel }
 
     private func format(_ bytes: Int64) -> String { CleanupViewModel.formatBytes(bytes) }
 
@@ -94,6 +97,7 @@ struct OverviewTab: View {
                 }
                 .padding(.top, 22)
             }
+            if intel.needed > 0 { intelLine }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 22)
@@ -109,6 +113,25 @@ struct OverviewTab: View {
         } message: {
             Text("\(readyList(model.ready[...])) go to the Trash; apps and tools make them again as they need them. The caches of open apps and of builds that are running are left.")
         }
+    }
+
+    /// Counted, not measured, so it is no tile below.
+    private var intelLine: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Divider()
+            Button {
+                open(.intelSoftware)
+            } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: "cpu").foregroundStyle(Theme.secondaryText).accessibilityHidden(true)
+                    Text(intel.isPast ? "\(intel.needed) things for Intel no longer run" : "\(intel.needed) things need Rosetta, which macOS 28 ends")
+                        .fontWeight(.medium)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                }
+            }
+            .linkButton()
+        }
+        .padding(.top, 16)
     }
 
     private var readyFigure: some View {

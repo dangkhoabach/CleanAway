@@ -1,5 +1,5 @@
 import AppKit
-import CleanAwayCore
+@testable import CleanAwayCore
 import GRDB
 import SwiftUI
 import Testing
@@ -182,11 +182,18 @@ struct RenderTests {
 
         var bare = sources
         bare.isRosettaInstalled = { false }
+        bare.advisor = { nil }
         let missing = IntelSoftwareModel(sources: bare, store: nil)
         missing.scan()
         await missing.waitForScan()
         var clean = mac.sources([try mac.app("Meadow", chip: SampleIntelMac.arm)])
         clean.scan = IntelScan(home: mac.home, root: mac.home)
+        // The same Mac after an upgrade to macOS 28.
+        var upgraded = sources
+        upgraded.system = 28
+        let past = IntelSoftwareModel(sources: upgraded, store: nil)
+        past.scan()
+        await past.waitForScan()
         let nothing = IntelSoftwareModel(sources: clean, store: nil)
         nothing.scan()
         await nothing.waitForScan()
@@ -215,6 +222,9 @@ struct RenderTests {
             }
             try await draw("intel-list", height: 1500, IntelSoftwareTab(model: full, closed: [], isFooterOpen: true))
             try await draw("intel-wide", width: 860, height: 1080, IntelSoftwareTab(model: full))
+            try await draw("intel-past", height: 640, IntelSoftwareTab(model: past))
+            try await draw("intel-overview", width: 780, height: 460, OverviewTab(intel: full))
+            try await draw("intel-overview-past", height: 460, OverviewTab(intel: past))
             try await draw("intel-norosetta", height: 440, IntelSoftwareTab(model: missing))
             try await draw("intel-nothing", height: 440, IntelSoftwareTab(model: nothing))
             try await draw("intel-kept", height: 440, IntelSoftwareTab(model: kept, closed: []))
@@ -239,6 +249,8 @@ struct RenderTests {
                     try mac.app("Lantern Run", chip: intel, version: "1.0.6", isGame: true)]
         for (folder, name) in [("Audio/Plug-Ins/Components/Tideline Reverb.component", "Tideline Reverb"), ("Audio/Plug-Ins/VST3/Tideline Reverb.vst3", "Tideline Reverb"),
                                ("ColorPickers/Paper Grain.colorPicker", "Paper Grain")] {
+            // One for every user of the Mac, the other this user's own.
+            let library = name == "Paper Grain" ? library : mac.home + "/Library"
             try mac.bundle(library + "/" + folder, chip: intel, version: "1.4")
             try mac.file(library + "/" + folder + "/Contents/MacOS/" + name, chip: intel, isLibrary: true)
         }
@@ -249,11 +261,20 @@ struct RenderTests {
         try mac.file(mac.root + "/usr/local/bin/convert-notes", chip: intel)
         // Written in March 2020, whenever the pictures are drawn.
         let made = Date(timeIntervalSince1970: 1_584_000_000)
-        for case let path as String in try #require(FileManager.default.enumerator(atPath: mac.root)) where path.contains("/MacOS/") || path.contains("/bin/") {
-            try FileManager.default.setAttributes([.modificationDate: made], ofItemAtPath: mac.root + "/" + path)
+        for case let path as String in try #require(FileManager.default.enumerator(atPath: mac.folder)) where path.contains("/MacOS/") || path.contains("/bin/") {
+            try FileManager.default.setAttributes([.modificationDate: made], ofItemAtPath: mac.folder + "/" + path)
         }
         var sources = mac.sources(apps)
         sources.runsLinux = { _ in true }
+        let oak = mac.root + "/Applications/Oakleaf Ledger Professional Edition 2018.app"
+        sources.lastOpened = { $0 == oak ? Date(timeIntervalSince1970: 1_738_468_800) : nil }
+        let catalogue = CaskCatalogue(
+            casks: [SampleIntelMac.cask("Kitebird Video", "5.0"), SampleIntelMac.cask("Sketchbook", "7.2")],
+            retired: [SampleIntelMac.cask("Oakleaf Ledger Professional Edition 2018", "2.8.1")],
+            notes: ["oakleafledgerprofessionaledition2018": CaskNote(needsRosetta: true, ending: .discontinued, endedOn: "2024-05-10")]
+        )
+        let advisor = SampleIntelMac.advisor([(kite, "4.2"), (sketch, "7.1"), (oak, "2.8.1")], catalogue)
+        sources.advisor = { advisor }
         sources.running = { [sketch + "/Contents/Library/LoginItems/Sketch Updater.app/Contents/MacOS/Sketch Updater"] }
         sources.history = {
             RosettaHistory(json: Data("""

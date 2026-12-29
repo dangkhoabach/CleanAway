@@ -29,9 +29,9 @@ enum AppLocale: String, CaseIterable, Identifiable {
     /// (notification text, status messages, validation) goes through this.
     /// `en.lproj` holds only the English plurals; a key it doesn't have comes
     /// back as itself, the English text, whatever the system language is.
-    static var bundle: Bundle {
-        Bundle.main.path(forResource: selected.rawValue, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
-    }
+    static var bundle: Bundle { selected.words }
+
+    var words: Bundle { Bundle.main.path(forResource: rawValue, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main }
 }
 
 extension Date {
